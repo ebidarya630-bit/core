@@ -1,0 +1,14 @@
+<core>
+  <const name="language" value="AXT CORE"/>
+  <print value="{{ 'Hello from ' + language + '!' }}"/>
+
+  <let name="total" value="{{ 0 }}"/>
+  <repeat count="{{ 5 }}">
+    <set name="total" value="{{ total + index + 1 }}"/>
+  </repeat>
+
+  <if test="{{ total == 15 }}">
+    <then><println value="The loop worked. Total = 15"/></then>
+    <else><println value="Something went wrong."/></else>
+  </if>
+</core>
