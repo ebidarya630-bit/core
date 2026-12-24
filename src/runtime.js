@@ -165,6 +165,13 @@ export class CoreRuntime {
   }
   context(env) {
     const functions = Object.assign(Object.create(null), CORE_BUILTIN_FUNCTIONS, CORE_STRING_FUNCTIONS, this.hostFunctions);
+    // print() is a CORE-native output function. It writes to the runtime output
+    // buffer, never to an ambient host console.
+    functions.print = (...values) => {
+      const result = values.length === 1 ? values[0] : values;
+      this.output.push(result);
+      return result;
+    };
     const addNamespaceFunctions = (value, prefix, depth = 0) => {
       if (depth > 32 || !value || typeof value !== "object") return;
       const marker = Object.getOwnPropertyDescriptor(value, "__coreNamespace");
@@ -453,7 +460,7 @@ export class CoreRuntime {
       this.exportNames.add(key);
       return value;
     }
-    if (name === "emit") {
+    if (name === "emit" || name === "print" || name === "println") {
       const result = this.value(attr(node, "value"), env, node);
       this.output.push(result);
       return result;
