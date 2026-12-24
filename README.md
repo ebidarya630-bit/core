@@ -469,3 +469,8 @@ CORE 0.55 adds typed CSS custom-property registration, scoped style blocks, and 
 ### CORE 0.56: advanced web platform primitives
 
 CORE 0.56 expands modern CSS pagination, counters, scroll timelines, view transitions, and anchor positioning, alongside HTML source, canvas, image maps, data elements, slots, and templates. Inputs are validated and generated from structured CORE values.
+
+
+### CORE 0.57: typography and semantic HTML
+
+CORE 0.57 expands layout containment, scroll behavior, OpenType and variable-font typography, masking and clipping, plus semantic builders for international text, revisions, disclosure summaries, option groups, and ruby annotations.
