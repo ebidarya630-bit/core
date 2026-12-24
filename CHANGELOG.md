@@ -2,7 +2,7 @@
 
 ## 0.11.0 - Structured error handling
 
-- Added `<try>` and `<catch name="...">` for scoped error recovery.
+- Added `<try>` followed by `<catch name="...">` for scoped error recovery.
 - Added `<throw value="..."/>` with `CORE_USER_THROW` and preserved thrown values.
 - Exposed safe `message`, `code`, and `value` fields to catch blocks.
 - Added tests for nested catches, uncaught errors, runtime errors, and catch-scope isolation.
