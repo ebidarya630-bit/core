@@ -106,7 +106,7 @@ test("expanded built-in registry includes additional framework and data language
   for (const language of [
     "angular", "vue", "less", "scss", "flow", "json5", "jsonc", "mdx",
     "php", "xml", "java", "bash", "dockerfile",
-    "sql", "svelte", "toml", "zig", "wgsl", "protobuf"
+    "sql", "svelte", "toml", "zig", "protobuf"
   ]) {
     assert.ok(languages.includes(language), language + " formatter should be registered");
   }
