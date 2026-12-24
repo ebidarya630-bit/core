@@ -8,6 +8,7 @@ export { parseExpression, evaluateExpression, CoreExpressionError } from "./expr
 export { parseTemplate, evaluateTemplate } from "./template.js";
 export { CoreRuntime, CoreRuntimeError, run } from "./runtime.js";
 export { formatCore } from "./formatter.js";
+export { formatMci, registerMciFormatter, getMciLanguages } from "./mci.js";
 
 /**
  * Parse and structurally validate CORE source.
