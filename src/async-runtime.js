@@ -342,7 +342,7 @@ export class AsyncCoreRuntime extends CoreRuntime {
     if (name === "io") {
       const capability = attr(node, "capability"), operation = attr(node, "action");
       if (!capability || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(capability) || forbidden.includes(capability)) throw new CoreRuntimeError("<io> requires a safe capability name.", node, "CORE_INVALID_CAPABILITY");
-      if (!["read", "write", "delete"].includes(operation)) throw new CoreRuntimeError("<io> action must be read, write, or delete.", node, "CORE_INVALID_IO_ACTION");
+      if (!["read", "write", "delete", "list", "stat", "mkdir"].includes(operation)) throw new CoreRuntimeError("<io> action must be read, write, or delete.", node, "CORE_INVALID_IO_ACTION");
       const handler = this.capabilities[capability]?.[operation];
       if (typeof handler !== "function") throw new CoreRuntimeError("Capability '" + capability + "' does not grant '" + operation + "'.", node, "CORE_CAPABILITY_DENIED");
       const key = await this.valueAsync(attr(node, "key"), env, node);
