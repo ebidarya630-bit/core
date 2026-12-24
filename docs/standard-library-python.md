@@ -254,3 +254,15 @@ These require dedicated syntax, runtime semantics, security design, tests, and d
 ## Phase boundary
 
 Complete the general-purpose CORE language and its standard library before beginning the HTML/CSS/web-development phase.
+
+
+## Expanded native data and iterator systems (0.31.0)
+
+The standard library now also provides:
+- Runtime value inspection and conversion: `typeName`, `typeIs`, null/truthiness checks, and strict string/number/integer conversions.
+- Non-mutating array operations: copy, insert, remove-at, replace, count, minimum, and maximum.
+- Safe dictionary construction and updates: get-with-default, immutable set, merge, and entry conversion. Prototype-sensitive keys and accessor properties are rejected.
+- Byte and UTF-8 tools: hexadecimal and Base64 conversion, UTF-8 encode/decode, and byte-range validation.
+- Lazy iterator primitives: `iterRange`, `iterTake`, `iterEnumerate`, `iterZip`, `iterNext`, and bounded `iterCollect`. Range iterators do not pre-build their values and can represent very large ranges safely when consumed with a limit.
+
+These iterator primitives are genuine stateful lazy iterators, but they do not yet replace the language-level generator/\`yield\` syntax. That requires suspension and resumption of CORE function execution and remains a separate runtime milestone.
