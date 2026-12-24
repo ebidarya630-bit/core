@@ -133,6 +133,9 @@ export function resolveCorePackages(rootInput, registryInput, options = {}) {
     const requests = constraints.get(name) ?? [];
     requests.push({ range, parent });
     constraints.set(name, requests);
+    if (active.includes(name)) {
+      fail("Circular package dependency: " + [...active, name].join(" -> "), "CORE_PACKAGE_CYCLE");
+    }
     const existing = selected.get(name);
     if (existing) {
       if (!satisfiesCoreVersion(existing.version, range)) {
@@ -140,9 +143,6 @@ export function resolveCorePackages(rootInput, registryInput, options = {}) {
           " does not satisfy '" + range + "'.", "CORE_PACKAGE_VERSION_CONFLICT");
       }
       return;
-    }
-    if (active.includes(name)) {
-      fail("Circular package dependency: " + [...active, name].join(" -> "), "CORE_PACKAGE_CYCLE");
     }
     const candidates = registry[name] ?? [];
     const chosen = candidates.find(candidate => satisfiesCoreVersion(candidate.version, range));
