@@ -73,6 +73,26 @@ test("options can select languages without an in-source directive", async () => 
   assert.ok(result.code.includes(".a{color:blue}"));
 });
 
+test("HTML, TypeScript, YAML, Markdown, and GraphQL are formatted", async () => {
+  const cases = [
+    ["html", "<div><span>Hello</span></div>", "<div>"],
+    ["typescript", "const answer:number=42", "const answer: number = 42;"],
+    ["yaml", "name: CORE\\nitems: [one, two]", "items:"],
+    ["markdown", "# Hello\\n\\nA   paragraph.", "# Hello"],
+    ["graphql", "query{user{id name}}", "query"]
+  ];
+  for (const [language, code, expected] of cases) {
+    const result = await formatMci('<core><' + language + '>' + code + '</' + language + '></core>');
+    assert.ok(result.code.includes(expected), language + " should be formatted");
+    assert.deepEqual(result.formatted, [language]);
+  }
+});
+
+test("all selection is case-insensitive", async () => {
+  const result = await formatMci('<core><mci "ALL"><json>{"a":1}</json></core>');
+  assert.deepEqual(result.formatted, ["json"]);
+});
+
 test("built-in formatter registry includes web and data languages", () => {
   const languages = getMciLanguages();
   for (const language of ["html", "css", "javascript", "typescript", "json", "yaml", "markdown", "graphql"]) {
