@@ -1,0 +1,50 @@
+{
+  "name": "axt-core-language",
+  "displayName": "AXT CORE",
+  "description": "Language support for AXT CORE: syntax highlighting, snippets, bracket matching and .core files.",
+  "version": "0.1.0",
+  "publisher": "axt",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "core",
+    "axt",
+    "language",
+    "syntax",
+    "mint"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "core",
+        "aliases": [
+          "CORE",
+          "core"
+        ],
+        "extensions": [
+          ".core"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "core",
+        "scopeName": "source.core",
+        "path": "./syntaxes/core.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "core",
+        "path": "./snippets/core.json"
+      }
+    ]
+  }
+}
