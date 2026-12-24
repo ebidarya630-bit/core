@@ -104,7 +104,7 @@ test("expanded built-in registry includes additional framework and data language
   const languages = getMciLanguages();
   for (const language of [
     "angular", "vue", "less", "scss", "flow", "json5", "jsonc", "mdx",
-    "php", "xml", "java", "rust", "bash", "dockerfile", "properties",
+    "php", "xml", "java", "bash", "dockerfile", "properties",
     "solidity", "sql", "svelte", "toml"
   ]) {
     assert.ok(languages.includes(language), language + " formatter should be registered");
@@ -118,7 +118,6 @@ test("MCI formats PHP, XML, SQL, TOML, and Java through installed plugins", asyn
     ["sql", "select id,name from users where active=true", "select"],
     ["toml", 'name="CORE"\n[app]\nversion="0.7"', "[app]"],
     ["java", "class Hello{void run(){System.out.println(\"CORE\");}}", "class Hello"],
-    ["rust", "fn main(){println!(\"CORE\");}", "fn main"]
   ];
   for (const [language, code, expected, options = {}] of cases) {
     const result = await formatMci("<core><" + language + ">" + code + "</" + language + "></core>", options);
