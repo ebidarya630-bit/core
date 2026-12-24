@@ -1,0 +1,10 @@
+<core>
+<html><main class="panel"><h1>Reaction Timer</h1><button id="start">Start test</button><button id="hit" disabled>CLICK WHEN GREEN</button><output id="out">Press Start, then wait for green.</output><footer>AXT CORE · Reaction Timer</footer></main></html>
+<css>
+:root{color-scheme:dark;font-family:system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#0d1718;color:#eaf7f4}.panel{width:min(100%,620px);padding:26px;border:1px solid #285d55;border-radius:20px;background:#111b1c}h1{color:#08ffc8}label{display:block;margin:12px 0;color:#b9d5ce}input,textarea,button,select{font:inherit;border:1px solid #37635c;border-radius:9px;padding:10px;background:#0b1415;color:#effffb;margin:4px;max-width:100%}input,textarea,select{width:100%}button{background:#08ffc8;color:#06231e;border:0;font-weight:700;cursor:pointer}output{display:block;color:#08ffc8;font-size:1.1rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}li{padding:7px;border-bottom:1px solid #29413e}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.board button{height:74px;font-size:2rem}
+</css>
+<javascript>
+let timer=null,started=0,ready=false;start.onclick=()=>{clearTimeout(timer);ready=false;hit.disabled=true;hit.textContent="WAIT…";out.textContent="Get ready";timer=setTimeout(()=>{ready=true;started=performance.now();hit.disabled=false;hit.textContent="CLICK!";},1000+Math.random()*3500)};hit.onclick=()=>{if(!ready)return;out.textContent="Reaction time: "+Math.round(performance.now()-started)+" ms";ready=false;hit.disabled=true;hit.textContent="CLICK WHEN GREEN"};
+</javascript>
+</core>
