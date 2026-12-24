@@ -7,6 +7,10 @@
 - Implementation language: JavaScript (ES modules)
 - Current development version: **0.21.0**
 
+## GitHub Linguist recognition
+
+CORE is not yet included in GitHub Linguist. The project is preparing the grammar and documentation, but must first demonstrate independent public usage of `.xtcr` files. We will not manufacture files or inflate counts. See the [Linguist readiness checklist](docs/github-linguist-readiness.md), [usage audit](docs/github-linguist-usage-audit.md), and [real-world adoption playbook](docs/linguist-adoption-playbook.md).
+
 ## Browser Web Runtime (0.21.0)
 
 CORE now has its first executable web-language bridge. `compileWeb(source)` extracts embedded `<html>`, `<css>`, and `<javascript>` / `<js>` blocks and produces a browser document. Repeated blocks are combined in source order. `renderWeb(source, { target })` mounts that document in an iframe sandboxed with `allow-scripts` but without `allow-same-origin`, so embedded JavaScript can interact with its own page but cannot access the parent page's DOM.
