@@ -6,7 +6,7 @@ export { parse } from "./parser.js";
 export { validate } from "./validator.js";
 export { parseExpression, evaluateExpression, CoreExpressionError } from "./expression.js";
 export { parseTemplate, evaluateTemplate } from "./template.js";
-export { CoreRuntime, CoreRuntimeError, run } from "./runtime.js";
+export { CoreRuntime, CoreRuntimeError, run, runModules } from "./runtime.js";
 export { formatCore } from "./formatter.js";
 export { formatMci, registerMciFormatter, getMciLanguages } from "./mci.js";
 
