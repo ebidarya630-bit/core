@@ -87,3 +87,21 @@ All features above are implemented in both runtimes. Comprehensions enforce the 
 ## Still not implemented by this release
 
 This release does not add inline anonymous lambda expressions, true resumable `yield` generators, nested destructuring patterns, guards with structural object/array patterns, generic types, multiple inheritance, `super`, static properties, async iterators, task groups, cancellation, or a debugger/package installer. These require separate parser, runtime, and tooling work rather than library-name aliases.
+
+## Static class methods (0.33.0)
+
+Declare a method with `static="true"` to attach it to the class namespace rather than each instance. Call it through the class name; no object construction is needed. Static methods do not receive an implicit `self` parameter.
+
+```xml
+<core>
+  <class name="MathBox">
+    <method name="double" static="true">
+      <param name="value"/>
+      <return value="{{ value * 2 }}"/>
+    </method>
+  </class>
+  <emit value="{{ MathBox.double(21) }}"/>
+</core>
+```
+
+Static methods support typed parameters, return types, lexical closures, and asynchronous calls in the async runtime. Unsafe names and collisions with class metadata are rejected. This release does not yet add static fields or automatic inherited static-member lookup.
