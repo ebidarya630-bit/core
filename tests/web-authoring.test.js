@@ -343,3 +343,23 @@ test("CORE 0.49 expands semantic HTML, navigation, and accessibility primitives"
   assert.throws(()=>coreWebBadge("Bad",{tone:"loud"}),e=>e.code==="CORE_WEB_INVALID_BADGE_TONE");
   for(const name of ["coreWebHeading","coreWebButton","coreWebImage","coreWebOrderedList","coreWebUnorderedList","coreWebBreadcrumbs","coreWebCard","coreWebBadge","coreWebCallout","coreWebDivider","coreWebSkipLink","coreWebVisuallyHidden","coreWebBlockquote"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name],"function");
 });
+
+import { coreWebInputField, coreWebPasswordField, coreWebSearchField, coreWebTelephoneField, coreWebUrlField, coreWebColorField, coreWebTimeField, coreWebMonthField, coreWebWeekField, coreWebDateTimeField, coreWebHiddenField, coreWebSubmitButton, coreWebResetButton, coreWebRequiredMark } from "../src/web-authoring.js";
+
+test("CORE 0.50 completes common native form input types and actions", () => {
+  assert.match(htmlRender(coreWebInputField("search","Find")),/type="search"/);
+  assert.match(htmlRender(coreWebPasswordField("Password")),/type="password"/);
+  assert.match(htmlRender(coreWebTelephoneField("Phone")),/type="tel"/);
+  assert.match(htmlRender(coreWebUrlField("Website")),/type="url"/);
+  assert.match(htmlRender(coreWebColorField("Brand color")),/type="color"/);
+  assert.match(htmlRender(coreWebTimeField("Time")),/type="time"/);
+  assert.match(htmlRender(coreWebMonthField("Month")),/type="month"/);
+  assert.match(htmlRender(coreWebWeekField("Week")),/type="week"/);
+  assert.match(htmlRender(coreWebDateTimeField("Appointment")),/type="datetime-local"/);
+  assert.equal(htmlRender(coreWebHiddenField("token","abc")),'<input type="hidden" name="token" value="abc">');
+  assert.match(htmlRender(coreWebSubmitButton()),/type="submit"/);
+  assert.match(htmlRender(coreWebResetButton()),/type="reset"/);
+  assert.equal(htmlRender(coreWebRequiredMark()),'<abbr title="Required">*</abbr>');
+  assert.throws(()=>coreWebInputField("file","File"),e=>e.code==="CORE_WEB_INVALID_INPUT_TYPE");
+  for(const name of ["coreWebInputField","coreWebPasswordField","coreWebSearchField","coreWebTelephoneField","coreWebUrlField","coreWebColorField","coreWebTimeField","coreWebMonthField","coreWebWeekField","coreWebDateTimeField","coreWebHiddenField","coreWebSubmitButton","coreWebResetButton","coreWebRequiredMark"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name],"function");
+});
