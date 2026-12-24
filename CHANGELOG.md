@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0 - Type system
+
+- Added optional type annotations for variables, function parameters, and function return values.
+- Added built-in types for any, undefined, null, booleans, numbers, integers, strings, arrays, objects, and functions.
+- Added union type annotations such as `number|string`.
+- Enforced types at declaration, assignment, function-call, and function-return boundaries.
+- Added stable error codes for invalid type declarations and type mismatches.
+- Exported the type catalog and type utility functions; added runtime and safety tests.
+
+
 ## 0.13.0 - Built-in function library
 
 - Added numeric helpers for rounding, powers, ranges, min/max, and finite-number checks.
