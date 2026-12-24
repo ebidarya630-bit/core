@@ -56,6 +56,31 @@ function checkedResult(value, name) {
   return value;
 }
 
+
+function requireDate(value, name) {
+  if (typeof value !== "string" || value.trim() === "") throw new TypeError(name + " expects a non-empty ISO date string.");
+  const time = Date.parse(value);
+  if (!Number.isFinite(time)) throw new TypeError(name + " expects a valid date string.");
+  return new Date(time);
+}
+
+function requireDateUnit(unit, name) {
+  if (!["milliseconds", "seconds", "minutes", "hours", "days"].includes(unit)) {
+    throw new TypeError(name + " unit must be milliseconds, seconds, minutes, hours, or days.");
+  }
+  return unit;
+}
+
+function dateUnitScale(unit) {
+  return ({ milliseconds: 1, seconds: 1000, minutes: 60000, hours: 3600000, days: 86400000 })[unit];
+}
+
+function safeObjectResult(entries) {
+  const result = Object.create(null);
+  for (const [key, value] of entries) result[key] = value;
+  return result;
+}
+
 export const CORE_BUILTIN_FUNCTIONS = Object.freeze({
   numAbs(value) { return Math.abs(requireNumber(value, "numAbs")); },
   numCeil(value) { return Math.ceil(requireNumber(value, "numCeil")); },
@@ -82,6 +107,17 @@ export const CORE_BUILTIN_FUNCTIONS = Object.freeze({
     return Math.min(max, Math.max(min, number));
   },
   numIsFinite(value) { return typeof value === "number" && Number.isFinite(value); },
+  numSign(value) { return Math.sign(requireNumber(value, "numSign")); },
+  numMod(value, divisor) {
+    const number = requireNumber(value, "numMod");
+    const by = requireNumber(divisor, "numMod");
+    if (by === 0) throw new RangeError("numMod divisor cannot be zero.");
+    return checkedResult(number % by, "numMod");
+  },
+  numLog(value) { return checkedResult(Math.log(requireNumber(value, "numLog")), "numLog"); },
+  numSin(value) { return checkedResult(Math.sin(requireNumber(value, "numSin")), "numSin"); },
+  numCos(value) { return checkedResult(Math.cos(requireNumber(value, "numCos")), "numCos"); },
+  numTan(value) { return checkedResult(Math.tan(requireNumber(value, "numTan")), "numTan"); },
 
   arrayLength(value) { return requireArray(value, "arrayLength").length; },
   arrayIncludes(value, search) { return requireArray(value, "arrayIncludes").includes(search); },
@@ -145,6 +181,44 @@ export const CORE_BUILTIN_FUNCTIONS = Object.freeze({
     return Object.hasOwn(object, key);
   },
   objectSize(value) { return ownEntries(value, "objectSize").length; },
+  objectEntries(value) { return ownEntries(value, "objectEntries").map(([key, item]) => [key, item]); },
+  objectPick(value, keys) {
+    const entries = ownEntries(value, "objectPick");
+    const selected = new Set(requireArray(keys, "objectPick").map(key => requireSameType(key, "string", "objectPick")));
+    for (const key of selected) if (forbiddenKeys.has(key)) throw new TypeError("objectPick does not accept forbidden keys.");
+    return safeObjectResult(entries.filter(([key]) => selected.has(key)));
+  },
+  objectOmit(value, keys) {
+    const entries = ownEntries(value, "objectOmit");
+    const omitted = new Set(requireArray(keys, "objectOmit").map(key => requireSameType(key, "string", "objectOmit")));
+    return safeObjectResult(entries.filter(([key]) => !omitted.has(key)));
+  },
+  dateIsValid(value) {
+    if (typeof value !== "string" || value.trim() === "") return false;
+    return Number.isFinite(Date.parse(value));
+  },
+  dateToISO(value) { return requireDate(value, "dateToISO").toISOString(); },
+  dateAdd(value, amount, unit) {
+    const date = requireDate(value, "dateAdd");
+    const delta = requireNumber(amount, "dateAdd") * dateUnitScale(requireDateUnit(unit, "dateAdd"));
+    const result = date.getTime() + delta;
+    if (!Number.isFinite(result) || Math.abs(result) > 8640000000000000) throw new RangeError("dateAdd result is outside the supported date range.");
+    return new Date(result).toISOString();
+  },
+  dateDiff(start, end, unit = "milliseconds") {
+    const first = requireDate(start, "dateDiff").getTime();
+    const last = requireDate(end, "dateDiff").getTime();
+    return checkedResult((last - first) / dateUnitScale(requireDateUnit(unit, "dateDiff")), "dateDiff");
+  },
+  dateParts(value) {
+    const date = requireDate(value, "dateParts");
+    return safeObjectResult([
+      ["year", date.getUTCFullYear()], ["month", date.getUTCMonth() + 1],
+      ["day", date.getUTCDate()], ["hour", date.getUTCHours()],
+      ["minute", date.getUTCMinutes()], ["second", date.getUTCSeconds()],
+      ["millisecond", date.getUTCMilliseconds()], ["weekday", date.getUTCDay()]
+    ]);
+  },
   objectMerge(...values) {
     const result = Object.create(null);
     for (const value of values) {
