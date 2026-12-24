@@ -3,8 +3,7 @@
   "name": "AXT CORE",
   "scopeName": "source.core",
   "fileTypes": [
-    "xtcr",
-    "core"
+    "xtcr"
   ],
   "patterns": [
     {
