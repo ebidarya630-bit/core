@@ -1,5 +1,5 @@
 const VOID = new Set(["area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"]);
-const BOOLEAN = new Set(["allowfullscreen","async","autofocus","autoplay","checked","controls","defer","disabled","hidden","multiple","muted","open","readonly","required","selected"]);
+const BOOLEAN = new Set(["allowfullscreen","async","autofocus","autoplay","checked","controls","defer","disabled","hidden","multiple","muted","open","playsinline","readonly","required","selected"]);
 const URL_ATTRS = new Set(["action","formaction","href","src","xlink:href"]);
 const SAFE_NAME = /^[A-Za-z][A-Za-z0-9:_-]*$/;
 const NODE = Symbol("CORE_HTML_NODE");
@@ -608,7 +608,7 @@ export function corePaintTransformOrigin(x = "center", y = "center", z = "0") {
 export function corePaintMotion(name, duration = "220ms", easing = "ease", options = {}) {
   const { reduced = "minimize", properties = ["opacity", "transform"] } = options;
   if (!["minimize", "remove", "keep"].includes(reduced) || !Array.isArray(properties) || !properties.length) throw new CoreWebAuthoringError("Invalid accessible motion configuration.", "CORE_WEB_INVALID_MOTION");
-  const transition = cssTransition(properties.join(", "), duration, easing, "0ms");
+  const transition = cssTransition(properties, duration, easing, "0ms");
   const base = Object.freeze({ transition });
   if (reduced === "keep") return base;
   const safeName = String(name || "motion");
