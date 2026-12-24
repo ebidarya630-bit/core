@@ -290,7 +290,66 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
     if(a.length){a[0]=last;let i=0;while(true){let s=i,l=i*2+1,r=l+1;if(l<a.length&&a[l]<a[s])s=l;if(r<a.length&&a[r]<a[s])s=r;if(s===i)break;[a[i],a[s]]=[a[s],a[i]];i=s;}}
     return {value,rest:a};
   },
-  iterCreate(values) { return {__coreIterator:true,values:denseArray(values,"iterCreate"),index:0}; },
-  iterNext(iterator) { if(!iterator||iterator.__coreIterator!==true||!Array.isArray(iterator.values)) throw new TypeError("iterNext expects a CORE iterator."); if(iterator.index>=iterator.values.length) return {done:true,value:null}; return {done:false,value:iterator.values[iterator.index++]}; },
-  iterCollect(iterator,limit=10000) { if(!iterator||iterator.__coreIterator!==true) throw new TypeError("iterCollect expects a CORE iterator."); const max=checkedRange(limit,"iterCollect limit",100000),out=[]; while(iterator.index<iterator.values.length){if(out.length>=max) throw new RangeError("Iterator collection limit exceeded.");out.push(iterator.values[iterator.index++]);} return out; }
+  typeName(value) {
+    if (value === null) return "null";
+    if (Array.isArray(value)) return "array";
+    if (value && value.__coreIterator === true) return "iterator";
+    if (value && value.__coreFunction === true) return "function";
+    if (Number.isInteger(value)) return "integer";
+    if (typeof value === "number") return "number";
+    if (typeof value === "object") return "object";
+    return typeof value;
+  },
+  typeIs(value, expected) {
+    const name = text(expected, "typeIs").toLowerCase();
+    const actual = this.typeName ? this.typeName(value) : (value === null ? "null" : Array.isArray(value) ? "array" : typeof value);
+    return name === actual || (name === "number" && actual === "integer") || (name === "object" && actual === "object");
+  },
+  valueIsNull(value) { return value === null || value === undefined; },
+  valueIsTruthy(value) { return Boolean(value); },
+  valueIsFalsy(value) { return !value; },
+  valueToString(value) { return value === null ? "null" : value === undefined ? "undefined" : String(value); },
+  valueToNumber(value) { const n = Number(value); if (!Number.isFinite(n)) throw new TypeError("valueToNumber expects a finite numeric conversion."); return n; },
+  valueToInteger(value) { const n = Number(value); if (!Number.isSafeInteger(n)) throw new TypeError("valueToInteger expects a safe integer conversion."); return n; },
+  valueToBoolean(value) { return Boolean(value); },
+  arrayCopy(values) { return denseArray(values, "arrayCopy"); },
+  arrayInsert(values, index, value) { const a=denseArray(values,"arrayInsert"), i=safeInteger(index,"arrayInsert index"); if(i < -a.length-1 || i > a.length) throw new RangeError("arrayInsert index is out of range."); a.splice(i<0?Math.max(0,a.length+i):i,0,value); return a; },
+  arrayRemoveAt(values, index) { const a=denseArray(values,"arrayRemoveAt"), i=safeInteger(index,"arrayRemoveAt index"); if(i < -a.length || i >= a.length) throw new RangeError("arrayRemoveAt index is out of range."); const at=i<0?a.length+i:i; const value=a.splice(at,1)[0]; return {value,rest:a}; },
+  arrayReplace(values, index, value) { const a=denseArray(values,"arrayReplace"), i=safeInteger(index,"arrayReplace index"); if(i < -a.length || i >= a.length) throw new RangeError("arrayReplace index is out of range."); a[i<0?a.length+i:i]=value; return a; },
+  arrayCount(values, target) { return denseArray(values,"arrayCount").filter(value=>Object.is(value,target)).length; },
+  arrayMin(values) { const a=denseArray(values,"arrayMin").map(v=>finiteNumber(v,"arrayMin")); if(!a.length) throw new RangeError("arrayMin requires values."); return Math.min(...a); },
+  arrayMax(values) { const a=denseArray(values,"arrayMax").map(v=>finiteNumber(v,"arrayMax")); if(!a.length) throw new RangeError("arrayMax requires values."); return Math.max(...a); },
+  dictGet(value, key, fallback = null) { const k=text(key,"dictGet key"); const entries=ownEntries(value,"dictGet"); const found=entries.find(([name])=>name===k); return found ? found[1] : fallback; },
+  dictSet(value, key, item) { const entries=ownEntries(value,"dictSet"), k=text(key,"dictSet key"); if(forbidden.has(k)) throw new TypeError("dictSet rejects unsafe keys."); const out=Object.create(null); for(const [name,v] of entries) out[name]=v; out[k]=item; return out; },
+  dictMerge(...values) { const out=Object.create(null); for(const value of values) for(const [key,item] of ownEntries(value,"dictMerge")) out[key]=item; return out; },
+  dictFromEntries(entries) { const out=Object.create(null); for(const pair of denseArray(entries,"dictFromEntries")) { const row=denseArray(pair,"dictFromEntries pair"); if(row.length!==2) throw new TypeError("Each dictionary entry must contain exactly two values."); const key=text(row[0],"dictFromEntries key"); if(forbidden.has(key)) throw new TypeError("Unsafe dictionary key."); out[key]=row[1]; } return out; },
+  bytesFromHex(value) { const s=text(value,"bytesFromHex"); if(s.length%2 || !/^(?:[0-9a-fA-F]{2})*$/.test(s)) throw new TypeError("Hex input must contain complete byte pairs."); return Array.from({length:s.length/2},(_,i)=>parseInt(s.slice(i*2,i*2+2),16)); },
+  bytesToHex(values) { return denseArray(values,"bytesToHex").map(v=>{const n=safeInteger(v,"bytesToHex byte");if(n<0||n>255)throw new RangeError("Byte values must be from 0 to 255.");return n.toString(16).padStart(2,"0");}).join(""); },
+  bytesFromBase64(value) { const binary=atob(text(value,"bytesFromBase64")); return Array.from(binary,c=>c.charCodeAt(0)); },
+  bytesToBase64(values) { const bytes=denseArray(values,"bytesToBase64").map(v=>{const n=safeInteger(v,"bytesToBase64 byte");if(n<0||n>255)throw new RangeError("Byte values must be from 0 to 255.");return n;}); let binary=""; for(let i=0;i<bytes.length;i+=8192) binary+=String.fromCharCode(...bytes.slice(i,i+8192)); return btoa(binary); },
+  textEncodeUtf8(value) { return Array.from(new TextEncoder().encode(text(value,"textEncodeUtf8"))); },
+  textDecodeUtf8(values) { const bytes=denseArray(values,"textDecodeUtf8").map(v=>{const n=safeInteger(v,"textDecodeUtf8 byte");if(n<0||n>255)throw new RangeError("Byte values must be from 0 to 255.");return n;}); return new TextDecoder("utf-8",{fatal:true}).decode(new Uint8Array(bytes)); },
+  iterCreate(values) { const items=denseArray(values,"iterCreate"); return {__coreIterator:true,values:items,index:0,next(){return this.index>=this.values.length?{done:true,value:null}:{done:false,value:this.values[this.index++]};}}; },
+  iterRange(start, stop, step = 1) {
+    start=finiteNumber(start,"iterRange start"); stop=finiteNumber(stop,"iterRange stop"); step=finiteNumber(step,"iterRange step");
+    if(step===0) throw new RangeError("iterRange step cannot be zero.");
+    return {__coreIterator:true,current:start,stop,step,done:step>0?start>=stop:start<=stop,next(){if(this.done)return {done:true,value:null};const value=this.current;this.current+=this.step;if(this.step>0?this.current>=this.stop:this.current<=this.stop)this.done=true;return {done:false,value};}};
+  },
+  iterTake(iterator, count) {
+    if(!iterator||iterator.__coreIterator!==true||typeof iterator.next!=="function") throw new TypeError("iterTake expects a CORE iterator.");
+    let remaining=checkedRange(count,"iterTake count",100000);
+    return {__coreIterator:true,next(){if(remaining<=0)return {done:true,value:null};remaining--;return iterator.next();}};
+  },
+  iterEnumerate(iterator, start = 0) {
+    if(!iterator||iterator.__coreIterator!==true||typeof iterator.next!=="function") throw new TypeError("iterEnumerate expects a CORE iterator.");
+    let index=safeInteger(start,"iterEnumerate start");
+    return {__coreIterator:true,next(){const item=iterator.next();if(item.done)return item;return {done:false,value:[index++,item.value]};}};
+  },
+  iterZip(...iterators) {
+    if(!iterators.length||iterators.some(item=>!item||item.__coreIterator!==true||typeof item.next!=="function")) throw new TypeError("iterZip expects one or more CORE iterators.");
+    return {__coreIterator:true,next(){const values=[];for(const iterator of iterators){const item=iterator.next();if(item.done)return {done:true,value:null};values.push(item.value);}return {done:false,value:values};}};
+  },
+  iterNext(iterator) { if(!iterator||iterator.__coreIterator!==true||typeof iterator.next!=="function") throw new TypeError("iterNext expects a CORE iterator."); return iterator.next(); },
+  iterCollect(iterator,limit=10000) { if(!iterator||iterator.__coreIterator!==true||typeof iterator.next!=="function") throw new TypeError("iterCollect expects a CORE iterator."); const max=checkedRange(limit,"iterCollect limit",100000),out=[]; while(true){const item=iterator.next();if(item.done)return out;if(out.length>=max)throw new RangeError("Iterator collection limit exceeded.");out.push(item.value);} }
+});
 });
