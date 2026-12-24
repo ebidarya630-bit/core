@@ -90,6 +90,16 @@ export function tokenize(source) {
       }
       if (i >= source.length) fail(`Unterminated opening tag <${name}>.`, start);
 
+      if (name.toLowerCase() === "mci" && (source[i] === '"' || source[i] === "'")) {
+        const quote = source[i++];
+        const valueStart = i;
+        while (i < source.length && source[i] !== quote) i++;
+        if (i >= source.length) fail("Unterminated MCI selection.", valueStart);
+        attributes.push({ name: "target", value: source.slice(valueStart, i), start: valueStart });
+        i++;
+        continue;
+      }
+
       const attrStart = i;
       const attrName = readName();
       if (attributes.some((attribute) => attribute.name === attrName)) {
