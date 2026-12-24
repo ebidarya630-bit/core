@@ -278,12 +278,22 @@ export class AsyncCoreRuntime extends CoreRuntime {
       const node = nodes[i];
       if (node.type !== "Element") continue;
       if (node.name === "try") {
-        const catcher = nodes[i + 1]?.type === "Element" && nodes[i + 1].name === "catch" ? nodes[i + 1] : null;
-        const finallyIndex = i + (catcher ? 2 : 1);
-        const finalizer = nodes[finallyIndex]?.type === "Element" && nodes[finallyIndex].name === "finally" ? nodes[finallyIndex] : null;
+        const nextElementIndex = from => {
+          let cursor = from;
+          while (cursor < nodes.length) {
+            const candidate = nodes[cursor];
+            if (candidate.type === "Comment" || (candidate.type === "Text" && !candidate.value.trim())) { cursor++; continue; }
+            return candidate.type === "Element" ? cursor : -1;
+          }
+          return -1;
+        };
+        const catchIndex = nextElementIndex(i + 1);
+        const catcher = catchIndex >= 0 && nodes[catchIndex].name === "catch" ? nodes[catchIndex] : null;
+        const finallyIndex = nextElementIndex(catcher ? catchIndex + 1 : i + 1);
+        const finalizer = finallyIndex >= 0 && nodes[finallyIndex].name === "finally" ? nodes[finallyIndex] : null;
         last = await this.executeTryAsync(node, env, catcher, finalizer);
-        if (catcher) i++;
-        if (finalizer) i++;
+        if (catcher) i = catchIndex;
+        if (finalizer) i = finallyIndex;
       } else last = await this.executeAsync(node, env);
       if (last?.__coreReturn || last?.__coreBreak || last?.__coreContinue) return last;
     }
