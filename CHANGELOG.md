@@ -271,6 +271,13 @@
 
 ## Unreleased
 
+## 0.49.0 - Semantic HTML and accessibility components
+
+- Added 13 semantic HTML builders for headings, buttons, images, lists, breadcrumbs, cards, badges, callouts, dividers, skip links, visually-hidden text, and blockquotes.
+- Reused the safe CORE HTML tree, escaping, URL validation, and attribute validation.
+- Registered all 13 APIs in the CORE expression registry and package exports with regression tests.
+
+
 ## 0.48.0 - Native CSS behavior and motion
 
 - Added validated state/pseudo-element rules and media, container, and reduced-motion query builders.
