@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+
+- Expanded built-in MCI coverage with Prettier plugins for PHP, XML, Java, Rust, shell, Solidity, SQL, Svelte, and TOML.
+- Added built-in parser mappings for Angular, Vue, Less, SCSS, Flow, JSON5, JSONC, and MDX.
+- Added aliases for common extensions and language names.
+- Expanded the CORE lexer foreign-block registry so newly supported languages are actually parsed as opaque blocks.
+- Added integration tests for the new formatter plugins and language registry.
+
 ## 0.6.0
 
 - Replaced the JSON-only formatter with an asynchronous MCI coordinator.
