@@ -408,3 +408,22 @@ test("CORE 0.52 adds structured accessible tables and semantic text elements", (
   assert.throws(()=>coreWebTableHeaderCell("Bad",{scope:"diagonal"}),e=>e.code==="CORE_WEB_INVALID_TABLE_SCOPE");
   for(const name of ["coreWebTableCell","coreWebTableHeaderCell","coreWebTableCaption","coreWebTableHead","coreWebTableBody","coreWebTableFoot","coreWebDataTable","coreWebAbbreviation","coreWebKeyboard","coreWebSample","coreWebVariable","coreWebRuby","coreWebWordBreak","coreWebLineBreak"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name],"function");
 });
+
+import { corePaintFlexBasis, corePaintFlexGrow, corePaintFlexShrink, corePaintFlexOrder, corePaintAlignSelf, corePaintJustifySelf, corePaintPlaceItems, corePaintGridAutoRows, corePaintGridAutoColumns, corePaintGridTemplateAreas, corePaintPlaceContent } from "../src/web-authoring.js";
+
+test("CORE 0.53 completes essential CSS grid and flex layout controls", () => {
+  assert.deepEqual(corePaintFlexBasis("12rem"),{flexBasis:"12rem"});
+  assert.deepEqual(corePaintFlexGrow(2),{flexGrow:2});
+  assert.deepEqual(corePaintFlexShrink(0),{flexShrink:0});
+  assert.deepEqual(corePaintFlexOrder(-1),{order:-1});
+  assert.deepEqual(corePaintAlignSelf("center"),{alignSelf:"center"});
+  assert.deepEqual(corePaintJustifySelf("end"),{justifySelf:"end"});
+  assert.deepEqual(corePaintPlaceItems("center","start"),{placeItems:"center start"});
+  assert.deepEqual(corePaintGridAutoRows("minmax(4rem, auto)"),{gridAutoRows:"minmax(4rem, auto)"});
+  assert.deepEqual(corePaintGridAutoColumns("1fr"),{gridAutoColumns:"1fr"});
+  assert.deepEqual(corePaintGridTemplateAreas(["head head","main side"]),{gridTemplateAreas:'"head head" "main side"'});
+  assert.deepEqual(corePaintPlaceContent("space-between","center"),{placeContent:"space-between center"});
+  assert.throws(()=>corePaintGridTemplateAreas(["a b","c"]),e=>e.code==="CORE_WEB_INVALID_GRID_AREAS");
+  assert.throws(()=>corePaintFlexGrow(-1),e=>e.code==="CORE_WEB_INVALID_FLEX_GROW");
+  for(const name of ["corePaintFlexBasis","corePaintFlexGrow","corePaintFlexShrink","corePaintFlexOrder","corePaintAlignSelf","corePaintJustifySelf","corePaintPlaceItems","corePaintGridAutoRows","corePaintGridAutoColumns","corePaintGridTemplateAreas","corePaintPlaceContent"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name],"function");
+});
