@@ -78,6 +78,11 @@ test("enforces execution step limits in async loops", async () => {
 });
 
 
+test("exposes asyncIterNext for async generator completion", async () => {
+  const result = await runAsync(`<core><generator name="one"><yield value="{{ 7 }}"/></generator><let name="stream" value="{{ one() }}"/><await value="{{ asyncIterNext(stream) }}" result="first"/><await value="{{ asyncIterNext(stream) }}" result="last"/><emit value="{{ first }}"/><emit value="{{ last }}"/></core>`);
+  assert.deepEqual(result.output, [{ done: false, value: 7 }, { done: true, value: undefined }]);
+});
+
 test("supports lazy asynchronous iterators with map, filter, take, and collect", async () => {
   const source = `<core>
     <lambda name="double"><param name="value"/><return value="{{ value * 2 }}"/></lambda>
