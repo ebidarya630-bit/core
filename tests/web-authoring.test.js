@@ -488,7 +488,7 @@ test("CORE 0.56 adds validated modern HTML media, map, data and web-component bu
   assert.match(htmlRender(coreWebCanvas(640,480,"Fallback")),/canvas width="640" height="480"/);
   const area=coreWebArea("rect",[0,0,100,100],"/details","Details");
   assert.match(htmlRender(coreWebMap("hotspots",[area])),/<map name="hotspots">/);
-  assert.match(htmlRender(coreWebData("42","Answer")),'<data value="42">Answer</data>');
+  assert.ok(htmlRender(coreWebData("42","Answer")).includes('<data value="42">Answer</data>'));
   assert.match(htmlRender(coreWebSlot("title","Fallback")),'<slot name="title">Fallback</slot>');
   assert.match(htmlRender(coreWebTemplate("Blueprint")),'<template>Blueprint</template>');
   assert.throws(()=>coreWebCanvas(0,100),e=>e.code==="CORE_WEB_INVALID_CANVAS_SIZE");
@@ -518,16 +518,16 @@ test("CORE 0.57 adds advanced containment, scrolling, typography, and visual CSS
 });
 
 test("CORE 0.57 adds international text, revision, disclosure, and select builders", () => {
-  assert.match(htmlRender(coreWebHgroup("Title")),"<hgroup>");
-  assert.match(htmlRender(coreWebBdi("مرحبا")),"<bdi>");
-  assert.match(htmlRender(coreWebBdo("rtl","مرحبا")),'dir="rtl"');
-  assert.match(htmlRender(coreWebCite("Book")),"<cite>");
-  assert.match(htmlRender(coreWebDeleted("old")),"<del>");
-  assert.match(htmlRender(coreWebInserted("new")),"<ins>");
-  assert.match(htmlRender(coreWebSummary("Details")),"<summary>");
+  assert.ok(htmlRender(coreWebHgroup("Title")).includes("<hgroup>"));
+  assert.ok(htmlRender(coreWebBdi("مرحبا")).includes("<bdi>"));
+  assert.ok(htmlRender(coreWebBdo("rtl","مرحبا")).includes('dir="rtl"'));
+  assert.ok(htmlRender(coreWebCite("Book")).includes("<cite>"));
+  assert.ok(htmlRender(coreWebDeleted("old")).includes("<del>"));
+  assert.ok(htmlRender(coreWebInserted("new")).includes("<ins>"));
+  assert.ok(htmlRender(coreWebSummary("Details")).includes("<summary>"));
   const option=coreWebOption("a","Alpha");
-  assert.match(htmlRender(coreWebOptGroup("Group",[option])),'<optgroup label="Group">');
-  assert.match(htmlRender(coreWebRubyText("annotation")),"<rt>");
+  assert.ok(htmlRender(coreWebOptGroup("Group",[option])).includes('<optgroup label="Group">'));
+  assert.ok(htmlRender(coreWebRubyText("annotation")).includes("<rt>"));
   assert.throws(()=>coreWebBdo("sideways","x"),e=>e.code==="CORE_WEB_INVALID_BDO_DIRECTION");
   assert.throws(()=>coreWebOptGroup("Group",["raw"]),/CORE option nodes/);
 });
