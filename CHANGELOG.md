@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0 - String system
+
+- Added a standard string library for conversion, Unicode-aware length/slicing, case conversion, trimming, searching, replacement, splitting, and joining.
+- Added strict argument validation and literal (non-regex) search/replace semantics.
+- Expanded string literal escapes with control characters and four-digit Unicode escapes.
+- Exported `CORE_STRING_FUNCTIONS` and added runtime/module integration tests.
+
 ## 0.11.0 - Structured error handling
 
 - Added `<try>` followed by `<catch name="...">` for scoped error recovery.
