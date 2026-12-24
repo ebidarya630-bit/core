@@ -17,10 +17,12 @@ import * as sql from "prettier-plugin-sql";
 import * as svelte from "prettier-plugin-svelte";
 import * as toml from "prettier-plugin-toml";
 
+// Some third-party plugins expose their Prettier plugin object as a default export.
+const unwrapPlugin = plugin => plugin.default ?? plugin;
 const plugins = [
   babel, estree, html, postcss, typescript, yaml, markdown, graphql,
   php, xml, java, rust, shell, solidity, sql, svelte, toml
-];
+].map(unwrapPlugin);
 
 const parserByLanguage = Object.freeze({
   html: "html",
