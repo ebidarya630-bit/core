@@ -117,7 +117,8 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   corePaintColor, corePaintBackground, corePaintGap, corePaintGridTemplate, corePaintGridPlacement,
   corePaintFlexFlow, corePaintAlign, corePaintJustify, corePaintObjectFit, corePaintAspectRatio,
   corePaintTextAlign, corePaintTextDecoration, corePaintLetterSpacing, corePaintWordSpacing,
-  corePaintWhiteSpace, corePaintTextOverflow, corePaintTransformOrigin, corePaintMotion
+  corePaintWhiteSpace, corePaintTextOverflow, corePaintTransformOrigin, corePaintMotion,
+  coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation
 });
 
 
@@ -614,4 +615,184 @@ export function corePaintMotion(name, duration = "220ms", easing = "ease", optio
   const safeName = String(name || "motion");
   if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(safeName)) throw new CoreWebAuthoringError("Invalid motion name.", "CORE_WEB_INVALID_MOTION");
   return Object.freeze({ ...base, reducedMotion: Object.freeze({ query: "(prefers-reduced-motion: reduce)", behavior: reduced }) });
+}
+
+
+// CORE 0.46: validated form composition and reusable design-system primitives.
+function coreWebControl(type, label, attributes = {}) {
+  const attrs = { type, ...attributes };
+  if (label != null && attrs["aria-label"] == null && attrs.id == null) attrs["aria-label"] = String(label);
+  return htmlElement("input", attrs);
+}
+function coreWebFieldId(attributes, prefix = "core-field") {
+  if (attributes.id != null) return htmlId(attributes.id);
+  return prefix + "-" + Math.random().toString(36).slice(2, 9);
+}
+export function coreWebTextField(label, attributes = {}) {
+  const id = coreWebFieldId(attributes, "core-text");
+  const input = coreWebControl("text", label, { ...attributes, id });
+  return htmlElement("div", { class: "core-field" }, [htmlElement("label", { for: id }, [htmlText(label)]), input]);
+}
+export function coreWebEmailField(label, attributes = {}) {
+  const id = coreWebFieldId(attributes, "core-email");
+  return htmlElement("div", { class: "core-field" }, [htmlElement("label", { for: id }, [htmlText(label)]), coreWebControl("email", label, { autocomplete: "email", ...attributes, id })]);
+}
+export function coreWebNumberField(label, attributes = {}) {
+  const id = coreWebFieldId(attributes, "core-number");
+  return htmlElement("div", { class: "core-field" }, [htmlElement("label", { for: id }, [htmlText(label)]), coreWebControl("number", label, { ...attributes, id })]);
+}
+export function coreWebCheckbox(label, attributes = {}) {
+  const id = coreWebFieldId(attributes, "core-check");
+  return htmlElement("label", { class: "core-choice" }, [coreWebControl("checkbox", label, { ...attributes, id }), htmlText(label)]);
+}
+export function coreWebRadio(name, value, label, attributes = {}) {
+  if (name == null || value == null) throw new TypeError("CORE radio requires a group name and value.");
+  const id = coreWebFieldId(attributes, "core-radio");
+  return htmlElement("label", { class: "core-choice" }, [coreWebControl("radio", label, { ...attributes, name: String(name), value: String(value), id }), htmlText(label)]);
+}
+export function coreWebChoiceGroup(name, choices, options = {}) {
+  if (typeof name !== "string" || !name.trim() || !Array.isArray(choices) || !choices.length) throw new CoreWebAuthoringError("A choice group needs a name and at least one choice.", "CORE_WEB_INVALID_CHOICES");
+  const type = options.type === "checkbox" ? "checkbox" : "radio";
+  const children = choices.map(choice => {
+    if (!choice || choice.value == null || choice.label == null) throw new TypeError("Each choice needs a value and label.");
+    return type === "radio"
+      ? coreWebRadio(name, choice.value, choice.label, { checked: choice.checked === true, disabled: choice.disabled === true })
+      : htmlElement("label", { class: "core-choice" }, [coreWebControl("checkbox", choice.label, { name, value: String(choice.value), checked: choice.checked === true, disabled: choice.disabled === true }), htmlText(choice.label)]);
+  });
+  return htmlElement("fieldset", { class: "core-choice-group", disabled: options.disabled === true }, [
+    ...(options.legend == null ? [] : [htmlElement("legend", {}, [htmlText(options.legend)])]), ...children
+  ]);
+}
+export function coreWebRange(label, attributes = {}) {
+  const id = coreWebFieldId(attributes, "core-range");
+  const min = attributes.min == null ? 0 : Number(attributes.min), max = attributes.max == null ? 100 : Number(attributes.max);
+  if (!Number.isFinite(min) || !Number.isFinite(max) || max <= min) throw new CoreWebAuthoringError("Range maximum must exceed its minimum.", "CORE_WEB_INVALID_RANGE");
+  return htmlElement("label", { class: "core-range" }, [htmlText(label), coreWebControl("range", label, { ...attributes, min, max, id })]);
+}
+export function coreWebDateField(label, attributes = {}) {
+  const id = coreWebFieldId(attributes, "core-date");
+  return htmlElement("div", { class: "core-field" }, [htmlElement("label", { for: id }, [htmlText(label)]), coreWebControl("date", label, { ...attributes, id })]);
+}
+export function coreWebFileField(label, attributes = {}) {
+  const id = coreWebFieldId(attributes, "core-file");
+  const accept = attributes.accept == null ? undefined : String(attributes.accept);
+  return htmlElement("div", { class: "core-field" }, [htmlElement("label", { for: id }, [htmlText(label)]), coreWebControl("file", label, { ...attributes, ...(accept == null ? {} : { accept }), id })]);
+}
+export function coreWebFormGroup(label, children, attributes = {}) {
+  const content = coreWebChildren(children);
+  return htmlElement("fieldset", attributes, [...(label == null ? [] : [htmlElement("legend", {}, [htmlText(label)])]), ...content]);
+}
+export function coreWebFormActions(actions, attributes = {}) {
+  if (!Array.isArray(actions)) throw new TypeError("Form actions must be an array.");
+  const nodes = actions.map(action => {
+    if (!action || action.label == null) throw new TypeError("Each form action needs a label.");
+    const kind = action.kind === "submit" ? "submit" : action.kind === "reset" ? "reset" : "button";
+    return htmlElement("button", { type: kind, disabled: action.disabled === true, name: action.name, value: action.value, class: action.class }, [htmlText(action.label)]);
+  });
+  return htmlElement("div", { class: "core-form-actions", ...attributes }, nodes);
+}
+export function coreWebErrorMessage(message, attributes = {}) {
+  return htmlElement("p", { role: "alert", "aria-live": "polite", class: "core-error", ...attributes }, [htmlText(message)]);
+}
+export function coreWebValidation(rules = {}) {
+  const allowed = new Set(["required","minLength","maxLength","min","max","pattern","email","url"]);
+  const result = {};
+  for (const [key, value] of ownEntries(rules, "CORE validation rules")) {
+    if (!allowed.has(key)) throw new CoreWebAuthoringError("Unsupported validation rule '" + key + "'.", "CORE_WEB_INVALID_VALIDATION_RULE");
+    if (key === "required" || key === "email" || key === "url") {
+      if (typeof value !== "boolean") throw new TypeError(key + " validation must be boolean.");
+      if (value) result[key === "email" ? "type" : key === "url" ? "type" : key] = key === "email" || key === "url" ? key : true;
+    } else if (key === "pattern") {
+      const pattern = String(value);
+      if (!pattern || pattern.length > 256 || /[\n\r]/.test(pattern)) throw new CoreWebAuthoringError("Invalid validation pattern.", "CORE_WEB_INVALID_PATTERN");
+      result.pattern = pattern;
+    } else {
+      const n = Number(value);
+      if (!Number.isInteger(n) || n < 0) throw new CoreWebAuthoringError("Validation bounds must be non-negative integers.", "CORE_WEB_INVALID_VALIDATION_BOUND");
+      result[key] = n;
+    }
+  }
+  if (result.minLength != null && result.maxLength != null && result.minLength > result.maxLength) throw new CoreWebAuthoringError("Minimum length cannot exceed maximum length.", "CORE_WEB_INVALID_VALIDATION_RANGE");
+  if (result.min != null && result.max != null && result.min > result.max) throw new CoreWebAuthoringError("Minimum cannot exceed maximum.", "CORE_WEB_INVALID_VALIDATION_RANGE");
+  return Object.freeze(result);
+}
+export function coreWebFormState(initial = {}) {
+  const entries = ownEntries(initial, "CORE form state");
+  const values = {};
+  for (const [key, value] of entries) {
+    if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(key)) throw new CoreWebAuthoringError("Invalid form state field name.", "CORE_WEB_INVALID_STATE_KEY");
+    if (typeof value === "function" || typeof value === "symbol") throw new TypeError("Form state values must be serializable primitives or structures.");
+    values[key] = value;
+  }
+  return Object.freeze({ kind: "CORE_FORM_STATE", values: Object.freeze(values), valid: null, dirty: false, submitted: false });
+}
+export function corePaintBreakpoint(name, minimum, maximum) {
+  if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(String(name))) throw new CoreWebAuthoringError("Invalid breakpoint name.", "CORE_WEB_INVALID_BREAKPOINT");
+  const min = minimum == null ? null : cssValue(minimum, "min-width");
+  const max = maximum == null ? null : cssValue(maximum, "max-width");
+  if (min == null && max == null) throw new CoreWebAuthoringError("A breakpoint needs a minimum or maximum width.", "CORE_WEB_INVALID_BREAKPOINT");
+  return Object.freeze({ name: String(name), query: "(" + [min == null ? null : "min-width: " + min, max == null ? null : "max-width: " + max].filter(Boolean).join(") and (") + ")" });
+}
+export function corePaintFluidType(minimum, preferred, maximum) {
+  return Object.freeze({ fontSize: corePaintClamp(minimum, preferred, maximum) });
+}
+export function corePaintContainer(name = "core-layout", type = "inline-size") {
+  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(name) || !["normal","size","inline-size","block-size","style"].includes(type)) throw new CoreWebAuthoringError("Invalid container configuration.", "CORE_WEB_INVALID_CONTAINER");
+  return Object.freeze({ containerName: name, containerType: type });
+}
+export function corePaintTheme(name, tokens) {
+  if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(String(name))) throw new CoreWebAuthoringError("Invalid theme name.", "CORE_WEB_INVALID_THEME");
+  const entries = ownEntries(tokens, "CORE theme tokens");
+  if (!entries.length) throw new CoreWebAuthoringError("A theme needs at least one token.", "CORE_WEB_EMPTY_THEME");
+  const result = {};
+  for (const [key, value] of entries) {
+    if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(key)) throw new CoreWebAuthoringError("Invalid theme token name.", "CORE_WEB_INVALID_THEME_TOKEN");
+    result["--core-" + key] = cssValue(value, key);
+  }
+  return Object.freeze({ name: String(name), variables: Object.freeze(result) });
+}
+export function corePaintThemeTokens(tokens) {
+  const theme = corePaintTheme("custom", tokens);
+  return theme.variables;
+}
+export function corePaintPalette(colors) {
+  const entries = ownEntries(colors, "CORE palette");
+  if (!entries.length) throw new CoreWebAuthoringError("A palette needs at least one color.", "CORE_WEB_EMPTY_PALETTE");
+  const palette = {};
+  for (const [name, value] of entries) {
+    if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(name)) throw new CoreWebAuthoringError("Invalid palette color name.", "CORE_WEB_INVALID_PALETTE");
+    palette[name] = cssValue(value, "color");
+  }
+  return Object.freeze(palette);
+}
+export function corePaintSpacingScale(base = 4, steps = [0,1,2,3,4,6,8,12,16]) {
+  const unit = Number(base);
+  if (!Number.isFinite(unit) || unit <= 0 || !Array.isArray(steps) || !steps.length) throw new CoreWebAuthoringError("Invalid spacing scale.", "CORE_WEB_INVALID_SPACING_SCALE");
+  const scale = {};
+  for (const step of steps) {
+    const n = Number(step);
+    if (!Number.isFinite(n) || n < 0) throw new CoreWebAuthoringError("Spacing steps must be non-negative.", "CORE_WEB_INVALID_SPACING_SCALE");
+    scale["--core-space-" + String(step).replace(/[^A-Za-z0-9_-]/g, "-")] = (unit * n) + "px";
+  }
+  return Object.freeze(scale);
+}
+export function corePaintTypeScale(base = "1rem", ratio = 1.25, steps = [-2,-1,0,1,2,3]) {
+  const factor = Number(ratio);
+  if (!Number.isFinite(factor) || factor <= 1 || !Array.isArray(steps) || !steps.length) throw new CoreWebAuthoringError("Type scale ratio must exceed one.", "CORE_WEB_INVALID_TYPE_SCALE");
+  const scale = {};
+  for (const step of steps) {
+    const n = Number(step);
+    if (!Number.isInteger(n) || n < -8 || n > 12) throw new CoreWebAuthoringError("Type scale steps must be integers from -8 to 12.", "CORE_WEB_INVALID_TYPE_SCALE");
+    scale["--core-type-" + (n < 0 ? "minus-" + Math.abs(n) : n)] = "calc(" + cssValue(base, "font-size") + " * " + factor + " ^ " + n + ")";
+  }
+  return Object.freeze(scale);
+}
+export function corePaintFocusRing(color = "#08FFC8", width = "3px", offset = "2px") {
+  return Object.freeze({ outline: cssValue(width, "outline-width") + " solid " + cssValue(color, "outline-color"), outlineOffset: cssValue(offset, "outline-offset") });
+}
+export function corePaintElevation(level = 1, color = "#000000") {
+  const n = Number(level);
+  if (!Number.isInteger(n) || n < 0 || n > 5) throw new CoreWebAuthoringError("Elevation level must be from zero to five.", "CORE_WEB_INVALID_ELEVATION");
+  const shadows = ["none", "0 1px 2px ", "0 2px 6px ", "0 4px 12px ", "0 8px 24px ", "0 16px 40px "];
+  return Object.freeze({ boxShadow: n === 0 ? "none" : shadows[n] + cssValue(color, "shadow-color") });
 }
