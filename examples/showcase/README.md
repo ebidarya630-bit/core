@@ -1,6 +1,6 @@
 # CORE Showcase Applications
 
-This directory contains **52 distinct browser demos** written as AXT CORE documents with the `.xtcr` extension.
+This directory contains **72 distinct browser demos** written as AXT CORE documents with the `.xtcr` extension.
 
 Each project uses CORE's browser bridge with `<html>`, `<css>`, and `<javascript>` blocks. The demos cover calculators, text tools, planning utilities, color tools, games, and learning aids.
 
@@ -60,6 +60,27 @@ Each project uses CORE's browser bridge with `<html>`, `<css>`, and `<javascript
 | [Unit Price Comparator](unit-price.xtcr) | Compare prices per unit |
 | [Word Frequency](word-frequency.xtcr) | Count and rank words in text |
 | [World Clock](world-clock.xtcr) | Time-zone aware clock |
+
+| [Tic Tac Toe](tic-tac-toe.xtcr) | Two-player grid game with win and draw detection |
+| [Rock Paper Scissors](rock-paper-scissors.xtcr) | Play against a randomized computer opponent |
+| [Reaction Timer](reaction-timer.xtcr) | Measure visual reaction time |
+| [Coin Flip](coin-flip.xtcr) | Random heads or tails with a flip counter |
+| [VAT Calculator](vat-calculator.xtcr) | Calculate tax amount and gross price |
+| [Temperature Converter](temperature-tool.xtcr) | Convert Celsius, Fahrenheit, and Kelvin |
+| [Date Difference](date-difference.xtcr) | Calculate the number of days between dates |
+| [GPA Calculator](gpa-calculator.xtcr) | Credit-weighted grade point average |
+| [URL Encoder / Decoder](url-codec.xtcr) | Encode and decode URL components |
+| [HTML Text Escaper](html-escape.xtcr) | Escape special characters for safe text output |
+| [Password Strength Meter](password-meter.xtcr) | Local, approximate password strength feedback |
+| [Quick Notes](quick-notes.xtcr) | Save a note in browser-local storage |
+| [Days Until Date](countdown-days.xtcr) | Count days to or since a chosen date |
+| [Roman Numeral Converter](roman-numerals.xtcr) | Convert integers to Roman numerals |
+| [Line Sorter](line-sorter.xtcr) | Sort lines and remove duplicates |
+| [Random Color](random-color.xtcr) | Generate a random hexadecimal color |
+| [ASCII Code Explorer](ascii-converter.xtcr) | Convert text to code points and back |
+| [Image Dimensions Inspector](image-dimensions.xtcr) | Read local image dimensions and file size |
+| [Word Scramble](word-scramble.xtcr) | Unscramble randomized words |
+| [File Size Converter](file-size-converter.xtcr) | Convert bytes, KiB, MiB, and GiB |
 
 ## Run a demo
 
