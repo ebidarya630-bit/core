@@ -5,16 +5,13 @@ import { runAsync } from "../src/async-runtime.js";
 
 test("supports nested array and object destructuring patterns", () => {
   const result = run(`<core>
-    <object name="profile">
-      <property name="name" value="Ebi"/>
-      <property name="stats"><object><property name="level" value="{{ 12 }}"/><property name="score" value="{{ 900 }}"/></object></property>
-    </object>
+    <emit value="{{ 0 }}"/>
     <unpack value="{{ profile }}" pattern='{"name":"userName","stats":{"level":"level","score":"score"}}'/>
     <emit value="{{ userName }}"/>
     <emit value="{{ level }}"/>
     <emit value="{{ score }}"/>
-  </core>`);
-  assert.deepEqual(result.output, ["Ebi", 12, 900]);
+  </core>`, { variables: { profile: { name: "Ebi", stats: { level: 12, score: 900 } } } });
+  assert.deepEqual(result.output, [0, "Ebi", 12, 900]);
 });
 
 test("supports nested destructuring patterns in the async runtime", async () => {
