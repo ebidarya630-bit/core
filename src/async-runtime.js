@@ -1,0 +1,281 @@
+import { parse } from "./parser.js";
+import { validate } from "./validator.js";
+import { parseTemplate, evaluateTemplateAsync } from "./template.js";
+import { CoreRuntime, CoreRuntimeError } from "./runtime.js";
+import { parseCoreType, assertCoreType } from "./types.js";
+
+const kids = node => node.children.filter(child => child.type === "Element");
+const attr = (node, key) => Object.hasOwn(node.attributes, key) ? node.attributes[key] : undefined;
+const forbidden = ["__proto__", "prototype", "constructor"];
+
+class AsyncEnvironment {
+  constructor(parent = null) { this.parent = parent; this.bindings = new Map(); }
+  declare(name, value, constant = false, type = null, node = null) {
+    if (!name || this.bindings.has(name)) throw new CoreRuntimeError("Duplicate or empty declaration '" + name + "'.", node);
+    const parsed = type === null ? null : (Array.isArray(type) ? type : parseCoreType(type));
+    if (parsed) assertCoreType(value, parsed, "Variable '" + name + "'");
+    this.bindings.set(name, { value, constant, type: parsed });
+  }
+  resolve(name) {
+    if (this.bindings.has(name)) return this;
+    if (this.parent) return this.parent.resolve(name);
+    throw new ReferenceError("Unknown CORE variable '" + name + "'.");
+  }
+  get(name) { return this.resolve(name).bindings.get(name).value; }
+  set(name, value) {
+    const binding = this.resolve(name).bindings.get(name);
+    if (binding.constant) throw new CoreRuntimeError("Cannot assign to constant '" + name + "'.");
+    if (binding.type) assertCoreType(value, binding.type, "Variable '" + name + "'");
+    binding.value = value;
+  }
+  getQualified(name) {
+    const parts = name.split(".");
+    if (parts.some(part => !/^[A-Za-z_][A-Za-z0-9_-]*$/.test(part) || forbidden.includes(part))) throw new CoreRuntimeError("Invalid qualified name '" + name + "'.", null, "CORE_INVALID_QUALIFIED_NAME");
+    let value = this.get(parts.shift());
+    for (const part of parts) {
+      if (value === null || typeof value !== "object" || !Object.hasOwn(value, part)) throw new ReferenceError("Unknown CORE namespace member '" + name + "'.");
+      const descriptor = Object.getOwnPropertyDescriptor(value, part);
+      if (!descriptor || !Object.hasOwn(descriptor, "value")) throw new CoreRuntimeError("Namespace accessors are not supported.", null, "CORE_UNSAFE_NAMESPACE");
+      value = descriptor.value;
+    }
+    return value;
+  }
+  ownValues() {
+    const result = Object.create(null);
+    for (const [name, binding] of this.bindings) result[name] = binding.value;
+    return result;
+  }
+  values() {
+    const result = this.parent ? this.parent.values() : Object.create(null);
+    for (const [name, binding] of this.bindings) result[name] = binding.value;
+    return result;
+  }
+}
+
+export class AsyncCoreRuntime extends CoreRuntime {
+  constructor(options = {}) {
+    super(options);
+    this.asyncOptions = options;
+  }
+  async evaluateAsync(sourceOrAst, initialVariables = {}) {
+    const ast = typeof sourceOrAst === "string" ? parse(sourceOrAst) : sourceOrAst;
+    const validation = validate(ast);
+    if (!validation.valid) throw new CoreRuntimeError(validation.errors.map(error => error.message).join(" "));
+    const root = ast.children.find(node => node.type === "Element" && node.name === "core");
+    if (!root) throw new CoreRuntimeError("A <core> root element is required.");
+    if (initialVariables == null || typeof initialVariables !== "object" || Array.isArray(initialVariables)) throw new CoreRuntimeError("Initial variables must be an object.", null, "CORE_INVALID_OPTIONS");
+    const env = new AsyncEnvironment();
+    for (const key of Object.keys(initialVariables)) {
+      const descriptor = Object.getOwnPropertyDescriptor(initialVariables, key);
+      if (!descriptor || !Object.hasOwn(descriptor, "value")) throw new CoreRuntimeError("Initial variables cannot contain accessor properties.", null, "CORE_UNSAFE_HOST_VALUE");
+      env.declare(key, descriptor.value);
+    }
+    this.steps = 0; this.output = []; this.callDepth = 0; this.loopDepth = 0; this.exportNames = new Set();
+    await this.executeChildrenAsync(root.children, env);
+    const exports = Object.create(null);
+    for (const name of this.exportNames) exports[name] = env.get(name);
+    return { variables: env.values(), output: [...this.output], exports, foreignBlocks: this.collectForeignBlocks(root), steps: this.steps };
+  }
+  contextAsync(env) {
+    const context = super.context({ values: () => env.values(), bindings: new Map(), parent: null });
+    // Replace namespace and CORE function wrappers with their asynchronous equivalents.
+    const visit = (value, prefix, depth = 0) => {
+      if (depth > 32 || !value || typeof value !== "object") return;
+      const marker = Object.getOwnPropertyDescriptor(value, "__coreNamespace");
+      if (!marker || !Object.hasOwn(marker, "value") || marker.value !== true) return;
+      for (const key of Object.keys(value)) {
+        if (forbidden.includes(key)) continue;
+        const d = Object.getOwnPropertyDescriptor(value, key);
+        if (!d || !Object.hasOwn(d, "value")) continue;
+        const member = d.value;
+        const fm = member && typeof member === "object" ? Object.getOwnPropertyDescriptor(member, "__coreFunction") : null;
+        if (fm && Object.hasOwn(fm, "value") && fm.value === true) context.functions[prefix + "." + key] = (...args) => this.invokeAsync(member, args);
+        else visit(member, prefix + "." + key, depth + 1);
+      }
+    };
+    for (let scope = env; scope; scope = scope.parent) {
+      for (const [key, binding] of scope.bindings) {
+        const value = binding.value;
+        const fm = value && typeof value === "object" ? Object.getOwnPropertyDescriptor(value, "__coreFunction") : null;
+        if (fm && Object.hasOwn(fm, "value") && fm.value === true) context.functions[key] = (...args) => this.invokeAsync(value, args);
+        visit(value, key);
+      }
+    }
+    context.variables = env.values();
+    return context;
+  }
+  async valueAsync(source, env, node) {
+    if (source === undefined) throw new CoreRuntimeError("Missing required value attribute.", node);
+    try { return await evaluateTemplateAsync(parseTemplate(source), this.contextAsync(env)); }
+    catch (error) {
+      if (error instanceof CoreRuntimeError) throw error;
+      throw new CoreRuntimeError(error.message, node, error.code ?? "CORE_ASYNC_EVALUATION_ERROR");
+    }
+  }
+  child(env) { return new AsyncEnvironment(env); }
+  async executeChildrenAsync(nodes, env) {
+    let last;
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      if (node.type !== "Element") continue;
+      if (node.name === "try") {
+        const catcher = nodes[i + 1]?.type === "Element" && nodes[i + 1].name === "catch" ? nodes[i + 1] : null;
+        try { last = await this.executeChildrenAsync(node.children, this.child(env)); }
+        catch (error) {
+          if (!catcher) throw error;
+          const name = attr(catcher, "name") ?? "error";
+          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || forbidden.includes(name)) throw new CoreRuntimeError("<catch> requires a safe variable name.", catcher, "CORE_INVALID_CATCH");
+          const details = Object.create(null);
+          details.message = error?.code === "CORE_USER_THROW" && typeof error.value === "string" ? error.value : (error?.message ?? "A value was thrown.");
+          details.code = error?.code ?? "CORE_HOST_ERROR";
+          details.value = error?.value;
+          const scope = this.child(env); scope.declare(name, details, true);
+          last = await this.executeChildrenAsync(catcher.children, scope);
+        }
+        if (catcher) i++;
+      } else last = await this.executeAsync(node, env);
+      if (last?.__coreReturn || last?.__coreBreak || last?.__coreContinue) return last;
+    }
+    return last;
+  }
+  async executeAsync(node, env) {
+    this.tick(node);
+    const name = node.name;
+    if (name === "namespace") {
+      const key = attr(node, "name");
+      if (!key || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || forbidden.includes(key)) throw new CoreRuntimeError("<namespace> requires a safe name.", node, "CORE_INVALID_NAMESPACE");
+      const scope = this.child(env); await this.executeChildrenAsync(node.children, scope);
+      const namespace = scope.ownValues(); Object.defineProperty(namespace, "__coreNamespace", { value: true });
+      env.declare(key, namespace, true); return namespace;
+    }
+    if (name === "io") {
+      const capability = attr(node, "capability"), operation = attr(node, "action");
+      if (!capability || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(capability) || forbidden.includes(capability)) throw new CoreRuntimeError("<io> requires a safe capability name.", node, "CORE_INVALID_CAPABILITY");
+      if (!["read", "write", "delete"].includes(operation)) throw new CoreRuntimeError("<io> action must be read, write, or delete.", node, "CORE_INVALID_IO_ACTION");
+      const handler = this.capabilities[capability]?.[operation];
+      if (typeof handler !== "function") throw new CoreRuntimeError("Capability '" + capability + "' does not grant '" + operation + "'.", node, "CORE_CAPABILITY_DENIED");
+      const key = await this.valueAsync(attr(node, "key"), env, node);
+      if (typeof key !== "string" || !key || key.length > 1024) throw new CoreRuntimeError("<io> key must be a non-empty string of at most 1024 characters.", node, "CORE_INVALID_IO_KEY");
+      try {
+        let result;
+        if (operation === "write") {
+          if (attr(node, "value") === undefined) throw new CoreRuntimeError("<io action=\"write\"> requires value.", node, "CORE_INVALID_IO");
+          result = await handler(key, await this.valueAsync(attr(node, "value"), env, node));
+        } else result = await handler(key);
+        if (attr(node, "result")) env.declare(attr(node, "result"), result);
+        return result;
+      } catch (error) {
+        if (error instanceof CoreRuntimeError) throw error;
+        throw new CoreRuntimeError("Host capability '" + capability + "' failed: " + (error?.message ?? "unknown error"), node, "CORE_CAPABILITY_ERROR");
+      }
+    }
+    if (name === "await") {
+      const result = await this.valueAsync(attr(node, "value"), env, node);
+      if (attr(node, "result")) env.declare(attr(node, "result"), result);
+      return result;
+    }
+    if (name === "let" || name === "const") {
+      const key = attr(node, "name"), value = await this.valueAsync(attr(node, "value"), env, node);
+      env.declare(key, value, name === "const", attr(node, "type") ?? null, node); return value;
+    }
+    if (name === "set") { const value = await this.valueAsync(attr(node, "value"), env, node); env.set(attr(node, "name"), value); return value; }
+    if (name === "array") {
+      const values = [];
+      for (const item of kids(node).filter(child => child.name === "item")) values.push(await this.valueAsync(attr(item, "value"), env, item));
+      env.declare(attr(node, "name"), values); return values;
+    }
+    if (name === "object") {
+      const value = Object.create(null);
+      for (const prop of kids(node).filter(child => child.name === "property")) {
+        const key = attr(prop, "name");
+        if (!key || forbidden.includes(key) || Object.hasOwn(value, key)) throw new CoreRuntimeError("Invalid, forbidden, or duplicate object property name.", prop);
+        value[key] = await this.valueAsync(attr(prop, "value"), env, prop);
+      }
+      env.declare(attr(node, "name"), value); return value;
+    }
+    if (name === "function") {
+      const key = attr(node, "name"), params = kids(node).filter(child => child.name === "param");
+      const names = params.map(param => attr(param, "name"));
+      if (!key || names.some(n => !n || forbidden.includes(n)) || new Set(names).size !== names.length) throw new CoreRuntimeError("Function name and unique safe parameter names are required.", node);
+      const paramTypes = params.map(param => attr(param, "type") === undefined ? null : parseCoreType(attr(param, "type")));
+      const returnType = attr(node, "returnType") === undefined ? null : parseCoreType(attr(node, "returnType"));
+      env.declare(key, { __coreFunction: true, params: names, paramTypes, returnType, body: node.children, closure: env, async: true }, true); return;
+    }
+    if (name === "throw") {
+      const value = await this.valueAsync(attr(node, "value"), env, node);
+      const message = typeof value === "string" ? value : (value == null || ["number", "boolean", "undefined"].includes(typeof value) ? String(value) : "A value was thrown by CORE.");
+      const error = new CoreRuntimeError(message, node, "CORE_USER_THROW"); error.value = value; throw error;
+    }
+    if (name === "if") {
+      const branch = kids(node).find(child => child.name === (await this.valueAsync(attr(node, "test"), env, node) ? "then" : "else"));
+      return branch ? this.executeChildrenAsync(branch.children, this.child(env)) : undefined;
+    }
+    if (name === "switch") {
+      const target = await this.valueAsync(attr(node, "value"), env, node); let selected;
+      for (const branch of kids(node)) if (branch.name === "case" && await this.valueAsync(attr(branch, "value"), env, branch) === target) { selected = branch; break; }
+      if (!selected) selected = kids(node).find(child => child.name === "default");
+      return selected ? this.executeChildrenAsync(selected.children, this.child(env)) : undefined;
+    }
+    if (["for", "while", "repeat"].includes(name)) {
+      let list, count;
+      if (name === "for") { list = await this.valueAsync(attr(node, "in"), env, node); if (!attr(node, "each") || !Array.isArray(list)) throw new CoreRuntimeError("<for> requires each and an array-valued in attribute.", node); }
+      if (name === "repeat") { count = await this.valueAsync(attr(node, "count"), env, node); if (!Number.isInteger(count) || count < 0 || count > this.maxSteps) throw new CoreRuntimeError("<repeat> count must be a non-negative integer within the execution step limit.", node); list = Array.from({ length: count }, (_, i) => i); }
+      let last, index = 0;
+      while (name === "while" ? await this.valueAsync(attr(node, "test"), env, node) : index < list.length) {
+        this.tick(node); const scope = this.child(env);
+        if (name === "for") scope.declare(attr(node, "each"), list[index], true);
+        if (name === "repeat") scope.declare("index", index, true);
+        this.loopDepth++;
+        try { last = await this.executeChildrenAsync(node.children, scope); } finally { this.loopDepth--; }
+        if (last?.__coreReturn) return last;
+        if (last?.__coreBreak) return undefined;
+        index++;
+      }
+      return last;
+    }
+    if (name === "break" || name === "continue") {
+      if (!this.loopDepth) throw new CoreRuntimeError("<" + name + "> can only be used inside a loop.", node, "CORE_LOOP_CONTROL_OUTSIDE_LOOP");
+      return name === "break" ? { __coreBreak: true } : { __coreContinue: true };
+    }
+    if (name === "return") {
+      if (!this.callDepth) throw new CoreRuntimeError("<return> can only be used inside a function.", node);
+      return { __coreReturn: true, value: attr(node, "value") === undefined ? undefined : await this.valueAsync(attr(node, "value"), env, node) };
+    }
+    if (name === "call") {
+      const fn = env.getQualified(attr(node, "name")), args = [];
+      for (const arg of kids(node).filter(child => child.name === "arg")) args.push(await this.valueAsync(attr(arg, "value"), env, arg));
+      const result = await this.invokeAsync(fn, args);
+      if (attr(node, "result")) env.declare(attr(node, "result"), result);
+      return result;
+    }
+    if (name === "export") {
+      const key = attr(node, "name");
+      if (!key || forbidden.includes(key)) throw new CoreRuntimeError("<export> requires a safe variable name.", node, "CORE_INVALID_EXPORT");
+      const value = env.get(key); if (this.exportNames.has(key)) throw new CoreRuntimeError("Duplicate export '" + key + "'.", node, "CORE_DUPLICATE_EXPORT");
+      this.exportNames.add(key); return value;
+    }
+    if (name === "emit") { const value = await this.valueAsync(attr(node, "value"), env, node); this.output.push(value); return value; }
+    return undefined;
+  }
+  async invokeAsync(fn, args) {
+    if (!fn || fn.__coreFunction !== true) throw new CoreRuntimeError("Attempted to call a value that is not a CORE function.");
+    if (args.length !== fn.params.length) throw new CoreRuntimeError("Function expected " + fn.params.length + " arguments but received " + args.length + ".");
+    if (this.callDepth >= this.maxCallDepth) throw new CoreRuntimeError("Maximum function call depth exceeded.", null, "CORE_CALL_DEPTH_LIMIT");
+    const scope = this.child(fn.closure);
+    fn.params.forEach((name, i) => scope.declare(name, args[i], true, fn.paramTypes?.[i] ?? null));
+    this.callDepth++; const previousLoopDepth = this.loopDepth; this.loopDepth = 0;
+    try {
+      const result = await this.executeChildrenAsync(fn.body, scope), value = result?.__coreReturn ? result.value : undefined;
+      if (fn.returnType) {
+        try { assertCoreType(value, fn.returnType, "Return value of function"); }
+        catch (error) { throw new CoreRuntimeError(error.message, null, "CORE_TYPE_MISMATCH"); }
+      }
+      return value;
+    } finally { this.loopDepth = previousLoopDepth; this.callDepth--; }
+  }
+}
+
+export async function runAsync(source, options = {}) {
+  const runtime = new AsyncCoreRuntime(options);
+  return runtime.evaluateAsync(source, options.variables ?? {});
+}
