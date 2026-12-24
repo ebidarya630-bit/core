@@ -275,7 +275,8 @@ This release resolves package metadata only. It does not download code, run inst
 CORE includes a Node.js command-line interface. Install the package, then use `core run app.core` to execute a file, `core check app.core` to parse and validate without running it, `core format app.core` to print formatted source (add `--write` to update the file), and `core package check core.package.json` to validate a package manifest. Run `core repl` for an interactive session, `core --help` for commands, and `core --version` for the installed version. The CLI requires Node.js 20 or newer. It reads files only when a CLI command explicitly requests a file; CORE programs still receive no ambient filesystem or network access.
 
 ```sh
-npm install -g @axt/core
+npm install
+npm link
 core run examples/hello.core
 core check examples/hello.core
 core format examples/hello.core --write
