@@ -438,10 +438,11 @@ export class AsyncCoreRuntime extends CoreRuntime {
       return extracted;
     }
     if (name === "comprehension" || name === "object-comprehension") {
-      const each = attr(node, "each"), source = await this.valueAsync(attr(node, "in"), env, node);
+      const resultName = attr(node, "name"), each = attr(node, "each"), source = await this.valueAsync(attr(node, "in"), env, node);
       const select = name === "comprehension" ? attr(node, "select") : attr(node, "value");
       const keySource = attr(node, "key"), where = attr(node, "where");
-      if (!each || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(each) || forbidden.includes(each) ||
+      if (!resultName || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(resultName) || forbidden.includes(resultName) ||
+          !each || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(each) || forbidden.includes(each) ||
           !Array.isArray(source) || source.length > this.maxSteps || select === undefined ||
           (name === "object-comprehension" && keySource === undefined)) {
         throw new CoreRuntimeError("<" + name + "> requires a safe iterator name, bounded array, and selection expression.", node, "CORE_INVALID_COMPREHENSION");
@@ -462,6 +463,7 @@ export class AsyncCoreRuntime extends CoreRuntime {
           output[key] = await this.valueAsync(select, scope, node);
         }
       }
+      env.declare(resultName, output, true);
       return output;
     }
     if (name === "match") {
