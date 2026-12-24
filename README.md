@@ -5,7 +5,31 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.20.0**
+- Current development version: **0.21.0**
+
+## Browser Web Runtime (0.21.0)
+
+CORE now has its first executable web-language bridge. `compileWeb(source)` extracts embedded `<html>`, `<css>`, and `<javascript>` / `<js>` blocks and produces a browser document. Repeated blocks are combined in source order. `renderWeb(source, { target })` mounts that document in an iframe sandboxed with `allow-scripts` but without `allow-same-origin`, so embedded JavaScript can interact with its own page but cannot access the parent page's DOM.
+
+```js
+import { renderWeb } from "@axt/core";
+
+const app = document.querySelector("#app");
+renderWeb(
+  `<core>
+    <html><h1 id="title">Hello CORE!</h1><button id="go">Click me</button></html>
+    <css>h1 { color: goldenrod; }</css>
+    <javascript>
+      document.getElementById('go').onclick = () => {
+        document.getElementById('title').textContent = 'CORE WORKS!';
+      };
+    </javascript>
+  </core>`,
+  { target: app }
+);
+```
+
+`compileWeb` also works in Node.js because it only generates a document string. `renderWeb` requires a browser DOM and a target element. This release executes HTML fragments, CSS, and JavaScript blocks only. Other embedded languages are rejected by the web compiler; TypeScript is recognized by the parser but reports that a TypeScript compiler bridge is required. The iframe sandbox is an isolation boundary, not a complete security guarantee for untrusted code.
 
 ## Embedded language blocks
 
@@ -40,7 +64,7 @@ Recognized tags include HTML, CSS, JavaScript/JS, TypeScript/TS, JSX/TSX, Python
 
 The parser stores each block as a `ForeignBlock` AST node with its language, exact source text, attributes, and source offset. The runtime exposes them in `result.foreignBlocks` in document order.
 
-**Important:** this milestone preserves embedded source; it does not execute every language. Python, Java, Rust, and the other blocks need their own runtimes or compiler bridges. HTML/CSS/JavaScript are not mounted into a browser page yet either.
+**Important:** the parser preserves all recognized embedded source. The browser Web Runtime executes HTML, CSS, and JavaScript blocks in a sandboxed iframe. Other languages remain preserved source and are not executed.
 
 ## MCI multi-language formatter
 
@@ -305,6 +329,7 @@ core repl
 - `parseExpression(source)`, `evaluateExpression(ast, context)`
 - `parseTemplate(source)`, `evaluateTemplate(template, context)`
 - `formatCore(source, options)`, `formatMci(source, options)`, `registerMciFormatter(language, formatter)`, `getMciLanguages()`
+- `compileWeb(source)`, `renderWeb(source, options)` for browser output
 - `new CoreRuntime(options)`, `run(source, options)`, `runModules(source, options)` (options: `maxSteps` default 10,000, `maxCallDepth` default 100, `variables`, `functions`, `capabilities`)
 - `parseCorePackage(manifest)`, `satisfiesCoreVersion(version, range)`, `resolveCorePackages(rootManifest, registry, options)`
 
@@ -332,7 +357,7 @@ Completed milestones:
 
 Next planned milestones:
 
-12. **0.21.0** Async module loading and concurrent task utilities
+12. **0.21.0** Browser Web Runtime for HTML, CSS, and JavaScript
 
 Planned milestones are not considered complete until implemented, documented, and tested.
 
