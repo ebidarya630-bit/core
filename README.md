@@ -13,6 +13,10 @@
 
 CORE is not yet included in GitHub Linguist. Its standalone MIT-licensed TextMate grammar is published and passes the official grammar compiler; the remaining major prerequisite is sufficient independent public usage of `.xtcr` files. We will not manufacture files or inflate counts. See the [Linguist readiness checklist](docs/github-linguist-readiness.md), [usage audit](docs/github-linguist-usage-audit.md), and [real-world adoption playbook](docs/linguist-adoption-playbook.md), and [sample provenance register](docs/linguist-sample-provenance.md).
 
+## Official repository family
+
+AXT CORE is maintained across three focused repositories: [core](https://github.com/ebidarya630-bit/core) is the language implementation and runtime, [axt-core-showcase](https://github.com/ebidarya630-bit/axt-core-showcase) contains applications and example programs, and [axt-core-grammar](https://github.com/ebidarya630-bit/axt-core-grammar) provides TextMate grammar and VS Code support. See the [repository family map](docs/repositories.md) for responsibilities and boundaries.
+
 ## Project profile
 
 For a concise introduction to AXT CORE's purpose, identity, file extensions, current capabilities, and proposed GitHub language-bar color, see the [AXT CORE Project Profile](docs/project-profile.md).
