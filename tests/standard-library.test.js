@@ -1,0 +1,111 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { run } from "../src/runtime.js";
+import { runAsync } from "../src/async-runtime.js";
+import { CORE_STANDARD_LIBRARY as std } from "../src/standard-library.js";
+
+test("provides mathematical combinatorics and numerical statistics", () => {
+  assert.equal(std.mathComb(10, 3), 120);
+  assert.equal(std.mathPerm(5, 2), 20);
+  assert.equal(std.mathIsClose(0.1 + 0.2, 0.3), true);
+  assert.equal(std.statsMean([2, 4, 6]), 4);
+  assert.equal(std.statsMedian([9, 1, 5, 3]), 4);
+  assert.deepEqual(std.statsMode([1, 2, 2, 3, 3]), [2, 3]);
+  assert.equal(std.statsVariance([2, 4, 6]), 8 / 3);
+  assert.equal(std.statsStdDev([2, 4, 6]), Math.sqrt(8 / 3));
+  assert.equal(std.statsPercentile([0, 10, 20], 25), 5);
+});
+
+test("provides Python-inspired text transformations and encodings", () => {
+  assert.equal(std.strSwapCase("Core Lang"), "cORE lANG");
+  assert.equal(std.strCenter("CORE", 8, "-"), "--CORE--");
+  assert.deepEqual(std.strPartition("a=b=c", "="), ["a", "=", "b=c"]);
+  assert.deepEqual(std.strRPartition("a=b=c", "="), ["a=b", "=", "c"]);
+  assert.equal(std.strRemovePrefix("XTCORE", "XT"), "CORE");
+  assert.equal(std.strRemoveSuffix("file.xtcr", ".xtcr"), "file");
+  assert.equal(std.strDecodeUri(std.strEncodeUri("hello world")), "hello world");
+  assert.equal(std.strDecodeBase64(std.strEncodeBase64("CORE سلام")), "CORE سلام");
+});
+
+test("provides set and sequence operations without mutating input", () => {
+  const values = [1, 2, 3, 4, 5];
+  assert.deepEqual(std.setUnion([1, 2], [2, 3]), [1, 2, 3]);
+  assert.deepEqual(std.setIntersection([1, 2, 3], [2, 3, 4]), [2, 3]);
+  assert.deepEqual(std.setDifference([1, 2, 3], [2]), [1, 3]);
+  assert.deepEqual(std.setSymmetricDifference([1, 2], [2, 3]), [1, 3]);
+  assert.deepEqual(std.arrayTake(values, 2), [1, 2]);
+  assert.deepEqual(std.arrayDrop(values, 3), [4, 5]);
+  assert.deepEqual(std.arrayWindow(values, 3, 2), [[1, 2, 3], [3, 4, 5]]);
+  assert.deepEqual(std.arrayPartition(values, 2), [[1, 2], [3, 4], [5]]);
+  assert.deepEqual(values, [1, 2, 3, 4, 5]);
+});
+
+test("provides safe dictionary operations", () => {
+  const source = { name: "Ada", age: 12 };
+  assert.equal(std.dictHas(source, "name"), true);
+  assert.deepEqual(std.dictKeys(source), ["name", "age"]);
+  assert.deepEqual(std.dictValues(source), ["Ada", 12]);
+  assert.deepEqual(std.dictEntries(source), [["name", "Ada"], ["age", 12]]);
+  assert.deepEqual(std.dictPop(source, "age"), { value: 12, rest: { name: "Ada" } });
+  assert.deepEqual(source, { name: "Ada", age: 12 });
+});
+
+test("supports JSON parsing and serialization with safe object copying", () => {
+  const parsed = std.jsonParse('{"name":"CORE","items":[1,2]}');
+  assert.equal(parsed.name, "CORE");
+  assert.equal(std.jsonStringify(parsed), '{"name":"CORE","items":[1,2]}');
+  assert.throws(() => std.jsonParse('{"__proto__":{"polluted":true}}'), /unsafe keys/);
+  assert.throws(() => std.jsonStringify({ value: Infinity }), /non-finite/);
+});
+
+test("supports RFC-style CSV quoting and object conversion", () => {
+  const rows = [["name", "note"], ["Ada", 'said "hello", CORE'], ["Lin", "line\nbreak"]];
+  const encoded = std.csvStringify(rows);
+  assert.deepEqual(std.csvParse(encoded), rows);
+  assert.deepEqual(std.csvToObjects('name,age\nAda,12\nLin,13'), [{ name: "Ada", age: "12" }, { name: "Lin", age: "13" }]);
+  assert.throws(() => std.csvParse('"unclosed'), /Unclosed/);
+});
+
+test("supports bounded regular expression helpers", () => {
+  assert.equal(std.regexTest("^core$", "core", "i"), true);
+  assert.deepEqual(std.regexMatch("(co)(re)", "a core!"), { match: "core", groups: ["co", "re"], index: 2 });
+  assert.deepEqual(std.regexFindAll("[0-9]+", "a12b3"), [
+    { match: "12", groups: [], index: 1 }, { match: "3", groups: [], index: 4 }
+  ]);
+  assert.equal(std.regexReplace("[0-9]+", "a12b3", "#", "g"), "a#b#");
+  assert.throws(() => std.regexTest("(a+)+$", "aaaa"), /catastrophic/);
+  assert.throws(() => std.regexTest("(a)\\1", "aa"), /backreferences/);
+});
+
+test("supports UTC date and timestamp helpers", () => {
+  assert.equal(std.dateParse("2026-01-02T03:04:05.000Z"), "2026-01-02T03:04:05.000Z");
+  assert.equal(std.dateTimestamp("1970-01-01T00:00:01.000Z"), 1000);
+  assert.equal(std.dateFromTimestamp(1000), "1970-01-01T00:00:01.000Z");
+  assert.deepEqual(std.dateFormatParts("2026-01-02T03:04:05.006Z"), {
+    year: 2026, month: 1, day: 2, weekday: 5, hour: 3, minute: 4, second: 5, millisecond: 6
+  });
+});
+
+test("provides explicit finite iterators", () => {
+  const iterator = std.iterCreate(["a", "b"]);
+  assert.deepEqual(std.iterNext(iterator), { done: false, value: "a" });
+  assert.deepEqual(std.iterNext(iterator), { done: false, value: "b" });
+  assert.deepEqual(std.iterNext(iterator), { done: true, value: null });
+});
+
+test("registers standard library functions in sync and async CORE runtimes", async () => {
+  const source = '<core><emit value="{{ statsMean(values) }}"/><emit value="{{ jsonParse(json).name }}"/><emit value="{{ csvParse(csv) }}"/><emit value="{{ mathComb(5, 2) }}"/></core>';
+  const options = { variables: { values: [2, 4, 6], json: '{"name":"CORE"}', csv: 'a,b\n1,2' } };
+  const sync = run(source, options);
+  assert.deepEqual(sync.output, [4, "CORE", [["a", "b"], ["1", "2"]], 10]);
+  const async = await runAsync(source, options);
+  assert.deepEqual(async.output, sync.output);
+});
+
+test("rejects unsafe and out-of-range standard library input", () => {
+  assert.throws(() => std.mathComb(3, 4), /0 <= r <= n/);
+  assert.throws(() => std.arrayPartition([1], 0), /positive/);
+  assert.throws(() => std.jsonParse('{"constructor":1}'), /unsafe keys/);
+  assert.throws(() => std.csvToObjects('name,name\nAda,12'), /unique and safe/);
+  assert.throws(() => std.iterCollect(std.iterCreate([1, 2]), 1), /limit exceeded/);
+});
