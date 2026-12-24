@@ -109,7 +109,7 @@ CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, funct
 
 CORE now provides a small, explicit standard string library inside expressions. Built-ins include `str`, `strLength`, `strUpper`, `strLower`, `strTrim`, `strIncludes`, `strStartsWith`, `strEndsWith`, `strReplace`, `strReplaceAll`, `strSlice`, `strSplit`, and `strJoin`. String length, slicing, and splitting by an empty delimiter operate on Unicode code points. Search and replacement are literal, not regular-expression based. Invalid argument types are rejected rather than silently coerced.
 
-String literals support newline, carriage return, tab, backspace, form feed, vertical tab, null, quote, backslash, and four-digit Unicode escapes.
+String literals support newline, carriage return, tab, backspace, form feed, vertical tab, null, quote, backslash, and four-digit Unicode escapes. These escapes are decoded when CORE parses the expression, so `strLength` and other string functions receive the actual characters.
 
 ```xml
 <core>
