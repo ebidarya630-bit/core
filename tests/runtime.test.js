@@ -121,3 +121,34 @@ test("rejects constant assignment, bad calls and excessive execution", () => {
   assert.throws(() => run('<core><function name="f"><param name="x"/></function><call name="f"/></core>'), /expected 1 arguments/);
   assert.throws(() => new CoreRuntime({ maxSteps: 2 }).evaluate('<core><repeat count="{{ 10 }}"/></core>'), /step limit/);
 });
+
+
+test("catches explicitly thrown values and exposes safe error details", () => {
+  const result = run('<core><try><throw value="boom"/></try><catch name="problem"><emit value="{{ problem.message }}"/><emit value="{{ problem.code }}"/><emit value="{{ problem.value }}"/></catch></core>');
+  assert.deepEqual(result.output, ["boom", "CORE_USER_THROW", "boom"]);
+});
+
+test("catches runtime errors and continues after the catch branch", () => {
+  const result = run('<core><try><set name="missing" value="{{ 10 }}"/></try><catch name="problem"><emit value="{{ problem.code }}"/></catch><emit value="continued"/></core>');
+  assert.deepEqual(result.output, ["CORE_RUNTIME_ERROR", "continued"]);
+});
+
+test("uncaught throws propagate as CORE runtime errors", () => {
+  assert.throws(() => run('<core><throw value="{{ 42 }}"/></core>'), error => {
+    assert.equal(error.code, "CORE_USER_THROW");
+    assert.equal(error.value, 42);
+    return true;
+  });
+});
+
+test("catch bindings are scoped and catch name validation is enforced", () => {
+  const result = run('<core><try><throw value="x"/></try><catch name="problem"><let name="inside" value="{{ true }}"/></catch></core>');
+  assert.equal(Object.hasOwn(result.variables, "problem"), false);
+  assert.equal(Object.hasOwn(result.variables, "inside"), false);
+  assert.throws(() => run('<core><try><throw value="x"/></try><catch name="constructor"/></core>'), error => error.code === "CORE_INVALID_CATCH");
+});
+
+test("nested try blocks handle errors at the nearest catch", () => {
+  const result = run('<core><try><try><throw value="inner"/></try><catch name="innerError"><emit value="inner caught"/></catch><throw value="outer"/></try><catch name="outerError"><emit value="outer caught"/></catch></core>');
+  assert.deepEqual(result.output, ["inner caught", "outer caught"]);
+});
