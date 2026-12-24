@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.20.0 - Asynchronous runtime
+
+- Added `runAsync()` and `AsyncCoreRuntime` for Promise-aware program execution.
+- Added async expression and template evaluation with awaited host function calls.
+- Added async host capability support and the explicit `<await>` tag.
+- Preserved synchronous `run()` behavior and explicit host permission boundaries.
+- Added async runtime, error-handling, function, and capability tests.
+
+
 ## 0.19.0 - CORE CLI and interactive REPL
 
 - Added `core run`, `core check`, `core format`, and `core package check` commands.
