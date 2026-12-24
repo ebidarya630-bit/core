@@ -95,3 +95,8 @@ This release adds ten APIs: `coreWebAction`, `coreWebEvent`, `coreWebState`, `co
 ## CORE 0.48: CSS behavior, responsive queries, and motion
 
 This batch adds 12 APIs: `corePaintStateRule`, `corePaintPseudoRule`, `corePaintMediaQuery`, `corePaintContainerQuery`, `corePaintReducedMotion`, `corePaintKeyframes`, `corePaintAnimationPreset`, `corePaintTransitionPreset`, `corePaintScrollSnap`, `corePaintGridAutoFlow`, `corePaintTextWrap`, and `corePaintColorScheme`. These helpers create structured CSS rules or validated declarations using CORE's existing CSS safety layer.
+
+
+## CORE 0.49: semantic HTML and accessibility components
+
+This release adds 13 builders: `coreWebHeading`, `coreWebButton`, `coreWebImage`, `coreWebOrderedList`, `coreWebUnorderedList`, `coreWebBreadcrumbs`, `coreWebCard`, `coreWebBadge`, `coreWebCallout`, `coreWebDivider`, `coreWebSkipLink`, `coreWebVisuallyHidden`, and `coreWebBlockquote`. These produce semantic HTML nodes through the existing safe serializer; text is escaped and URL-bearing attributes are validated.
