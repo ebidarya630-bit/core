@@ -531,3 +531,44 @@ test("CORE 0.57 adds international text, revision, disclosure, and select builde
   assert.throws(()=>coreWebBdo("sideways","x"),e=>e.code==="CORE_WEB_INVALID_BDO_DIRECTION");
   assert.throws(()=>coreWebOptGroup("Group",["raw"]),/CORE option nodes/);
 });
+
+
+import { corePaintCaretColor, corePaintAccentColor, corePaintAppearance, corePaintResize, corePaintScrollSnapType, corePaintScrollSnapAlign, corePaintScrollSnapStop, corePaintTextDecorationThickness, corePaintTextUnderlineOffset, corePaintShapeOutside, corePaintMaskMode, corePaintMaskComposite, corePaintColumnFill, corePaintBreakInside, corePaintBreakBefore, corePaintBreakAfter, corePaintScrollbarGutter, corePaintScrollbarWidth, corePaintScrollbarColor, corePaintWritingMode, corePaintTextOrientation, corePaintTabSize, corePaintLineBreak, corePaintTextRendering, coreWebSpan, coreWebDfn, coreWebNoScript, coreWebHorizontalRule, coreWebBreak, coreWebWordBreakOpportunity } from "../src/web-authoring.js";
+test("CORE 0.58 adds a broad validated CSS control set", () => {
+  assert.deepEqual(corePaintCaretColor("red"),{caretColor:"red"});
+  assert.deepEqual(corePaintAccentColor("#08ffc8"),{accentColor:"#08ffc8"});
+  assert.deepEqual(corePaintAppearance("none"),{appearance:"none"});
+  assert.deepEqual(corePaintResize("vertical"),{resize:"vertical"});
+  assert.deepEqual(corePaintScrollSnapType("x","mandatory"),{scrollSnapType:"x mandatory"});
+  assert.deepEqual(corePaintScrollSnapAlign("center","start"),{scrollSnapAlign:"center start"});
+  assert.deepEqual(corePaintScrollSnapStop("always"),{scrollSnapStop:"always"});
+  assert.deepEqual(corePaintTextDecorationThickness("2px"),{textDecorationThickness:"2px"});
+  assert.deepEqual(corePaintTextUnderlineOffset("0.2em"),{textUnderlineOffset:"0.2em"});
+  assert.deepEqual(corePaintShapeOutside("circle(50%)"),{shapeOutside:"circle(50%)"});
+  assert.deepEqual(corePaintMaskMode("alpha"),{maskMode:"alpha"});
+  assert.deepEqual(corePaintMaskComposite("intersect"),{maskComposite:"intersect"});
+  assert.deepEqual(corePaintColumnFill("balance-all"),{columnFill:"balance-all"});
+  assert.deepEqual(corePaintBreakInside("avoid-page"),{breakInside:"avoid-page"});
+  assert.deepEqual(corePaintBreakBefore("page"),{breakBefore:"page"});
+  assert.deepEqual(corePaintBreakAfter("avoid-column"),{breakAfter:"avoid-column"});
+  assert.deepEqual(corePaintScrollbarGutter("stable both-edges"),{scrollbarGutter:"stable both-edges"});
+  assert.deepEqual(corePaintScrollbarWidth("thin"),{scrollbarWidth:"thin"});
+  assert.deepEqual(corePaintScrollbarColor("#222","#eee"),{scrollbarColor:"#222 #eee"});
+  assert.deepEqual(corePaintWritingMode("vertical-rl"),{writingMode:"vertical-rl"});
+  assert.deepEqual(corePaintTextOrientation("upright"),{textOrientation:"upright"});
+  assert.deepEqual(corePaintTabSize(8),{tabSize:8});
+  assert.deepEqual(corePaintLineBreak("strict"),{lineBreak:"strict"});
+  assert.deepEqual(corePaintTextRendering("optimizeLegibility"),{textRendering:"optimizeLegibility"});
+  assert.throws(()=>corePaintAppearance("magic"),e=>e.code==="CORE_WEB_INVALID_APPEARANCE");
+  assert.throws(()=>corePaintScrollSnapType("diagonal"),e=>e.code==="CORE_WEB_INVALID_SCROLL_SNAP");
+  assert.throws(()=>corePaintTabSize(-1),e=>e.code==="CORE_WEB_INVALID_TAB_SIZE");
+  assert.throws(()=>corePaintShapeOutside("expression(alert(1))"),e=>e.code==="CORE_WEB_UNSAFE_CSS");
+});
+test("CORE 0.58 adds structural HTML containers and line-control elements", () => {
+  assert.equal(htmlRender(coreWebSpan("inline")),"<span>inline</span>");
+  assert.equal(htmlRender(coreWebDfn("term")),"<dfn>term</dfn>");
+  assert.equal(htmlRender(coreWebNoScript("Enable scripts")),"<noscript>Enable scripts</noscript>");
+  assert.equal(htmlRender(coreWebHorizontalRule()),"<hr>");
+  assert.equal(htmlRender(coreWebBreak()),"<br>");
+  assert.equal(htmlRender(coreWebWordBreakOpportunity()),"<wbr>");
+});
