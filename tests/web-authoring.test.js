@@ -303,3 +303,23 @@ test("CORE 0.47 adds validated UI descriptors and accessible interaction pattern
   assert.throws(()=>coreWebTabs([{label:"A",content:"x"}],{selected:4}),e=>e.code==="CORE_WEB_INVALID_TAB");
   for(const name of ["coreWebAction","coreWebEvent","coreWebState","coreWebToggle","coreWebTabs","coreWebAccordion","coreWebToast","coreWebTooltip","coreWebMenu","coreWebPopover"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name],"function");
 });
+
+import { corePaintStateRule, corePaintPseudoRule, corePaintMediaQuery, corePaintContainerQuery, corePaintReducedMotion, corePaintKeyframes, corePaintAnimationPreset, corePaintTransitionPreset, corePaintScrollSnap, corePaintGridAutoFlow, corePaintTextWrap, corePaintColorScheme } from "../src/web-authoring.js";
+
+test("CORE 0.48 adds native CSS states, queries, animation and layout controls", () => {
+  assert.equal(corePaintStateRule(".card","hover",{opacity:0.8}).selector,".card:hover");
+  assert.equal(corePaintPseudoRule(".card","before",{content:'"★"'}).selector,".card::before");
+  assert.match(corePaintMediaQuery("(min-width: 48rem)",[cssRule(".card",{display:"grid"})]),/@media/);
+  assert.match(corePaintContainerQuery("(width > 30rem)",[cssRule(".card",{display:"grid"})],"panel"),/@container panel/);
+  assert.match(corePaintReducedMotion([cssRule(".motion",{animation:"none"})]),/prefers-reduced-motion/);
+  assert.match(corePaintKeyframes("fade",[{at:"from",declarations:{opacity:0}},{at:"to",declarations:{opacity:1}}]),/@keyframes fade/);
+  assert.match(corePaintAnimationPreset("fade-in").keyframes,/@keyframes core-fade-in/);
+  assert.equal(corePaintTransitionPreset("fade").reducedMotion,"none");
+  assert.deepEqual(corePaintScrollSnap("x"),{scrollSnapType:"x mandatory",scrollBehavior:"smooth"});
+  assert.deepEqual(corePaintGridAutoFlow("row",true),{gridAutoFlow:"row dense"});
+  assert.deepEqual(corePaintTextWrap("balance"),{textWrap:"balance"});
+  assert.deepEqual(corePaintColorScheme("dark"),{colorScheme:"dark"});
+  assert.throws(()=>corePaintStateRule(".x","visited-ish",{color:"red"}),e=>e.code==="CORE_WEB_INVALID_STATE_SELECTOR");
+  assert.throws(()=>corePaintAnimationPreset("explode"),e=>e.code==="CORE_WEB_INVALID_ANIMATION_PRESET");
+  for(const name of ["corePaintStateRule","corePaintPseudoRule","corePaintMediaQuery","corePaintContainerQuery","corePaintReducedMotion","corePaintKeyframes","corePaintAnimationPreset","corePaintTransitionPreset","corePaintScrollSnap","corePaintGridAutoFlow","corePaintTextWrap","corePaintColorScheme"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name],"function");
+});
