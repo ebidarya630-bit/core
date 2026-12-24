@@ -271,6 +271,13 @@
 
 ## Unreleased
 
+## 0.50.0 - Expanded native form controls
+
+- Added 14 APIs for validated input types, hidden fields, submit/reset actions, and required markers.
+- Added a generic `coreWebInputField` with an explicit input-type allowlist and accessible label association.
+- Registered all new APIs in the CORE expression registry and package exports with regression tests.
+
+
 ## 0.49.0 - Semantic HTML and accessibility components
 
 - Added 13 semantic HTML builders for headings, buttons, images, lists, breadcrumbs, cards, badges, callouts, dividers, skip links, visually-hidden text, and blockquotes.
