@@ -36,7 +36,9 @@ The expression evaluator uses an explicit variable/function context and does not
 │   └── index.js
 ├── tests/
 │   ├── core.test.js
-│   ├── expression.test.js\n│   ├── template.test.js\n│   └── integration.test.js
+│   ├── expression.test.js
+│   ├── template.test.js
+│   └── integration.test.js
 ├── examples/
 │   ├── hello.core
 │   └── expressions.core
