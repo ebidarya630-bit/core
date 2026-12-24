@@ -229,10 +229,10 @@ Completed milestones:
 2. **0.11.0** Structured error handling
 3. **0.12.0** String function library
 4. **0.13.0** General built-in function library
+5. **0.14.0** Type system and type validation
 
 Next planned milestones:
 
-5. **0.14.0** Type system and type validation
 6. **0.15.0** Namespaces and symbol organization
 7. **0.16.0** Expanded standard library
 8. **0.17.0** Controlled I/O through explicit host capabilities
