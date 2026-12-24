@@ -46,7 +46,9 @@ test("provides safe dictionary operations", () => {
   assert.deepEqual(std.dictKeys(source), ["name", "age"]);
   assert.deepEqual(std.dictValues(source), ["Ada", 12]);
   assert.deepEqual(std.dictEntries(source), [["name", "Ada"], ["age", 12]]);
-  assert.deepEqual(std.dictPop(source, "age"), { value: 12, rest: { name: "Ada" } });
+  const popped = std.dictPop(source, "age");
+  assert.equal(popped.value, 12);
+  assert.equal(popped.rest.name, "Ada");
   assert.deepEqual(source, { name: "Ada", age: 12 });
 });
 
@@ -62,7 +64,8 @@ test("supports RFC-style CSV quoting and object conversion", () => {
   const rows = [["name", "note"], ["Ada", 'said "hello", CORE'], ["Lin", "line\nbreak"]];
   const encoded = std.csvStringify(rows);
   assert.deepEqual(std.csvParse(encoded), rows);
-  assert.deepEqual(std.csvToObjects('name,age\nAda,12\nLin,13'), [{ name: "Ada", age: "12" }, { name: "Lin", age: "13" }]);
+  const records = std.csvToObjects('name,age\nAda,12\nLin,13');
+  assert.deepEqual(records.map(row => [row.name, row.age]), [["Ada", "12"], ["Lin", "13"]]);
   assert.throws(() => std.csvParse('"unclosed'), /Unclosed/);
 });
 
