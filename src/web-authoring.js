@@ -121,6 +121,7 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   coreWebAction, coreWebEvent, coreWebState, coreWebToggle, coreWebTabs, coreWebAccordion, coreWebToast, coreWebTooltip, coreWebMenu, coreWebPopover,
   corePaintStateRule, corePaintPseudoRule, corePaintMediaQuery, corePaintContainerQuery, corePaintReducedMotion, corePaintKeyframes, corePaintAnimationPreset, corePaintTransitionPreset, corePaintScrollSnap, corePaintGridAutoFlow, corePaintTextWrap, corePaintColorScheme,
   coreWebHeading, coreWebButton, coreWebImage, coreWebOrderedList, coreWebUnorderedList, coreWebBreadcrumbs, coreWebCard, coreWebBadge, coreWebCallout, coreWebDivider, coreWebSkipLink, coreWebVisuallyHidden, coreWebBlockquote,
+  coreWebInputField, coreWebPasswordField, coreWebSearchField, coreWebTelephoneField, coreWebUrlField, coreWebColorField, coreWebTimeField, coreWebMonthField, coreWebWeekField, coreWebDateTimeField, coreWebHiddenField, coreWebSubmitButton, coreWebResetButton, coreWebRequiredMark,
   coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation
 });
 
@@ -992,4 +993,38 @@ export function coreWebVisuallyHidden(content, attributes = {}) {
 export function coreWebBlockquote(content, citation, attributes = {}) {
   const attrs=citation==null?attributes:{...attributes,cite:validateUrl(citation,"cite")};
   return htmlElement("blockquote",attrs,coreWebChildren(content));
+}
+
+
+const CORE_INPUT_TYPES = new Set(["text","password","search","tel","url","color","time","month","week","datetime-local"]);
+export function coreWebInputField(type, label, attributes = {}) {
+  const kind=String(type);
+  if(!CORE_INPUT_TYPES.has(kind)) throw new CoreWebAuthoringError("Unsupported CORE input type.","CORE_WEB_INVALID_INPUT_TYPE");
+  const id=coreWebFieldId(attributes,"core-"+kind);
+  return htmlElement("div",{class:"core-field"},[
+    htmlElement("label",{for:id},[htmlText(label)]),
+    coreWebControl(kind,label,{...attributes,id})
+  ]);
+}
+export function coreWebPasswordField(label, attributes = {}) { return coreWebInputField("password",label,{autocomplete:"current-password",...attributes}); }
+export function coreWebSearchField(label, attributes = {}) { return coreWebInputField("search",label,{...attributes}); }
+export function coreWebTelephoneField(label, attributes = {}) { return coreWebInputField("tel",label,{autocomplete:"tel",...attributes}); }
+export function coreWebUrlField(label, attributes = {}) { return coreWebInputField("url",label,{autocomplete:"url",...attributes}); }
+export function coreWebColorField(label, attributes = {}) { return coreWebInputField("color",label,{...attributes}); }
+export function coreWebTimeField(label, attributes = {}) { return coreWebInputField("time",label,{...attributes}); }
+export function coreWebMonthField(label, attributes = {}) { return coreWebInputField("month",label,{...attributes}); }
+export function coreWebWeekField(label, attributes = {}) { return coreWebInputField("week",label,{...attributes}); }
+export function coreWebDateTimeField(label, attributes = {}) { return coreWebInputField("datetime-local",label,{...attributes}); }
+export function coreWebHiddenField(name, value, attributes = {}) {
+  if(name==null) throw new TypeError("Hidden fields require a name.");
+  return htmlElement("input",{type:"hidden",...attributes,name:String(name),value:String(value==null?"":value)});
+}
+export function coreWebSubmitButton(label="Submit", attributes = {}) {
+  return htmlElement("button",{type:"submit",...attributes},[htmlText(label)]);
+}
+export function coreWebResetButton(label="Reset", attributes = {}) {
+  return htmlElement("button",{type:"reset",...attributes},[htmlText(label)]);
+}
+export function coreWebRequiredMark(label="Required", attributes = {}) {
+  return htmlElement("abbr",{title:String(label),...attributes},[htmlText("*")]);
 }
