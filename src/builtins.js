@@ -138,6 +138,40 @@ export const CORE_BUILTIN_FUNCTIONS = Object.freeze({
     const position = requireSafeInteger(index, "arrayAt");
     return array.at(position);
   },
+  arrayChunk(value, size) {
+    const array = requireArray(value, "arrayChunk");
+    const width = requireSafeInteger(size, "arrayChunk");
+    if (width < 1) throw new RangeError("arrayChunk size must be at least 1.");
+    const chunks = [];
+    for (let index = 0; index < array.length; index += width) chunks.push(array.slice(index, index + width));
+    return chunks;
+  },
+  arrayFlatten(value, depth = 1) {
+    const array = requireArray(value, "arrayFlatten");
+    const level = requireSafeInteger(depth, "arrayFlatten");
+    if (level < 0 || level > 100) throw new RangeError("arrayFlatten depth must be between 0 and 100.");
+    const flatten = (items, remaining) => {
+      const output = [];
+      for (const item of items) {
+        if (remaining > 0 && Array.isArray(item)) output.push(...flatten(requireArray(item, "arrayFlatten"), remaining - 1));
+        else output.push(item);
+        if (output.length > 100000) throw new RangeError("arrayFlatten result exceeds 100000 items.");
+      }
+      return output;
+    };
+    return flatten(array, level);
+  },
+  arrayCount(value, search) { return requireArray(value, "arrayCount").filter(item => Object.is(item, search)).length; },
+  range(start, end, step = 1) {
+    const first = requireSafeInteger(start, "range");
+    const last = requireSafeInteger(end, "range");
+    const increment = requireSafeInteger(step, "range");
+    if (increment === 0) throw new RangeError("range step cannot be zero.");
+    if ((last > first && increment < 0) || (last < first && increment > 0)) return [];
+    const count = Math.max(0, Math.ceil((last - first) / increment));
+    if (count > 10000) throw new RangeError("range cannot create more than 10000 items.");
+    return Array.from({ length: count }, (_, index) => first + index * increment);
+  },
 
   typeOf(value) {
     if (value === null) return "null";
