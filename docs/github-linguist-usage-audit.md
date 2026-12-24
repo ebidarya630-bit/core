@@ -53,4 +53,4 @@ GitHub code search was queried for `extension:xtcr` and `extension:xtcr "<core>"
 
 ## Decision
 
-**Do not submit a Linguist pull request yet.** The current evidence does not establish eligible adoption of AXT CORE, and the extension has substantial naming collisions. The project has selected and published the MIT license. Next, publish a stable grammar in a Linguist-acceptable location, build independent real-world `.xtcr` usage, and collect positive and negative samples. Then reassess whether `.xtcr` has achieved sufficient independent adoption for registration.
+**Do not submit a Linguist pull request yet.** The current evidence does not establish eligible adoption of AXT CORE. The legacy `.core` suffix has substantial collisions, while `.xtcr` currently has no indexed usage. The project has selected and published the MIT license. Next, publish a stable grammar in a Linguist-acceptable location, build independent real-world `.xtcr` usage, and collect positive and negative samples. Then reassess whether `.xtcr` has achieved sufficient independent adoption for registration.
