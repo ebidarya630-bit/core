@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.0 - Built-in function library
+
+- Added numeric helpers for rounding, powers, ranges, min/max, and finite-number checks.
+- Added non-mutating array utilities for slicing, joining arrays, reversing, uniqueness, lookup, and indexing.
+- Added explicit type predicates and strict number/integer/boolean conversions.
+- Added safe object inspection and merging without invoking getters or accepting prototype-sensitive keys.
+- Exported `CORE_BUILTIN_FUNCTIONS` and added runtime, safety, and host-override tests.
+
 ## 0.12.0 - String system
 
 - Added a standard string library for conversion, Unicode-aware length/slicing, case conversion, trimming, searching, replacement, splitting, and joining.
