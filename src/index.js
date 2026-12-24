@@ -35,3 +35,5 @@ export { AsyncCoreRuntime, runAsync } from "./async-runtime.js";
 export { CoreWebError, compileWeb, renderWeb } from "./web-runtime.js";
 
 export { CoreWebPlatformError, CORE_WEB_FUNCTIONS, webUrlParse, webQueryGet, webQueryAll, webQueryBuild, webRouteMatch, webRequest, webHeaders, webCookieParse, webResponse } from "./web-platform.js";
+
+export { CoreWebAuthoringError, htmlText, htmlElement, htmlRender, htmlDocument, cssRule, cssRender } from "./web-authoring.js";
