@@ -42,3 +42,14 @@ HTML helpers: \`htmlFragment\`, \`htmlClass\`, \`htmlId\`, \`htmlMeta\`, \`htmlL
 CSS helpers: \`cssImportant\`, \`cssVariable\`, \`cssCalc\`, \`cssMedia\`, \`cssSupports\`, \`cssContainer\`, \`cssKeyframes\`, \`cssFontFace\`, \`cssLayer\`, \`cssRuleGroup\`, \`cssRenderAdvanced\`, \`cssTransition\`, \`cssGradient\`, \`cssGrid\`, and \`cssFlex\`.
 
 The public package entry point exports these APIs, and the CORE runtime registers them as expression functions.
+
+## CORE-native semantic and visual vocabulary
+
+CORE 0.43 adds a distinct semantic web vocabulary. These names are CORE built-ins, not aliases for foreign-language blocks:
+
+- Structure: `coreWebParagraph`, `coreWebSection`, `coreWebArticle`, `coreWebNavigation`, `coreWebHeader`, `coreWebFooter`, `coreWebMain`, and `coreWebAside`.
+- Text and links: `coreWebStrong`, `coreWebEmphasis`, `coreWebCode`, `coreWebPreformatted`, `coreWebQuote`, and `coreWebAnchor`.
+- Forms and media: `coreWebForm`, `coreWebLabel`, `coreWebSelect`, `coreWebTextarea`, `coreWebFigure`, `coreWebCaption`, `coreWebDisclosure`, `coreWebProgress`, and `coreWebMedia`.
+- Visual composition: `corePaintClamp`, `corePaintMin`, `corePaintMax`, `corePaintShadow`, `corePaintBorder`, `corePaintSpace`, `corePaintTransform`, `corePaintAnimation`, `corePaintColumns`, `corePaintRatio`, `corePaintFilter`, `corePaintOutline`, and `corePaintSize`.
+
+The new vocabulary is registered in the CORE expression runtime and exported from the package entry point. Values and child nodes pass through CORE validation before serialization. Direct declarative XTCR syntax and the user's `imp(...)` import header remain separate compiler/runtime work; they are not claimed as implemented by this API batch.
