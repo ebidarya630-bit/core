@@ -56,12 +56,13 @@ Text nodes and attribute values may contain interpolation segments written as `{
 - `analyze(source)`: parses and validates a document.
 - `parseExpression(source)`: parses a standalone expression.
 - `evaluateExpression(ast, context)`: safely evaluates a parsed expression with explicit variables and functions.
+- `parseTemplate(source)`: parses text and attribute interpolation segments.
+- `evaluateTemplate(template, context)`: evaluates a parsed template.
 
 ## 7. Not implemented yet
 
 The following remain planned and are not represented as implemented features:
 
-- Interpolation integration into text and attributes
 - Variables, constants, arrays, objects, and lexical scopes as language declarations
 - Function declarations, return, conditions, and loops as CORE tags
 - DOM rendering, design system, and CSS generation
