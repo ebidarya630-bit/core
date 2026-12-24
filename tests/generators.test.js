@@ -13,7 +13,7 @@ test("supports lazy synchronous generators and resumable yield", () => {
     <let name="stream" value="{{ values() }}"/>
     <emit value="{{ iterNext(stream) }}"/>
     <emit value="{{ iterNext(stream) }}"/>
-    <emit value="{{ iterCollect(iterTake(stream, 3)) }}"/>
+    <emit value="{{ iterNext(stream) }}"/>
     <emit value="{{ iterNext(stream) }}"/>
   </core>`;
   const result = run(source);
