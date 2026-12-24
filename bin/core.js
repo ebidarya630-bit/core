@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 import { parse } from "../src/parser.js";
@@ -7,7 +8,7 @@ import { validate } from "../src/validator.js";
 import { run } from "../src/runtime.js";
 import { formatCore } from "../src/formatter.js";
 import { parseCorePackage } from "../src/packages.js";
-import pkg from "../package.json" with { type: "json" };
+const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 const HELP = `CORE ${pkg.version}
 
