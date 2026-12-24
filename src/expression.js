@@ -66,8 +66,15 @@ function lexExpression(source) {
         if (source[i] === "\\") {
           i++;
           if (i >= source.length) fail("Unterminated escape sequence.", start);
-          const escapes = { n: "\n", r: "\r", t: "\t", "\\": "\\", "'": "'", '"': '"' };
-          if (!Object.hasOwn(escapes, source[i])) fail(`Unsupported escape sequence \\${source[i]}.`);
+          const escapes = { n: "\n", r: "\r", t: "\t", b: "\b", f: "\f", v: "\v", "0": "\0", "\\": "\\", "'": "'", '"' : '"' };
+          if (source[i] === "u") {
+            const hex = source.slice(i + 1, i + 5);
+            if (!/^[0-9A-Fa-f]{4}$/.test(hex)) fail("Unicode escapes must contain exactly four hexadecimal digits.", i - 1);
+            value += String.fromCharCode(parseInt(hex, 16));
+            i += 5;
+            continue;
+          }
+          if (!Object.hasOwn(escapes, source[i])) fail("Unsupported escape sequence.", i);
           value += escapes[source[i++]];
         } else value += source[i++];
       }
