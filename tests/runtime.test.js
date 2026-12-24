@@ -94,7 +94,7 @@ test("switch uses default when no case matches and does nothing without a defaul
 });
 
 test("switch compares values strictly and propagates loop control to its enclosing loop", () => {
-  const strict = run('<core><switch value="{{ 1 }}"><case value="{{ '1' }}"><emit value="Wrong"/></case><default><emit value="Strict"/></default></switch></core>');
+  const strict = run('<core><switch value="{{ 1 }}"><case value="{{ true }}"><emit value="Wrong"/></case><default><emit value="Strict"/></default></switch></core>');
   const loop = run('<core><let name="count" value="{{ 0 }}"/><while test="{{ count < 10 }}"><set name="count" value="{{ count + 1 }}"/><switch value="{{ count }}"><case value="{{ 3 }}"><break/></case></switch></while></core>');
   assert.deepEqual(strict.output, ["Strict"]);
   assert.equal(loop.variables.count, 3);
