@@ -147,7 +147,7 @@ export class CoreRuntime {
     if (name === "repeat") {
       const count = this.value(attr(node, "count"), env, node);
       if (!Number.isInteger(count) || count < 0 || count > this.maxSteps)
-        throw new CoreRuntimeError("<repeat> count must be a non-negative integer within the execution limit.", node);
+        throw new CoreRuntimeError("<repeat> count must be a non-negative integer within the execution step limit.", node);
       let last;
       for (let index = 0; index < count; index++) {
         this.tick(node);
