@@ -123,6 +123,7 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   coreWebHeading, coreWebButton, coreWebImage, coreWebOrderedList, coreWebUnorderedList, coreWebBreadcrumbs, coreWebCard, coreWebBadge, coreWebCallout, coreWebDivider, coreWebSkipLink, coreWebVisuallyHidden, coreWebBlockquote,
   coreWebInputField, coreWebPasswordField, coreWebSearchField, coreWebTelephoneField, coreWebUrlField, coreWebColorField, coreWebTimeField, coreWebMonthField, coreWebWeekField, coreWebDateTimeField, coreWebHiddenField, coreWebSubmitButton, coreWebResetButton, coreWebRequiredMark,
   corePaintFontFamily, corePaintFontWeight, corePaintLineHeight, corePaintTextTransform, corePaintTextIndent, corePaintListStyle, corePaintBorderStyle, corePaintBoxSizing, corePaintObjectPosition, corePaintScrollBehavior, corePaintPointerEvents, corePaintUserSelect, corePaintVisibility, corePaintZIndex, corePaintOutlineOffset,
+  coreWebTableCell, coreWebTableHeaderCell, coreWebTableCaption, coreWebTableHead, coreWebTableBody, coreWebTableFoot, coreWebDataTable, coreWebAbbreviation, coreWebKeyboard, coreWebSample, coreWebVariable, coreWebRuby, coreWebWordBreak, coreWebLineBreak,
   coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation
 });
 
@@ -1092,3 +1093,36 @@ export function corePaintZIndex(value) {
 export function corePaintOutlineOffset(value="2px") {
   return Object.freeze({outlineOffset:cssValue(value,"outline-offset")});
 }
+
+
+export function coreWebTableCell(content, attributes = {}) {
+  return htmlElement("td",attributes,coreWebChildren(content));
+}
+export function coreWebTableHeaderCell(content, attributes = {}) {
+  const attrs={scope:"col",...attributes};
+  if(!["row","col","rowgroup","colgroup"].includes(attrs.scope)) throw new CoreWebAuthoringError("Invalid table header scope.","CORE_WEB_INVALID_TABLE_SCOPE");
+  return htmlElement("th",attrs,coreWebChildren(content));
+}
+export function coreWebTableCaption(content, attributes = {}) {
+  return htmlElement("caption",attributes,coreWebChildren(content));
+}
+export function coreWebTableHead(rows, attributes = {}) { return coreWebTableSection("thead",rows,attributes); }
+export function coreWebTableBody(rows, attributes = {}) { return coreWebTableSection("tbody",rows,attributes); }
+export function coreWebTableFoot(rows, attributes = {}) { return coreWebTableSection("tfoot",rows,attributes); }
+export function coreWebDataTable(caption, sections, attributes = {}) {
+  if(!Array.isArray(sections)||sections.some(section=>!section||section.type!=="element"||!["thead","tbody","tfoot"].includes(section.tag))) throw new TypeError("Data tables require structured CORE table sections.");
+  const title=caption==null?[]:[coreWebTableCaption(caption)];
+  return htmlElement("table",attributes,[...title,...sections]);
+}
+export function coreWebAbbreviation(content, title, attributes = {}) {
+  if(title==null||!String(title).trim()) throw new TypeError("Abbreviations require an expanded title.");
+  return htmlElement("abbr",{title:String(title),...attributes},coreWebChildren(content));
+}
+export function coreWebKeyboard(content, attributes = {}) { return coreWebElement("kbd",content,attributes); }
+export function coreWebSample(content, attributes = {}) { return coreWebElement("samp",content,attributes); }
+export function coreWebVariable(content, attributes = {}) { return coreWebElement("var",content,attributes); }
+export function coreWebRuby(base, annotation, attributes = {}) {
+  return htmlElement("ruby",attributes,[...coreWebChildren(base),htmlElement("rt",{},coreWebChildren(annotation))]);
+}
+export function coreWebWordBreak() { return htmlElement("wbr"); }
+export function coreWebLineBreak(attributes = {}) { return htmlElement("br",attributes); }
