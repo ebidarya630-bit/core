@@ -39,6 +39,11 @@ renderWeb(
 
 `compileWeb` also works in Node.js because it only generates a document string. `renderWeb` requires a browser DOM and a target element. This release executes HTML fragments, CSS, and JavaScript blocks only. Other embedded languages are rejected by the web compiler; TypeScript is recognized by the parser but reports that a TypeScript compiler bridge is required. The iframe sandbox is an isolation boundary, not a complete security guarantee for untrusted code.
 
+
+## GitHub Pages with CORE
+
+The default website entry file is **`axtcore.xtcr`**. Write HTML, CSS, and JavaScript inside its CORE document, then run `npm run build:pages` to compile it into `dist/index.html`. A GitHub Actions workflow builds and deploys this static output to GitHub Pages when the entry file or compiler changes. GitHub Pages serves the generated HTML/CSS/JavaScript, not the raw `.xtcr` source. See the [GitHub Pages guide](docs/github-pages.md) for setup and current limitations.
+
 ## Embedded language blocks
 
 CORE can contain source blocks from other languages. Their contents are opaque to the CORE parser, so markup, comparison operators, braces, indentation, and whitespace are preserved as written.
