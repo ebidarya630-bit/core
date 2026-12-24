@@ -1197,11 +1197,13 @@ export function corePaintScope(startSelector, endSelector, rules) {
   const start = cssBlockHeader("scope start", String(startSelector));
   const end = endSelector == null ? "" : " to " + cssBlockHeader("scope end", String(endSelector));
   if (!Array.isArray(rules) || rules.some(rule => !rule || typeof rule.selector !== "string" || !Array.isArray(rule.declarations))) throw new TypeError("CSS scope expects validated cssRule results.");
-  return "@scope (" + start + ")" + end + " {\n" + cssRender(rules) + "\n}";
+  const safeRules = rules.map(rule => cssRule(rule.selector, Object.fromEntries(rule.declarations)));
+  return "@scope (" + start + ")" + end + " {\n" + cssRender(safeRules) + "\n}";
 }
 
 /** Emit CSS rules for the initial style of an entering element. */
 export function corePaintStartingStyle(rules) {
   if (!Array.isArray(rules) || !rules.length || rules.some(rule => !rule || typeof rule.selector !== "string" || !Array.isArray(rule.declarations))) throw new TypeError("Starting-style requires validated CSS rules.");
-  return "@starting-style {\n" + cssRender(rules) + "\n}";
+  const safeRules = rules.map(rule => cssRule(rule.selector, Object.fromEntries(rule.declarations)));
+  return "@starting-style {\n" + cssRender(safeRules) + "\n}";
 }
