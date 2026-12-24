@@ -5,7 +5,7 @@
 
 const NAME_START = /[A-Za-z_]/;
 const NAME_PART = /[A-Za-z0-9_-]/;
-const FOREIGN_LANGUAGES = new Set("html css javascript js typescript ts jsx tsx python py java kotlin swift go rust rs c cpp csharp cs php ruby rb sql bash sh shell zsh powershell ps1 psm1 lua perl r scala dart elixir haskell objectivec objc assembly asm solidity sol graphql json json5 jsonc yaml yml toml xml markdown md mdx dockerfile angular vue less scss flow svelte properties astro jinja jinja2 twig".split(" "));
+const FOREIGN_LANGUAGES = new Set("html css javascript js typescript ts jsx tsx python py java kotlin swift go rust rs c cpp csharp cs php ruby rb sql bash sh shell zsh powershell ps1 psm1 lua perl r scala dart elixir haskell objectivec objc assembly asm solidity sol graphql json json5 jsonc yaml yml toml xml markdown md mdx dockerfile angular vue less scss flow svelte properties astro jinja jinja2 twig zig wgsl protobuf proto".split(" "));
 
 export class CoreSyntaxError extends SyntaxError {
   constructor(message, source, offset) {
