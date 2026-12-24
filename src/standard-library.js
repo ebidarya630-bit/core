@@ -179,6 +179,72 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
   regexFindAll(pattern, value, flags = "") { const re=makeRegex(pattern,flags.includes("g")?flags:flags+"g"); const s=text(value,"regexFindAll value"), out=[]; let m; while((m=re.exec(s))!==null){out.push({match:m[0],groups:m.slice(1),index:m.index}); if(!m[0]) re.lastIndex++; if(out.length>10000) throw new RangeError("Regex result limit exceeded.");} return out; },
   regexReplace(pattern, value, replacement, flags = "") { return text(value,"regexReplace value").replace(makeRegex(pattern,flags),text(replacement,"regexReplace replacement")); },
 
+  pathNormalize(value) {
+    const input = text(value, "pathNormalize");
+    if (input.includes("\\0")) throw new TypeError("Paths cannot contain null bytes.");
+    const absolute = input.startsWith("/");
+    const parts = [];
+    for (const part of input.split("/")) {
+      if (!part || part === ".") continue;
+      if (part === "..") {
+        if (parts.length && parts[parts.length - 1] !== "..") parts.pop();
+        else if (!absolute) parts.push("..");
+      } else parts.push(part);
+    }
+    const result = (absolute ? "/" : "") + parts.join("/");
+    return result || (absolute ? "/" : ".");
+  },
+  pathJoin(...values) {
+    if (!values.length) return ".";
+    let joined = "";
+    for (const value of values) {
+      const part = text(value, "pathJoin");
+      if (part.includes("\\0")) throw new TypeError("Paths cannot contain null bytes.");
+      if (part.startsWith("/")) joined = part;
+      else if (part) joined = joined ? joined.replace(/\\/+$/, "") + "/" + part : part;
+    }
+    return this.pathNormalize(joined || ".");
+  },
+  pathBasename(value) {
+    let path = this.pathNormalize(value);
+    if (path === "/") return "/";
+    return path.slice(path.lastIndexOf("/") + 1);
+  },
+  pathDirname(value) {
+    const path = this.pathNormalize(value);
+    if (path === "/") return "/";
+    const index = path.lastIndexOf("/");
+    if (index < 0) return ".";
+    if (index === 0) return "/";
+    return path.slice(0, index);
+  },
+  pathExtname(value) {
+    const base = this.pathBasename(value);
+    if (base === "/" || base === "." || base === "..") return "";
+    const index = base.lastIndexOf(".");
+    return index <= 0 ? "" : base.slice(index);
+  },
+  pathStem(value) {
+    const base = this.pathBasename(value), ext = this.pathExtname(value);
+    return ext ? base.slice(0, -ext.length) : base;
+  },
+  pathIsAbsolute(value) { return text(value, "pathIsAbsolute").startsWith("/"); },
+  pathSplit(value) { return [this.pathDirname(value), this.pathBasename(value)]; },
+  pathRelative(from, to) {
+    const a = this.pathNormalize(from), b = this.pathNormalize(to);
+    if (a.startsWith("/") !== b.startsWith("/")) throw new RangeError("pathRelative requires paths with the same absolute/relative form.");
+    const left = a.split("/").filter(Boolean), right = b.split("/").filter(Boolean);
+    let common = 0;
+    while (common < left.length && common < right.length && left[common] === right[common]) common++;
+    const result = [...Array(left.length - common).fill(".."), ...right.slice(common)].join("/");
+    return result || ".";
+  },
+  pathIsWithin(parent, candidate) {
+    const base = this.pathNormalize(parent), target = this.pathNormalize(candidate);
+    if (base.startsWith("/") !== target.startsWith("/")) return false;
+    return base === target || (base === "/" ? target.startsWith("/") : target.startsWith(base + "/"));
+  },
+
   dateNow() { return new Date().toISOString(); },
   dateParse(value) { const d=new Date(text(value,"dateParse")); if(!Number.isFinite(d.getTime())) throw new RangeError("Invalid date."); return d.toISOString(); },
   dateTimestamp(value) { const d=new Date(value); if(!Number.isFinite(d.getTime())) throw new RangeError("Invalid date."); return d.getTime(); },
