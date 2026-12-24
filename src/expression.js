@@ -11,6 +11,12 @@ const PRECEDENCE = {
 };
 const FORBIDDEN_PROPERTIES = new Set(["__proto__", "prototype", "constructor"]);
 
+function currentNodeName(node) {
+  if (node.type === "Identifier") return node.name;
+  if (node.type === "MemberExpression") return currentNodeName(node.object) + "." + node.property;
+  throw new TypeError("Invalid qualified function name.");
+}
+
 function readOwnDataProperty(target, key, label) {
   if (target == null || !Object.hasOwn(Object(target), key)) {
     throw new ReferenceError(`Unknown CORE ${label} '${key}'.`);
@@ -153,8 +159,9 @@ export function parseExpression(input) {
         }
         if (current().type !== ")") fail("Expected ')' after function arguments.");
         consume();
-        if (node.type !== "Identifier") fail("Only named CORE functions can be called.");
-        node = { type: "CallExpression", name: node.name, arguments: args };
+        if (node.type !== "Identifier" && node.type !== "MemberExpression") fail("Only named or namespace-qualified CORE functions can be called.");
+        const qualifiedName = currentNodeName(node);
+        node = { type: "CallExpression", name: qualifiedName, arguments: args };
         continue;
       }
       return node;
