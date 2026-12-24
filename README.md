@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.11.0**
+- Current development version: **0.12.0**
 
 ## Embedded language blocks
 
@@ -105,6 +105,22 @@ CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, funct
   </switch>
 </core>
 ```
+## String system (0.12.0)
+
+CORE now provides a small, explicit standard string library inside expressions. Built-ins include `str`, `strLength`, `strUpper`, `strLower`, `strTrim`, `strIncludes`, `strStartsWith`, `strEndsWith`, `strReplace`, `strReplaceAll`, `strSlice`, `strSplit`, and `strJoin`. String length, slicing, and splitting by an empty delimiter operate on Unicode code points. Search and replacement are literal, not regular-expression based. Invalid argument types are rejected rather than silently coerced.
+
+String literals support newline, carriage return, tab, backspace, form feed, vertical tab, null, quote, backslash, and four-digit Unicode escapes.
+
+```xml
+<core>
+  <let name="message" value="{{ strUpper(strTrim('  hello core  ')) }}"/>
+  <emit value="{{ strLength(message) }}"/>
+  <emit value="{{ strReplace(message, 'CORE', 'WORLD') }}"/>
+</core>
+```
+
+The standard functions are also exported as `CORE_STRING_FUNCTIONS` from the package entry point and `@axt/core/strings`.
+
 ## Error handling (0.11.0)
 
 CORE supports structured error handling with `<try>`, `<catch name="error">`, and `<throw value="..."/>`. Place `<catch>` immediately after the closing `</try>` tag. A thrown value becomes a `CoreRuntimeError` with code `CORE_USER_THROW` and is available as `error.value`; `error.message` and `error.code` are also available. Runtime errors and host-function errors can be caught too. The catch variable is immutable and scoped to the catch branch. If no catch branch exists, the error propagates to the host.
