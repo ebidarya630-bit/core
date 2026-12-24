@@ -87,7 +87,12 @@ test("supports lazy asynchronous iterators with map, filter, take, and collect",
   const source = `<core>
     <lambda name="double"><param name="value"/><return value="{{ value * 2 }}"/></lambda>
     <lambda name="keepEven"><param name="value"/><return value="{{ value % 2 === 0 }}"/></lambda>
-    <await value="{{ asyncIterCollect(asyncIterTake(asyncIterFilter(asyncIterMap(asyncIterCreate([1, 2, 3, 4]), double), keepEven), 2)) }}" result="values"/>
+    <array name="source"><item value="{{ 1 }}"/><item value="{{ 2 }}"/><item value="{{ 3 }}"/><item value="{{ 4 }}"/></array>
+    <let name="stream" value="{{ asyncIterCreate(source) }}"/>
+    <let name="mapped" value="{{ asyncIterMap(stream, double) }}"/>
+    <let name="filtered" value="{{ asyncIterFilter(mapped, keepEven) }}"/>
+    <let name="limited" value="{{ asyncIterTake(filtered, 2) }}"/>
+    <await value="{{ asyncIterCollect(limited) }}" result="values"/>
     <emit value="{{ values }}"/>
   </core>`;
   const result = await runAsync(source);
@@ -98,7 +103,8 @@ test("runs async task groups concurrently and returns results in declaration ord
   const source = `<core>
     <lambda name="first"><param name="signal"/><return value="{{ work(1, signal) }}"/></lambda>
     <lambda name="second"><param name="signal"/><return value="{{ work(2, signal) }}"/></lambda>
-    <await value="{{ asyncTaskGroup([first, second]) }}" result="results"/>
+    <array name="tasks"><item value="{{ first }}"/><item value="{{ second }}"/></array>
+    <await value="{{ asyncTaskGroup(tasks) }}" result="results"/>
     <emit value="{{ results }}"/>
   </core>`;
   const result = await runAsync(source, {
@@ -112,7 +118,8 @@ test("aborts sibling tasks when an async task group fails", async () => {
   const source = `<core>
     <lambda name="fails"><param name="signal"/><return value="{{ work(1, signal) }}"/></lambda>
     <lambda name="sibling"><param name="signal"/><return value="{{ work(2, signal) }}"/></lambda>
-    <await value="{{ asyncTaskGroup([fails, sibling]) }}" result="results"/>
+    <array name="tasks"><item value="{{ fails }}"/><item value="{{ sibling }}"/></array>
+    <await value="{{ asyncTaskGroup(tasks) }}" result="results"/>
   </core>`;
   await assert.rejects(runAsync(source, {
     functions: { async work(value, signal) {
