@@ -386,3 +386,25 @@ test("CORE 0.51 expands validated CSS typography, borders, and interaction style
   assert.throws(()=>corePaintBoxSizing("outer-box"),e=>e.code==="CORE_WEB_INVALID_BOX_SIZING");
   for(const name of ["corePaintFontFamily","corePaintFontWeight","corePaintLineHeight","corePaintTextTransform","corePaintTextIndent","corePaintListStyle","corePaintBorderStyle","corePaintBoxSizing","corePaintObjectPosition","corePaintScrollBehavior","corePaintPointerEvents","corePaintUserSelect","corePaintVisibility","corePaintZIndex","corePaintOutlineOffset"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name],"function");
 });
+
+import { coreWebTableCell, coreWebTableHeaderCell, coreWebTableCaption, coreWebTableHead, coreWebTableBody, coreWebTableFoot, coreWebDataTable, coreWebAbbreviation, coreWebKeyboard, coreWebSample, coreWebVariable, coreWebRuby, coreWebWordBreak, coreWebLineBreak } from "../src/web-authoring.js";
+
+test("CORE 0.52 adds structured accessible tables and semantic text elements", () => {
+  const row=coreWebTableRow([coreWebTableHeaderCell("Name"),coreWebTableCell("CORE")]);
+  const head=coreWebTableHead([row]);
+  const body=coreWebTableBody([coreWebTableRow([coreWebTableCell("Version"),coreWebTableCell("0.52")])]);
+  const table=htmlRender(coreWebDataTable("Release details",[head,body]));
+  assert.ok(table.includes("<caption>Release details</caption>"));
+  assert.ok(table.includes('<th scope="col">Name</th>'));
+  assert.ok(table.includes("<tbody>"));
+  assert.ok(htmlRender(coreWebTableFoot([coreWebTableRow([coreWebTableCell("End")])])).includes("<tfoot>"));
+  assert.ok(htmlRender(coreWebAbbreviation("HTML","HyperText Markup Language")).includes('title="HyperText Markup Language"'));
+  assert.ok(htmlRender(coreWebKeyboard("Ctrl")).includes("<kbd>Ctrl</kbd>"));
+  assert.ok(htmlRender(coreWebSample("Output")).includes("<samp>Output</samp>"));
+  assert.ok(htmlRender(coreWebVariable("count")).includes("<var>count</var>"));
+  assert.ok(htmlRender(coreWebRuby("漢","かん")).includes("<rt>かん</rt>"));
+  assert.equal(htmlRender(coreWebWordBreak()),"<wbr>");
+  assert.equal(htmlRender(coreWebLineBreak()),"<br>");
+  assert.throws(()=>coreWebTableHeaderCell("Bad",{scope:"diagonal"}),e=>e.code==="CORE_WEB_INVALID_TABLE_SCOPE");
+  for(const name of ["coreWebTableCell","coreWebTableHeaderCell","coreWebTableCaption","coreWebTableHead","coreWebTableBody","coreWebTableFoot","coreWebDataTable","coreWebAbbreviation","coreWebKeyboard","coreWebSample","coreWebVariable","coreWebRuby","coreWebWordBreak","coreWebLineBreak"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name],"function");
+});
