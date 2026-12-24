@@ -36,7 +36,7 @@ print(greet("CORE"))
 </core>
 ```
 
-Recognized tags include HTML, CSS, JavaScript/JS, TypeScript/TS, JSX/TSX, Python/PY, Java, Kotlin, Swift, Go, Rust, C/C++, C#, PHP, Ruby, SQL, shell, PowerShell, Lua, Perl, R, Scala, Dart, Elixir, Haskell, Solidity, GraphQL, JSON, YAML, TOML, XML, Markdown, and Dockerfile.
+Recognized tags include HTML, CSS, JavaScript/JS, TypeScript/TS, JSX/TSX, Python/PY, Java, Kotlin, Swift, Go, Rust, C/C++, C#, PHP, Ruby, SQL, shell, PowerShell, Lua, Perl, R, Scala, Dart, Elixir, Haskell, GraphQL, JSON, YAML, TOML, XML, Markdown, and Dockerfile.
 
 The parser stores each block as a `ForeignBlock` AST node with its language, exact source text, attributes, and source offset. The runtime exposes them in `result.foreignBlocks` in document order.
 
@@ -57,7 +57,7 @@ def hello():
 </core>
 ```
 
-The built-in Prettier-powered registry now covers 27 language and markup formats, including HTML, Angular, Vue, Svelte, CSS, Less, SCSS, JavaScript, JSX, Flow, TypeScript, TSX, JSON, JSON5, JSONC, YAML, Markdown, MDX, GraphQL, PHP, XML, Java, Bash/Shell, Dockerfile, Solidity, SQL, and TOML. Python, Rust, Ruby, Kotlin, Swift, Go, C/C++, C#, Lua, Perl, R, Scala, Dart, Elixir, Haskell, and Assembly remain preserved until a dedicated formatter is registered with `registerMciFormatter(language, formatter)`. MCI returns `{ code, formatted, skipped }`, so unsupported or invalid blocks are reported instead of silently rewritten. `formatMci` is asynchronous and must be awaited.
+The built-in Prettier-powered registry now covers 26 language and markup formats, including HTML, Angular, Vue, Svelte, CSS, Less, SCSS, JavaScript, JSX, Flow, TypeScript, TSX, JSON, JSON5, JSONC, YAML, Markdown, MDX, GraphQL, PHP, XML, Java, Bash/Shell, Dockerfile, Solidity, SQL, and TOML. Python, Rust, Ruby, Kotlin, Swift, Go, C/C++, C#, Solidity, Lua, Perl, R, Scala, Dart, Elixir, Haskell, and Assembly remain preserved until a dedicated formatter is registered with `registerMciFormatter(language, formatter)`. MCI returns `{ code, formatted, skipped }`, so unsupported or invalid blocks are reported instead of silently rewritten. `formatMci` is asynchronous and must be awaited.
 
 ```js
 import { formatMci, registerMciFormatter } from "@axt/core";
