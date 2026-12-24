@@ -9,7 +9,7 @@ CORE is an independent language, not a Python interpreter. The APIs below use CO
 - Mutable and constant bindings, typed declarations, assignment, expressions, operators, and lexical scopes.
 - Native output through `print(...)`, `<print>`, `<println>`, and backward-compatible `<emit>`.
 - `if/then/else`, `switch/case/default`, counted `repeat`, array `for`, conditional `while`, `break`, and `continue`.
-- Named functions, parameters, calls, return values, recursion limits, host functions, native classes, constructors, instance methods, fields, and single inheritance.
+- Named functions, first-class function values, higher-order callbacks, parameters, calls, return values, recursion limits, host functions, native classes, constructors, instance methods, fields, and single inheritance.
 - Arrays, objects, namespaces, imports/exports, and package manifest/version resolution.
 - `try/catch`, thrown errors, async runtime, awaited host functions, and explicit read/write/delete capabilities.
 - Runtime step limits, call-depth limits, typed bindings, and guarded host-value access.
@@ -41,6 +41,22 @@ CORE is an independent language, not a Python interpreter. The APIs below use CO
 - **Explicit iterators:** create, next, and bounded collect over finite arrays.
 
 All these helpers are registered in the synchronous runtime and inherited by the asynchronous runtime. They are exported as `CORE_STANDARD_LIBRARY` from the package root and the `@axt/core/standard-library` subpath.
+
+## First-class functions and functional collections
+
+CORE function declarations are first-class values. A declared function can be passed to a standard functional operation as a callback:
+
+```xml
+<core>
+  <array name="numbers"><item value="{{ 1 }}"/><item value="{{ 2 }}"/><item value="{{ 3 }}"/></array>
+  <function name="double"><param name="value"/><return value="{{ value * 2 }}"/></function>
+  <function name="isEven"><param name="value"/><return value="{{ value % 2 == 0 }}"/></function>
+  <print value="{{ functionalMap(numbers, double) }}"/>
+  <print value="{{ functionalFilter(numbers, isEven) }}"/>
+</core>
+```
+
+Available operations: `functionalMap`, `functionalFilter`, `functionalReduce`, `functionalFind`, `functionalEvery`, `functionalSome`, and `functionalFlatMap`. Callbacks receive the current value and may optionally declare index and source-array parameters. Reduction callbacks receive accumulator, current value, index, and source array. Both sync and async runtimes support CORE callbacks; the async runtime awaits asynchronous work performed inside a callback. Inputs and outputs are bounded by runtime execution limits.
 
 ## Native object-oriented programming
 
