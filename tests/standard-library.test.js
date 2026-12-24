@@ -122,7 +122,9 @@ test("provides expanded native types, arrays, dictionaries, and byte codecs", ()
   assert.deepEqual(std.arrayRemoveAt([1, 2, 3], -1), {value:3,rest:[1,2]});
   assert.deepEqual(std.arrayReplace([1, 2], 0, 9), [9, 2]);
   assert.equal(std.arrayCount([1, 2, 1], 1), 2);
-  assert.deepEqual(std.dictMerge({a:1},{b:2}), {a:1,b:2});
+  const merged = std.dictMerge({a:1},{b:2});
+  assert.equal(Object.getPrototypeOf(merged), null);
+  assert.deepEqual({...merged}, {a:1,b:2});
   assert.equal(std.dictGet({a:1}, "missing", 7), 7);
   assert.equal(std.dictSet({a:1}, "b", 2).b, 2);
   assert.deepEqual(std.bytesFromHex(std.bytesToHex([0, 15, 255])), [0, 15, 255]);
