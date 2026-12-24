@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.16.0**
+- Current development version: **0.17.0**
 
 ## Embedded language blocks
 
@@ -77,6 +77,13 @@ import { formatCore } from "@axt/core";
 const formatted = formatCore(source, { indent: 2 });
 ```
 
+## Controlled host I/O (0.17.0)
+
+CORE programs can request only capabilities explicitly supplied by the host. CORE itself has no ambient filesystem, network, or process access. The host passes a named `capabilities` registry to `run()`; each capability exposes only approved `read`, `write`, and/or `delete` handlers. A program requests an operation with `<io capability="settings" action="read" key="theme" result="theme"/>`. Writes also require a `value` attribute. An optional `result` attribute stores the handler result.
+
+The host configures these handlers in JavaScript, for example: `run(source, { capabilities: { settings: { read: key => store.get(key) ?? null, write: (key, value) => store.set(key, value), delete: key => store.delete(key) } } })`.
+
+Every operation is denied unless the host registered that exact handler. Capability names and keys are validated, accessor-backed registries are rejected without invoking getters, and host errors receive stable CORE error codes. The synchronous runtime rejects Promise-returning handlers with `CORE_ASYNC_CAPABILITY`; asynchronous I/O will require a future async execution API. This is a host-controlled bridge, not built-in filesystem or internet access.
 ## Current runtime
 
 CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, functions, return values, conditions, `switch`/`case` selection, loops, structured error handling, and output collection. The runtime now also supports condition-controlled `<while test="{{ ... }}">` loops, `<break/>` and `<continue/>` loop control, a configurable function call-depth limit (default 100), validated execution budgets, and safe copying of host-provided variables/functions without invoking getters.
@@ -253,10 +260,11 @@ Completed milestones:
 5. **0.14.0** Type system and type validation
 6. **0.15.0** Namespaces and qualified symbol access
 
-Next planned milestones:
-
 7. **0.16.0** Expanded standard library
 8. **0.17.0** Controlled I/O through explicit host capabilities
+
+Next planned milestones:
+
 9. **0.18.0** Package system and dependency management
 10. **0.19.0** CORE CLI and interactive REPL
 
