@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.34.0 - Static class fields
+
+- Added static data fields declared with `<field static="true">`.
+- Static fields initialize once when the class is declared and are available through the class namespace.
+- Static field initializers support asynchronous expressions in the async runtime.
+- Added safe-name and metadata-collision validation plus sync/async tests.
+
+# Changelog
+
 ## 0.33.0 - Static class methods
 
 - Added static methods declared with `static="true"` on CORE class methods.
