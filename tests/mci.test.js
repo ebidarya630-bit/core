@@ -105,7 +105,7 @@ test("expanded built-in registry includes additional framework and data language
   for (const language of [
     "angular", "vue", "less", "scss", "flow", "json5", "jsonc", "mdx",
     "php", "xml", "java", "bash", "dockerfile",
-    "sql", "svelte", "toml"
+    "sql", "svelte", "toml", "zig", "wgsl", "protobuf"
   ]) {
     assert.ok(languages.includes(language), language + " formatter should be registered");
   }
@@ -135,6 +135,9 @@ test("MCI formats PHP, XML, SQL, TOML, and Java through installed plugins", asyn
     ["astro", "---\nconst name='CORE'\n---\n<h1>{name}</h1>", "<h1>"],
     ["jinja", "<ul>{% for item in items %}<li>{{item}}</li>{% endfor %}</ul>", "<ul>"],
     ["twig", "<ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>", "<ul>"],
+    ["zig", 'const std=@import("std");pub fn main()!void{std.debug.print("CORE",.{});}', "pub fn main"],
+    ["wgsl", "@vertex fn vs()->@builtin(position) vec4f{return vec4f(0.0,0.0,0.0,1.0);}", "@vertex fn vs"],
+    ["protobuf", 'syntax="proto3";message Person{string name=1;int32 age=2;}', "message Person"],
   ];
   for (const [language, code, expected, options = {}] of cases) {
     const result = await formatMci("<core><" + language + ">" + code + "</" + language + "></core>", options);
