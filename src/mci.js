@@ -15,6 +15,7 @@ const aliases = Object.freeze({
   ps1: "powershell", psm1: "powershell", psql: "sql",
   solidity: "solidity", sol: "solidity", rs: "rust",
   lesscss: "less", sass: "scss", scss: "scss",
+  astro: "astro", jinja2: "jinja", twightml: "twig",
   json5: "json5", jsonc: "jsonc", gql: "graphql"
 });
 const formatters = new Map();
