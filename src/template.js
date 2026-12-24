@@ -1,4 +1,4 @@
-import { parseExpression, evaluateExpression, CoreExpressionError } from "./expression.js";
+import { parseExpression, evaluateExpression, evaluateExpressionAsync, CoreExpressionError } from "./expression.js";
 
 function findExpressionEnd(source, start) {
   let quote = null;
@@ -74,4 +74,22 @@ export function evaluateTemplate(template, context = {}) {
     const value = evaluateExpression(part.ast, context);
     return value == null ? "" : String(value);
   }).join("");
+}
+
+
+/** Evaluate a template while awaiting every named function call. */
+export async function evaluateTemplateAsync(template, context = {}) {
+  const { parts } = template;
+  if (parts.length === 1 && parts[0].type === "Expression") {
+    return evaluateExpressionAsync(parts[0].ast, context);
+  }
+  const output = [];
+  for (const part of parts) {
+    if (part.type === "Text") output.push(part.value);
+    else {
+      const value = await evaluateExpressionAsync(part.ast, context);
+      output.push(value == null ? "" : String(value));
+    }
+  }
+  return output.join("");
 }
