@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.38.0 - Generators and asynchronous concurrency
+
+- Added lazy synchronous and asynchronous CORE generator functions with resumable `yield` values and return values.
+- Added asynchronous iterator creation, wrapping, mapping, filtering, taking, stepping, and bounded collection.
+- Added structured async task groups that run CORE tasks concurrently and abort sibling tasks after a failure.
+- Added tests for generator resumption, async iterator pipelines, task ordering, and sibling cancellation.
+- Generator bodies currently support declarations, assignments, calls, conditionals, array-based `for` loops, output, await (async generators), yield, and return; unsupported control constructs fail explicitly.
+
+
 ## 0.37.0 - CORE exception traces
 
 - Added ordered CORE function call frames to synchronous and asynchronous runtime errors.
