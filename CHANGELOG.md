@@ -271,6 +271,12 @@
 
 ## Unreleased
 
+## 0.51.0 - Expanded CSS typography and layout controls
+
+- Added 15 validated CSS helpers for font families/weights, line height, text transform/indent, list and border styles, box sizing, object position, scrolling, pointer events, user selection, visibility, z-index, and outline offset.
+- Registered all new APIs in the CORE expression registry and package exports with regression tests.
+
+
 ## 0.50.0 - Expanded native form controls
 
 - Added 14 APIs for validated input types, hidden fields, submit/reset actions, and required markers.
