@@ -31,8 +31,8 @@ test("supports callback index and original-array parameters", () => {
 });
 
 test("rejects non-CORE callbacks and empty reductions without an initial value", () => {
-  assert.throws(() => run('<core><emit value="{{ functionalMap([1], 3) }}"/></core>'), error => error.code === "CORE_INVALID_CALLBACK");
-  assert.throws(() => run('<core><function name="add"><param name="a"/><param name="b"/><return value="{{ a + b }}"/></function><emit value="{{ functionalReduce([], add) }}"/></core>'), error => error.code === "CORE_REDUCE_EMPTY");
+  assert.throws(() => run('<core><array name="numbers"><item value="{{ 1 }}"/></array><emit value="{{ functionalMap(numbers, 3) }}"/></core>'), error => error.code === "CORE_INVALID_CALLBACK");
+  assert.throws(() => run('<core><array name="empty"/><function name="add"><param name="a"/><param name="b"/><return value="{{ a + b }}"/></function><emit value="{{ functionalReduce(empty, add) }}"/></core>'), error => error.code === "CORE_REDUCE_EMPTY");
 });
 
 test("awaits asynchronous CORE callbacks in async collection operations", async () => {
