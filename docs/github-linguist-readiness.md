@@ -25,8 +25,10 @@ For those reasons, **no upstream Linguist pull request should be opened yet**. S
 
 - [x] Define the desired language name, extension, and mint color.
 - [x] Create a repository-local VS Code syntax grammar and editor extension.
+- [x] Align the VS Code grammar with the prepared Linguist grammar package and validate its regular expressions.
 - [x] Choose and publish an appropriate open-source license for CORE and its grammar (MIT).
-- [ ] Publish the TextMate grammar in a form Linguist can vendor, using an approved license.
+- [x] Prepare an MIT-licensed TextMate grammar package with a `source.core` scope, `.xtcr` file type, README, and validation test inside the CORE repository.
+- [ ] Publish that package as its own public GitHub repository; Linguist vendors grammar repositories, not a nested folder or a single grammar file.
 - [x] Select `.xtcr` as the primary extension; retain `.core` only as a legacy compatibility extension.
 - [ ] Build real CORE projects and gather independently authored public GitHub usage.
 - [ ] Reassess `.xtcr` usage and distribution as independent projects are published; zero existing indexed files means the adoption threshold is not yet met.
