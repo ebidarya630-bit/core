@@ -58,6 +58,28 @@ CORE function declarations are first-class values. A declared function can be pa
 
 Available operations: `functionalMap`, `functionalFilter`, `functionalReduce`, `functionalFind`, `functionalEvery`, `functionalSome`, and `functionalFlatMap`. Callbacks receive the current value and may optionally declare index and source-array parameters. Reduction callbacks receive accumulator, current value, index, and source array. Both sync and async runtimes support CORE callbacks; the async runtime awaits asynchronous work performed inside a callback. Inputs and outputs are bounded by runtime execution limits.
 
+## Native context managers
+
+CORE provides a structured `<using object="manager" as="resource">` block for deterministic resource cleanup. The manager must be a CORE class instance with an `enter()` method taking no parameters and an `exit(error)` method taking one parameter.
+
+```xml
+<core>
+  <class name="Resource">
+    <method name="enter"><return value="{{ acquire() }}"/></method>
+    <method name="exit">
+      <param name="error"/>
+      <return value="{{ release(error) }}"/>
+    </method>
+  </class>
+  <new class="Resource" name="manager"/>
+  <using object="manager" as="resource">
+    <print value="{{ resource }}"/>
+  </using>
+</core>
+```
+
+The runtime calls `enter()` before the body and `exit(null)` after normal completion. If the body throws, `exit(error)` runs; returning a truthy value suppresses that error, while a falsey value rethrows it. Both sync and async runtimes support the protocol and await asynchronous methods in async mode. Cleanup is not called if `enter()` itself fails.
+
 ## Native function decorators
 
 A CORE function declaration may specify `decorator="wrapperName"`. The wrapper receives the original function as its first parameter, followed by the decorated function's normal arguments. Its parameter count must therefore be exactly one greater than the target function's parameter count. The wrapper can call the original function by name as an ordinary CORE function value.
@@ -151,7 +173,7 @@ These remain separate language/runtime projects and are not claimed as implement
 2. First-class CORE function values, lambdas, closures as values, and higher-order callbacks with consistent sync/async semantics.
 3. Lazy iterators and generators with yield/resume state.
 4. Decorators and function wrappers/metadata.
-5. Context managers and deterministic resource cleanup.
+5. Advanced context management: async generator-based managers, multiple resource declarations, and built-in file/lock managers.
 6. Rich exception classes, chained causes, traceback frames, and custom exception declarations.
 7. File/path APIs backed by opt-in host capabilities, plus safe binary streams.
 8. Complete codecs, CSV dialect support, date/time zones, locale-aware formatting, and cryptographic primitives.
