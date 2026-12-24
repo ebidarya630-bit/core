@@ -297,7 +297,7 @@ test("CORE 0.47 adds validated UI descriptors and accessible interaction pattern
   assert.match(htmlRender(coreWebToast("Saved",{tone:"success"})),/data-tone="success"/);
   assert.match(htmlRender(coreWebTooltip("Help","More")),/title="More"/);
   assert.match(htmlRender(coreWebMenu("Options",[{label:"Open",href:"https://example.com"}])),/role="menu"/);
-  assert.match(htmlRender(coreWebPopover("More","Content")),/<summary>More<\\/summary>/);
+  assert.ok(htmlRender(coreWebPopover("More","Content")).includes("<summary>More</summary>"));
   assert.throws(()=>coreWebEvent("load",action),e=>e.code==="CORE_WEB_INVALID_EVENT");
   assert.throws(()=>coreWebAction("run-script"),e=>e.code==="CORE_WEB_INVALID_ACTION");
   assert.throws(()=>coreWebTabs([{label:"A",content:"x"}],{selected:4}),e=>e.code==="CORE_WEB_INVALID_TAB");
