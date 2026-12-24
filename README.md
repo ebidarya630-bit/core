@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.14.0**
+- Current development version: **0.15.0**
 
 ## Embedded language blocks
 
@@ -128,6 +128,27 @@ Functions validate argument types, reject non-finite numeric inputs, avoid acces
 </core>
 ```
 
+## Namespace system (0.15.0)
+
+Use `<namespace name="...">...</namespace>` to group declarations in an isolated lexical scope. Namespace members are available through safe dot access in expressions, and namespace functions can be called as `math.add(1, 2)` or through the call tag's qualified name attribute (`<call name="math.add">`). Nested namespaces are supported. Namespace declarations are immutable bindings; members are not copied into the surrounding scope. Names must be safe identifiers, and forbidden prototype-sensitive path segments are rejected.
+
+```xml
+<core>
+  <namespace name="math">
+    <let name="answer" type="number" value="{{ 42 }}"/>
+    <function name="double" returnType="number">
+      <param name="value" type="number"/>
+      <return value="{{ value * 2 }}"/>
+    </function>
+  </namespace>
+
+  <let name="result" value="{{ math.double(math.answer) }}"/>
+  <emit value="{{ result }}"/>
+</core>
+```
+
+Namespace functions retain their lexical closures and participate in the same runtime step and call-depth limits as ordinary CORE functions. Namespace member access uses own data properties only; accessors are not executed. This feature organizes CORE symbols but does not yet provide cross-module namespace merging or dynamic namespace mutation.
+
 ## Type system (0.14.0)
 
 CORE supports optional runtime type annotations on variables and function signatures. Use the `type` attribute on `<let>` and `<const>`, the `type` attribute on `<param>`, and `returnType` on `<function>`. Unannotated declarations remain dynamically typed.
@@ -230,10 +251,10 @@ Completed milestones:
 3. **0.12.0** String function library
 4. **0.13.0** General built-in function library
 5. **0.14.0** Type system and type validation
+6. **0.15.0** Namespaces and qualified symbol access
 
 Next planned milestones:
 
-6. **0.15.0** Namespaces and symbol organization
 7. **0.16.0** Expanded standard library
 8. **0.17.0** Controlled I/O through explicit host capabilities
 9. **0.18.0** Package system and dependency management
