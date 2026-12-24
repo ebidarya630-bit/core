@@ -3,6 +3,7 @@ import { validate } from "./validator.js";
 import { parseTemplate, evaluateTemplate } from "./template.js";
 import { CORE_STRING_FUNCTIONS } from "./strings.js";
 import { CORE_BUILTIN_FUNCTIONS } from "./builtins.js";
+import { parseCoreType, assertCoreType } from "./types.js";
 
 export class CoreRuntimeError extends Error {
   constructor(message, node = null, code = "CORE_RUNTIME_ERROR") {
@@ -31,9 +32,19 @@ function readDataEntries(value, label) {
 
 class Environment {
   constructor(parent = null) { this.parent = parent; this.bindings = new Map(); }
-  declare(name, value, constant = false) {
+  declare(name, value, constant = false, type = null, node = null) {
     if (!name || this.bindings.has(name)) throw new CoreRuntimeError("Duplicate or empty declaration '" + name + "'.");
-    this.bindings.set(name, { value, constant });
+    const parsedType = type === null ? null : this.parseType(type, node);
+    if (parsedType) this.assertType(value, parsedType, "Variable '" + name + "'", node);
+    this.bindings.set(name, { value, constant, type: parsedType });
+  }
+  parseType(type, node) {
+    try { return parseCoreType(type); }
+    catch (error) { throw new CoreRuntimeError(error.message, node, "CORE_INVALID_TYPE"); }
+  }
+  assertType(value, type, label, node) {
+    try { return assertCoreType(value, type, label); }
+    catch (error) { throw new CoreRuntimeError(error.message, node, "CORE_TYPE_MISMATCH"); }
   }
   resolve(name) {
     if (this.bindings.has(name)) return this;
@@ -44,6 +55,7 @@ class Environment {
   set(name, value) {
     const binding = this.resolve(name).bindings.get(name);
     if (binding.constant) throw new CoreRuntimeError("Cannot assign to constant '" + name + "'.");
+    if (binding.type) this.assertType(value, binding.type, "Variable '" + name + "'", null);
     binding.value = value;
   }
   values() {
@@ -188,7 +200,7 @@ export class CoreRuntime {
     const name = node.name;
     if (name === "let" || name === "const") {
       const key = attr(node, "name");
-      env.declare(key, this.value(attr(node, "value"), env, node), name === "const");
+      env.declare(key, this.value(attr(node, "value"), env, node), name === "const", attr(node, "type") ?? null, node);
       return env.get(key);
     }
     if (name === "set") {
@@ -216,10 +228,21 @@ export class CoreRuntime {
     }
     if (name === "function") {
       const key = attr(node, "name");
-      const params = children(node).filter(child => child.name === "param").map(child => attr(child, "name"));
+      const paramNodes = children(node).filter(child => child.name === "param");
+      const params = paramNodes.map(child => attr(child, "name"));
       if (!key || params.some(param => !param) || new Set(params).size !== params.length)
         throw new CoreRuntimeError("Function name and unique non-empty parameter names are required.", node);
-      env.declare(key, { __coreFunction: true, params, body: node.children, closure: env }, true);
+      const paramTypes = paramNodes.map(param => {
+        const type = attr(param, "type");
+        if (type === undefined) return null;
+        try { return parseCoreType(type); }
+        catch (error) { throw new CoreRuntimeError(error.message, param, "CORE_INVALID_TYPE"); }
+      });
+      const returnType = attr(node, "returnType") === undefined ? null : (() => {
+        try { return parseCoreType(attr(node, "returnType")); }
+        catch (error) { throw new CoreRuntimeError(error.message, node, "CORE_INVALID_TYPE"); }
+      })();
+      env.declare(key, { __coreFunction: true, params, paramTypes, returnType, body: node.children, closure: env }, true);
       return;
     }
     if (name === "throw") {
@@ -333,13 +356,18 @@ export class CoreRuntime {
       throw new CoreRuntimeError("Maximum function call depth exceeded.", null, "CORE_CALL_DEPTH_LIMIT");
     }
     const scope = new Environment(fn.closure);
-    fn.params.forEach((key, index) => scope.declare(key, args[index], true));
+    fn.params.forEach((key, index) => scope.declare(key, args[index], true, fn.paramTypes?.[index] ?? null));
     this.callDepth++;
     const previousLoopDepth = this.loopDepth;
     this.loopDepth = 0;
     try {
       const result = this.executeChildren(fn.body, scope);
-      return result?.__coreReturn === true ? result.value : undefined;
+      const value = result?.__coreReturn === true ? result.value : undefined;
+      if (fn.returnType) {
+        try { assertCoreType(value, fn.returnType, "Return value of function"); }
+        catch (error) { throw new CoreRuntimeError(error.message, null, "CORE_TYPE_MISMATCH"); }
+      }
+      return value;
     } finally {
       this.loopDepth = previousLoopDepth;
       this.callDepth--;
