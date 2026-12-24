@@ -619,3 +619,45 @@ test("CORE 0.59 adds semantic definition, figure, heading, and embedded-content 
   assert.throws(()=>coreWebIframe("https://example.com",""),e=>e.code==="CORE_WEB_MISSING_IFRAME_TITLE");
   assert.throws(()=>coreWebEmbed("javascript:alert(1)","text/html"),e=>e.code==="CORE_WEB_UNSAFE_URL");
 });
+
+import { corePaintTextStroke, corePaintTextStrokeColor, corePaintTextStrokeWidth, corePaintFontStretch, corePaintFontSizeAdjust, corePaintFontVariantPosition, corePaintFontVariantAlternates, corePaintFontPalette, corePaintFontLanguageOverride, corePaintWhiteSpaceCollapse, corePaintTextWrapMode, corePaintTextWrapStyle, corePaintVerticalAlign, corePaintFillRule, corePaintFillOpacity, corePaintStroke, corePaintStrokeWidth, corePaintStrokeLinecap, corePaintStrokeLinejoin, corePaintStrokeDasharray, corePaintStrokeDashoffset, corePaintStrokeOpacity, corePaintVectorEffect, corePaintShapeRendering, corePaintDominantBaseline, corePaintAlignmentBaseline, corePaintPaintOrder, corePaintStopColor, corePaintStopOpacity, corePaintStrokeMiterlimit, coreWebRubyParenthesis, coreWebQuotation } from "../src/web-authoring.js";
+
+test("CORE 0.60 adds advanced typography and SVG paint controls",()=>{
+  assert.deepEqual(corePaintTextStroke("2px #08ffc8"),{textStroke:"2px #08ffc8"});
+  assert.deepEqual(corePaintTextStrokeColor("red"),{textStrokeColor:"red"});
+  assert.deepEqual(corePaintTextStrokeWidth("3px"),{textStrokeWidth:"3px"});
+  assert.deepEqual(corePaintFontStretch("condensed"),{fontStretch:"condensed"});
+  assert.deepEqual(corePaintFontSizeAdjust("0.5"),{fontSizeAdjust:"0.5"});
+  assert.deepEqual(corePaintFontVariantPosition("super"),{fontVariantPosition:"super"});
+  assert.deepEqual(corePaintFontVariantAlternates("historical-forms"),{fontVariantAlternates:"historical-forms"});
+  assert.deepEqual(corePaintFontPalette("--brand"),{fontPalette:"--brand"});
+  assert.deepEqual(corePaintFontLanguageOverride('"TRK"'),{fontLanguageOverride:'"TRK"'});
+  assert.deepEqual(corePaintWhiteSpaceCollapse("preserve-breaks"),{whiteSpaceCollapse:"preserve-breaks"});
+  assert.deepEqual(corePaintTextWrapMode("nowrap"),{textWrapMode:"nowrap"});
+  assert.deepEqual(corePaintTextWrapStyle("pretty"),{textWrapStyle:"pretty"});
+  assert.deepEqual(corePaintVerticalAlign("middle"),{verticalAlign:"middle"});
+  assert.deepEqual(corePaintFillRule("evenodd"),{fillRule:"evenodd"});
+  assert.deepEqual(corePaintFillOpacity(0.5),{fillOpacity:0.5});
+  assert.deepEqual(corePaintStroke("currentColor"),{stroke:"currentColor"});
+  assert.deepEqual(corePaintStrokeWidth(2),{strokeWidth:2});
+  assert.deepEqual(corePaintStrokeLinecap("round"),{strokeLinecap:"round"});
+  assert.deepEqual(corePaintStrokeLinejoin("bevel"),{strokeLinejoin:"bevel"});
+  assert.deepEqual(corePaintStrokeDasharray("4 2"),{strokeDasharray:"4 2"});
+  assert.deepEqual(corePaintStrokeDashoffset(2),{strokeDashoffset:2});
+  assert.deepEqual(corePaintStrokeOpacity(0.75),{strokeOpacity:0.75});
+  assert.deepEqual(corePaintVectorEffect("non-scaling-stroke"),{vectorEffect:"non-scaling-stroke"});
+  assert.deepEqual(corePaintShapeRendering("crispEdges"),{shapeRendering:"crispEdges"});
+  assert.deepEqual(corePaintDominantBaseline("central"),{dominantBaseline:"central"});
+  assert.deepEqual(corePaintAlignmentBaseline("middle"),{alignmentBaseline:"middle"});
+  assert.deepEqual(corePaintPaintOrder("stroke fill markers"),{paintOrder:"stroke fill markers"});
+  assert.deepEqual(corePaintStopColor("#08ffc8"),{stopColor:"#08ffc8"});
+  assert.deepEqual(corePaintStopOpacity(0.4),{stopOpacity:0.4});
+  assert.deepEqual(corePaintStrokeMiterlimit(6),{strokeMiterlimit:6});
+  assert.throws(()=>corePaintFillOpacity(1.1),e=>e.code==="CORE_WEB_INVALID_FILL_OPACITY");
+  assert.throws(()=>corePaintStrokeLinecap("diagonal"),e=>e.code==="CORE_WEB_INVALID_STROKE_LINECAP");
+  assert.throws(()=>corePaintFontPalette("brand"),e=>e.code==="CORE_WEB_INVALID_FONT_PALETTE");
+});
+test("CORE 0.60 adds ruby parentheses and inline quotation builders",()=>{
+  assert.equal(htmlRender(coreWebRubyParenthesis("(")),"<rp>(</rp>");
+  assert.equal(htmlRender(coreWebQuotation("quoted text")),"<q>quoted text</q>");
+});
