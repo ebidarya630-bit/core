@@ -7,7 +7,7 @@
 - Official extension: `.xtcr` (legacy `.core` files remain supported)
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.47.0**
+- Current development version: **0.48.0**
 
 ## GitHub Linguist recognition
 
@@ -424,3 +424,8 @@ CORE 0.46 adds validated text, email, number, choice, range, date, and file cont
 ### CORE-native interaction vocabulary (0.47.0)
 
 CORE 0.47 adds validated UI action, event, and state descriptors plus accessible builders for toggles, tabs, accordions, toast messages, tooltips, menus, and popovers. These are semantic structures and descriptors, not yet a live browser event dispatcher or state renderer.
+
+
+### CORE-native CSS behavior vocabulary (0.48.0)
+
+CORE 0.48 adds validated pseudo-state and pseudo-element rules, media/container/reduced-motion query builders, keyframe and animation presets, transition presets, scroll snapping, grid auto-flow, text wrapping, and color-scheme controls. CSS output is generated through CORE's structured rule and value validators.
