@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2 - Template interpolation
+
+- Added template parsing for literal text and `{{ expression }}` segments.
+- Added safe template evaluation; a single expression preserves its value type, while mixed templates produce strings.
+- Integrated parsed templates into text nodes and element attribute metadata in the structural AST.
+- Added escaping for literal interpolation openers using `\\{{`.
+- Added template and parser integration tests.
+
 ## 0.1.1 - Expression foundation
 
 - Added a standalone expression lexer and Pratt parser.
