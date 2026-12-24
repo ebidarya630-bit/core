@@ -2,7 +2,7 @@ import { parse } from "./parser.js";
 import { validate } from "./validator.js";
 import { parseTemplate, evaluateTemplateAsync } from "./template.js";
 import { CoreRuntime, CoreRuntimeError } from "./runtime.js";
-import { parseCoreType, assertCoreType } from "./types.js";
+import { parseCoreType, assertCoreType, matchesCoreType } from "./types.js";
 
 const kids = node => node.children.filter(child => child.type === "Element");
 const attr = (node, key) => Object.hasOwn(node.attributes, key) ? node.attributes[key] : undefined;
@@ -393,7 +393,99 @@ export class AsyncCoreRuntime extends CoreRuntime {
       target[property] = await this.valueAsync(attr(node, "value"), env, node);
       return target[property];
     }
-    if (name === "function") {
+    if (name === "unpack") {
+      const value = await this.valueAsync(attr(node, "value"), env, node);
+      const names = (attr(node, "names") ?? "").split(",").map(item => item.trim());
+      const keys = (attr(node, "keys") ?? names.join(",")).split(",").map(item => item.trim());
+      const rest = attr(node, "rest"), constant = attr(node, "constant") === "true";
+      const validName = item => /^[A-Za-z_][A-Za-z0-9_]*$/.test(item) && !forbidden.includes(item);
+      if (!names.length || names.some(item => !validName(item)) || new Set(names).size !== names.length ||
+          (rest !== undefined && (!validName(rest) || names.includes(rest))) || keys.length !== names.length) {
+        throw new CoreRuntimeError("<unpack> requires unique safe names and matching keys.", node, "CORE_INVALID_UNPACK");
+      }
+      if (!Array.isArray(value) && (value === null || typeof value !== "object")) throw new CoreRuntimeError("<unpack> expects an array or object.", node, "CORE_INVALID_UNPACK");
+      if (Array.isArray(value) && value.length < names.length) throw new CoreRuntimeError("<unpack> received fewer array items than names.", node, "CORE_UNPACK_LENGTH");
+      const extracted = names.map((item, index) => {
+        if (Array.isArray(value)) {
+          const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+          if (!descriptor || !Object.hasOwn(descriptor, "value")) throw new CoreRuntimeError("<unpack> rejects sparse arrays and accessors.", node, "CORE_UNSAFE_UNPACK");
+          return descriptor.value;
+        }
+        const key = keys[index];
+        if (!key || forbidden.includes(key)) throw new CoreRuntimeError("<unpack> rejects unsafe object keys.", node, "CORE_UNSAFE_UNPACK");
+        const descriptor = Object.getOwnPropertyDescriptor(value, key);
+        if (!descriptor || !Object.hasOwn(descriptor, "value")) throw new CoreRuntimeError("Missing or unsafe object key '" + key + "' in <unpack>.", node, "CORE_UNPACK_KEY");
+        return descriptor.value;
+      });
+      if (names.some(item => env.bindings.has(item)) || (rest && env.bindings.has(rest))) throw new CoreRuntimeError("<unpack> cannot redeclare an existing variable.", node, "CORE_DUPLICATE_VARIABLE");
+      names.forEach((item, index) => env.declare(item, extracted[index], constant));
+      if (rest) {
+        if (Array.isArray(value)) env.declare(rest, value.slice(names.length), constant);
+        else {
+          const remainder = Object.create(null);
+          for (const key of Object.keys(value)) {
+            if (keys.includes(key)) continue;
+            if (forbidden.includes(key)) throw new CoreRuntimeError("<unpack> rejects unsafe object keys.", node, "CORE_UNSAFE_UNPACK");
+            const descriptor = Object.getOwnPropertyDescriptor(value, key);
+            if (!descriptor || !Object.hasOwn(descriptor, "value")) throw new CoreRuntimeError("<unpack> rejects accessor properties.", node, "CORE_UNSAFE_UNPACK");
+            remainder[key] = descriptor.value;
+          }
+          env.declare(rest, remainder, constant);
+        }
+      }
+      return extracted;
+    }
+    if (name === "comprehension" || name === "object-comprehension") {
+      const each = attr(node, "each"), source = await this.valueAsync(attr(node, "in"), env, node);
+      const select = name === "comprehension" ? attr(node, "select") : attr(node, "value");
+      const keySource = attr(node, "key"), where = attr(node, "where");
+      if (!each || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(each) || forbidden.includes(each) ||
+          !Array.isArray(source) || source.length > this.maxSteps || select === undefined ||
+          (name === "object-comprehension" && keySource === undefined)) {
+        throw new CoreRuntimeError("<" + name + "> requires a safe iterator name, bounded array, and selection expression.", node, "CORE_INVALID_COMPREHENSION");
+      }
+      const output = name === "comprehension" ? [] : Object.create(null);
+      for (let index = 0; index < source.length; index++) {
+        const descriptor = Object.getOwnPropertyDescriptor(source, String(index));
+        if (!descriptor || !Object.hasOwn(descriptor, "value")) throw new CoreRuntimeError("<" + name + "> rejects sparse arrays and accessors.", node, "CORE_UNSAFE_COMPREHENSION");
+        this.tick(node);
+        const scope = this.child(env);
+        scope.declare(each, descriptor.value, true);
+        if (where !== undefined && !await this.valueAsync(where, scope, node)) continue;
+        if (name === "comprehension") output.push(await this.valueAsync(select, scope, node));
+        else {
+          const key = await this.valueAsync(keySource, scope, node);
+          if (typeof key !== "string" || !key || forbidden.includes(key)) throw new CoreRuntimeError("Object comprehension keys must be safe non-empty strings.", node, "CORE_INVALID_COMPREHENSION_KEY");
+          if (Object.hasOwn(output, key)) throw new CoreRuntimeError("Object comprehension produced duplicate key '" + key + "'.", node, "CORE_DUPLICATE_KEY");
+          output[key] = await this.valueAsync(select, scope, node);
+        }
+      }
+      return output;
+    }
+    if (name === "match") {
+      const target = await this.valueAsync(attr(node, "value"), env, node);
+      let selected = null;
+      for (const branch of kids(node)) {
+        if (branch.name !== "case") continue;
+        const type = attr(branch, "type"), expected = attr(branch, "value");
+        let matches = false;
+        if (type !== undefined) {
+          try { matches = matchesCoreType(target, parseCoreType(type)); }
+          catch (error) { throw new CoreRuntimeError(error.message, branch, "CORE_INVALID_MATCH_TYPE"); }
+        } else if (expected !== undefined) matches = target === await this.valueAsync(expected, env, branch);
+        else throw new CoreRuntimeError("<match> cases require either type or value.", branch, "CORE_INVALID_MATCH_CASE");
+        if (matches) { selected = branch; break; }
+      }
+      if (!selected) selected = kids(node).find(branch => branch.name === "default") ?? null;
+      if (!selected) return undefined;
+      const scope = this.child(env), binding = attr(selected, "as");
+      if (binding !== undefined) {
+        if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(binding) || forbidden.includes(binding)) throw new CoreRuntimeError("<case as> requires a safe variable name.", selected, "CORE_INVALID_MATCH_BINDING");
+        scope.declare(binding, target, true);
+      }
+      return this.executeChildrenAsync(selected.children, scope);
+    }
+    if (name === "function" || name === "lambda") {
       const key = attr(node, "name"), params = kids(node).filter(child => child.name === "param");
       const names = params.map(param => attr(param, "name"));
       if (!key || names.some(n => !n || forbidden.includes(n)) || new Set(names).size !== names.length) throw new CoreRuntimeError("Function name and unique safe parameter names are required.", node);
