@@ -1,0 +1,14 @@
+<core>
+  <html>
+    <main class="panel">
+      <h1>Tip & Split</h1><label>Bill amount <input id="bill" type="number" min="0" value="48"></label><label>Tip <select id="tip"><option value="10">10%</option><option value="15" selected>15%</option><option value="18">18%</option><option value="20">20%</option></select></label><label>People <input id="people" type="number" min="1" value="2"></label><section class="result"><p>Tip: <b id="tipout"></b></p><p>Total: <b id="total"></b></p><p>Each pays: <b id="each"></b></p></section>
+      <footer>Built with AXT CORE · <span>CORE Tip & Split</span></footer>
+    </main>
+  </html>
+  <css>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top,#163c38,#0d1114 60%);color:#eaf7f4}.panel{width:min(100%,560px);padding:28px;border:1px solid #285d55;border-radius:22px;background:#111b1c;box-shadow:0 24px 70px #0008}h1{margin-top:0;color:#08ffc8}button,input,select,textarea{font:inherit;border-radius:10px;border:1px solid #37635c;padding:11px;background:#0b1415;color:#effffb}button{cursor:pointer;background:#08ffc8;color:#06231e;border:0;font-weight:700}button:hover{filter:brightness(1.1)}input,select,textarea{max-width:100%;margin:5px}label{display:block;margin:12px 0}output{display:block;font-size:2rem;color:#08ffc8;margin:18px 0}.actions,.keys{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.keys button{flex:1;min-width:52px}.keys #screen{width:100%}#screen{width:100%;font-size:2rem;text-align:right}.done{text-decoration:line-through;color:#86a49d}li{display:flex;justify-content:space-between;gap:12px;padding:9px;border-bottom:1px solid #29413e}#palette,#board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}.swatch{min-height:110px;color:white;text-shadow:0 1px 5px #000}.tile{min-height:76px;font-size:1.6rem}#answers{display:grid;gap:8px}#answers button{text-align:left}.result{padding:12px;background:#0a2521;border-radius:12px}textarea{width:100%}form{display:flex;gap:7px;flex-wrap:wrap}form input{flex:1;min-width:130px}@media(max-width:480px){.panel{padding:18px}#palette{grid-template-columns:repeat(2,1fr)}}
+  </css>
+  <javascript>
+const ids=["bill","tip","people"];function update(){const b=Math.max(0,Number(document.querySelector("#bill").value)||0),p=Math.max(1,Math.floor(Number(document.querySelector("#people").value)||1)),t=b*Number(document.querySelector("#tip").value)/100;document.querySelector("#tipout").textContent=t.toFixed(2);document.querySelector("#total").textContent=(b+t).toFixed(2);document.querySelector("#each").textContent=((b+t)/p).toFixed(2)}ids.forEach(id=>document.querySelector("#"+id).oninput=update);update();
+  </javascript>
+</core>
