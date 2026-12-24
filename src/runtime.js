@@ -2,6 +2,7 @@ import { parse } from "./parser.js";
 import { validate } from "./validator.js";
 import { parseTemplate, evaluateTemplate } from "./template.js";
 import { CORE_STRING_FUNCTIONS } from "./strings.js";
+import { CORE_BUILTIN_FUNCTIONS } from "./builtins.js";
 
 export class CoreRuntimeError extends Error {
   constructor(message, node = null, code = "CORE_RUNTIME_ERROR") {
@@ -112,7 +113,7 @@ export class CoreRuntime {
     if (++this.steps > this.maxSteps) throw new CoreRuntimeError("Execution step limit exceeded.", node);
   }
   context(env) {
-    const functions = Object.assign(Object.create(null), CORE_STRING_FUNCTIONS, this.hostFunctions);
+    const functions = Object.assign(Object.create(null), CORE_BUILTIN_FUNCTIONS, CORE_STRING_FUNCTIONS, this.hostFunctions);
     for (let scope = env; scope; scope = scope.parent) {
       for (const [key, binding] of scope.bindings) {
         if (!Object.hasOwn(functions, key) && typeof binding.value === "function") functions[key] = binding.value;
