@@ -1,26 +1,50 @@
 # AXT CORE
 
-**CORE** is a tag-based programming language designed by **AXT** for web pages, user interfaces, and interactive widgets.
+**CORE** is a tag-based programming language designed by **AXT** for web pages, user interfaces, interactive widgets, and mixed-language projects.
 
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.2.0**
+- Current development version: **0.3.0**
 
-## Project status
+## Embedded language blocks
 
-CORE 0.2.0 adds its first executable interpreter for logic tags: declarations, lexical scopes, arrays, objects, functions, return values, conditions, loops, and output collection. The parser, safe expression evaluator, and template interpolation remain available.
+CORE can contain source blocks from other languages. Their contents are opaque to the CORE parser, so markup, comparison operators, braces, indentation, and whitespace are preserved as written.
 
-**Important:** visual/UI tags are not rendered yet. This release does not generate DOM, CSS, HTML, or JavaScript, and it does not yet provide browser events, state binding, animations, imports, or a package manager.
+```xml
+<core>
+  <html>
+    <main>
+      <h1>Hello from HTML</h1>
+      <p>This markup stays intact.</p>
+    </main>
+  </html>
 
-## Public APIs
+  <css>
+    main { font-family: sans-serif; }
+  </css>
 
-- `tokenize(source)`, `parse(source)`, `validate(ast)`, `analyze(source)`
-- `parseExpression(source)`, `evaluateExpression(ast, context)`
-- `parseTemplate(source)`, `evaluateTemplate(template, context)`
-- `new CoreRuntime(options)`, `run(source, options)`
+  <python>
+def greet(name):
+    return "Hello " + name
+print(greet("CORE"))
+  </python>
 
-## Runtime example
+  <javascript>
+    console.log("Hello from JavaScript");
+  </javascript>
+</core>
+```
+
+Recognized tags include HTML, CSS, JavaScript/JS, TypeScript/TS, JSX/TSX, Python/PY, Java, Kotlin, Swift, Go, Rust, C/C++, C#, PHP, Ruby, SQL, shell, PowerShell, Lua, Perl, R, Scala, Dart, Elixir, Haskell, Solidity, GraphQL, JSON, YAML, TOML, XML, Markdown, and Dockerfile.
+
+The parser stores each block as a `ForeignBlock` AST node with its language, exact source text, attributes, and source offset. The runtime exposes them in `result.foreignBlocks` in document order.
+
+**Important:** this milestone preserves embedded source; it does not execute every language. Python, Java, Rust, and the other blocks need their own runtimes or compiler bridges. HTML/CSS/JavaScript are not mounted into a browser page yet either.
+
+## Current runtime
+
+CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, functions, return values, conditions, loops, and output collection.
 
 ```xml
 <core>
@@ -36,34 +60,24 @@ CORE 0.2.0 adds its first executable interpreter for logic tags: declarations, l
 </core>
 ```
 
-```js
-import { run } from "@axt/core";
+## Public APIs
 
-const result = run(source);
-console.log(result.variables.total); // 30
-console.log(result.output);          // [30]
-```
+- `tokenize(source)`, `parse(source)`, `validate(ast)`, `analyze(source)`
+- `parseExpression(source)`, `evaluateExpression(ast, context)`
+- `parseTemplate(source)`, `evaluateTemplate(template, context)`
+- `new CoreRuntime(options)`, `run(source, options)`
 
-Plain attribute text remains a string. Use `{{ expression }}` when a value should be evaluated as a number, boolean, variable, or expression.
-
-## Development
-
-Requires Node.js 20 or newer.
-
-```bash
-npm test
-npm run check
-```
+Requires Node.js 20 or newer. Run `npm test` and `npm run check`.
 
 ## Roadmap
 
 1. **0.1.x** Lexer, parser, AST, validation, expressions, templates
 2. **0.2** Initial interpreter for logic tags
-3. **0.3** Design schema, DOM rendering, and CSS generation
-4. **0.4** Events, state, and HTML/CSS/JavaScript interoperability
-5. **0.5** Multi-file projects and module resolution
-6. **0.6** Package format and dependency management
-7. **0.7** Animation and advanced UI features
+3. **0.3** Embedded-language source blocks and interoperability foundation
+4. **0.4** Design schema, DOM rendering, and CSS generation
+5. **0.5** Events, state, and browser bridges
+6. **0.6** Multi-file projects and module resolution
+7. **0.7** Package format, dependency management, and animation
 8. **0.8** CLI, diagnostics, and developer tooling
 9. **1.0** Stable public release
 
@@ -72,4 +86,3 @@ Roadmap items are planned until implemented and tested.
 ## License
 
 No open-source license has been selected yet. All rights are reserved by default until AXT chooses and adds a license.
-
