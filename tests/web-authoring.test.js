@@ -327,10 +327,10 @@ test("CORE 0.48 adds native CSS states, queries, animation and layout controls",
 import { coreWebHeading, coreWebButton, coreWebImage, coreWebOrderedList, coreWebUnorderedList, coreWebBreadcrumbs, coreWebCard, coreWebBadge, coreWebCallout, coreWebDivider, coreWebSkipLink, coreWebVisuallyHidden, coreWebBlockquote } from "../src/web-authoring.js";
 
 test("CORE 0.49 expands semantic HTML, navigation, and accessibility primitives", () => {
-  assert.match(htmlRender(coreWebHeading(2,"Overview")),/<h2>Overview<\\/h2>/);
-  assert.match(htmlRender(coreWebButton("Save")),/<button type="button">Save<\\/button>/);
-  assert.match(htmlRender(coreWebImage("/cover.png","Cover")),/<img src="\\/cover.png" alt="Cover">/);
-  assert.match(htmlRender(coreWebOrderedList(["One","Two"])),/<ol><li>One<\\/li><li>Two<\\/li><\\/ol>/);
+  assert.ok(htmlRender(coreWebHeading(2,"Overview")).includes("<h2>Overview</h2>"));
+  assert.ok(htmlRender(coreWebButton("Save")).includes("<button type=\"button\">Save</button>"));
+  assert.ok(htmlRender(coreWebImage("/cover.png","Cover")).includes("<img src=\"/cover.png\" alt=\"Cover\">"));
+  assert.ok(htmlRender(coreWebOrderedList(["One","Two"])).includes("<ol><li>One</li><li>Two</li></ol>"));
   assert.match(htmlRender(coreWebUnorderedList(["A"])),/<ul>/);
   assert.match(htmlRender(coreWebBreadcrumbs([{label:"Home",href:"/"},{label:"Current"}])),/aria-current="page"/);
   assert.match(htmlRender(coreWebCard("Content")),/<article class="core-card">/);
@@ -339,7 +339,7 @@ test("CORE 0.49 expands semantic HTML, navigation, and accessibility primitives"
   assert.equal(htmlRender(coreWebDivider()),"<hr aria-hidden=\"true\">");
   assert.match(htmlRender(coreWebSkipLink()),/href="#main-content"/);
   assert.match(htmlRender(coreWebVisuallyHidden("Screen reader text")),/core-visually-hidden/);
-  assert.match(htmlRender(coreWebBlockquote("Quoted","https://example.com")),/cite="https:\\/\\/example.com"/);
+  assert.ok(htmlRender(coreWebBlockquote("Quoted","https://example.com")).includes('cite="https://example.com"'));
   assert.throws(()=>coreWebBadge("Bad",{tone:"loud"}),e=>e.code==="CORE_WEB_INVALID_BADGE_TONE");
   for(const name of ["coreWebHeading","coreWebButton","coreWebImage","coreWebOrderedList","coreWebUnorderedList","coreWebBreadcrumbs","coreWebCard","coreWebBadge","coreWebCallout","coreWebDivider","coreWebSkipLink","coreWebVisuallyHidden","coreWebBlockquote"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name],"function");
 });
