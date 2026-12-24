@@ -207,6 +207,32 @@ Potentially explosive combinatorial operations enforce a 10,000-result cap. Seed
 - Regex restrictions reduce several known risk patterns but are not a formal execution-time guarantee. Do not treat arbitrary user-supplied regex as safe for untrusted server workloads.
 - Date helpers use UTC/ISO semantics unless an API explicitly states otherwise.
 
+## Try, catch, and finally
+
+CORE supports deterministic cleanup through a `<finally>` sibling immediately after the optional `<catch>`:
+
+```xml
+<core>
+  <let name="status" value="starting"/>
+  <try>
+    <throw value="operation failed"/>
+  </try>
+  <catch name="problem">
+    <set name="status" value="{{ problem.message }}"/>
+  </catch>
+  <finally>
+    <print value="cleanup always runs"/>
+  </finally>
+  <print value="{{ status }}"/>
+</core>
+```
+
+- `<finally>` runs after normal completion, after a handled error, and before an unhandled error is rethrown.
+- It also runs when the catch block itself throws.
+- If the finally block throws, its error takes precedence over the pending error, matching common language-level finally semantics.
+- A return, break, or continue signal produced by finally overrides a pending control-flow signal.
+- The same ordering and awaited execution are supported by synchronous and asynchronous runtimes.
+
 ## Python concepts not yet equivalent in CORE
 
 The following deeper concepts still need dedicated language/runtime work:
