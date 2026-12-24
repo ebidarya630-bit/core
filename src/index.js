@@ -24,3 +24,5 @@ export { CORE_STRING_FUNCTIONS } from "./strings.js";
 export { CORE_BUILTIN_FUNCTIONS } from "./builtins.js";
 
 export { CORE_TYPES, parseCoreType, coreTypeOf, matchesCoreType, assertCoreType } from "./types.js";
+
+export { parseCorePackage, satisfiesCoreVersion, resolveCorePackages } from "./packages.js";
