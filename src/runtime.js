@@ -319,7 +319,7 @@ export class CoreRuntime {
             ? Object.getOwnPropertyDescriptor(error, "code") : null;
           const valueDescriptor = error && (typeof error === "object" || typeof error === "function")
             ? Object.getOwnPropertyDescriptor(error, "value") : null;
-          details.message = codeDescriptor && Object.hasOwn(codeDescriptor, "value") && codeDescriptor.value === "CORE_USER_THROW" &&
+          details.message = codeDescriptor && Object.hasOwn(codeDescriptor, "value") && typeof valueDescriptor?.value === "string" &&
             valueDescriptor && Object.hasOwn(valueDescriptor, "value") && typeof valueDescriptor.value === "string"
             ? valueDescriptor.value
             : (messageDescriptor && Object.hasOwn(messageDescriptor, "value")
