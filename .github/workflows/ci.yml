@@ -20,6 +20,6 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Check syntax
         run: npm run check
-      # Includes the CORE string library, escape, and module integration suites.
+      # Includes runtime, built-in library, string, safety, and module integration suites.
       - name: Run tests
         run: npm test
