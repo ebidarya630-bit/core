@@ -603,13 +603,14 @@ export class AsyncCoreRuntime extends CoreRuntime {
       }
       return this.executeChildrenAsync(selected.children, scope);
     }
-    if (name === "function" || name === "lambda") {
+    if (name === "function" || name === "lambda" || name === "generator") {
       const key = attr(node, "name"), params = kids(node).filter(child => child.name === "param");
       const names = params.map(param => attr(param, "name"));
       if (!key || names.some(n => !n || forbidden.includes(n)) || new Set(names).size !== names.length) throw new CoreRuntimeError("Function name and unique safe parameter names are required.", node);
       const paramTypes = params.map(param => attr(param, "type") === undefined ? null : parseCoreType(attr(param, "type")));
       const returnType = attr(node, "returnType") === undefined ? null : parseCoreType(attr(node, "returnType"));
-      let callable = { __coreFunction: true, name: key, params: names, paramTypes, returnType, body: node.children, closure: env, async: true };
+      if (name === "generator" && attr(node, "decorator") !== undefined) throw new CoreRuntimeError("Generator functions cannot use decorators.", node, "CORE_INVALID_GENERATOR");
+      let callable = { __coreFunction: true, name: key, params: names, paramTypes, returnType, body: node.children, closure: env, async: true, generator: name === "generator" };
       const decoratorName = attr(node, "decorator");
       if (decoratorName !== undefined) {
         const decorator = env.get(decoratorName);
@@ -677,11 +678,95 @@ export class AsyncCoreRuntime extends CoreRuntime {
     if (name === "emit" || name === "print" || name === "println") { const value = await this.valueAsync(attr(node, "value"), env, node); this.output.push(value); return value; }
     return undefined;
   }
+  async *executeGeneratorChildrenAsync(nodes, env) {
+    let last;
+    for (const node of nodes) {
+      if (node.type !== "Element") continue;
+      this.tick(node);
+      const name = node.name;
+      if (name === "yield") {
+        const value = attr(node, "value") === undefined ? undefined : await this.valueAsync(attr(node, "value"), env, node);
+        yield value;
+        last = value;
+      } else if (name === "return") {
+        return { __coreReturn: true, value: attr(node, "value") === undefined ? undefined : await this.valueAsync(attr(node, "value"), env, node) };
+      } else if (name === "if") {
+        const branchName = await this.valueAsync(attr(node, "test"), env, node) ? "then" : "else";
+        const branch = kids(node).find(child => child.name === branchName);
+        if (branch) last = yield* this.executeGeneratorChildrenAsync(branch.children, this.child(env));
+      } else if (name === "for") {
+        const key = attr(node, "each"), values = await this.valueAsync(attr(node, "in"), env, node);
+        if (!key || !Array.isArray(values)) throw new CoreRuntimeError("<for> in an async generator requires each and an array-valued in attribute.", node, "CORE_INVALID_GENERATOR_LOOP");
+        for (const value of values) {
+          this.tick(node);
+          const scope = this.child(env);
+          scope.declare(key, value, true);
+          const result = yield* this.executeGeneratorChildrenAsync(node.children, scope);
+          if (result?.__coreReturn) return result;
+          if (result?.__coreBreak) break;
+        }
+      } else if (name === "while" || name === "repeat") {
+        throw new CoreRuntimeError("<" + name + "> is not yet supported inside generator bodies; use <for>.", node, "CORE_GENERATOR_UNSUPPORTED_CONTROL");
+      } else if (name === "break" || name === "continue") {
+        return name === "break" ? { __coreBreak: true } : { __coreContinue: true };
+      } else if (name === "emit" || name === "print" || name === "println") {
+        last = await this.valueAsync(attr(node, "value"), env, node);
+        this.output.push(last);
+      } else if (name === "await") {
+        last = await this.valueAsync(attr(node, "value"), env, node);
+        if (attr(node, "result")) env.declare(attr(node, "result"), last);
+      } else if (name === "let" || name === "var" || name === "const" || name === "set" ||
+                 name === "update" || name === "increment" || name === "decrement" ||
+                 name === "array" || name === "object" || name === "call") {
+        last = await this.executeAsync(node, env);
+      } else {
+        throw new CoreRuntimeError("Tag <" + name + "> is not supported inside an async generator body.", node, "CORE_GENERATOR_UNSUPPORTED_TAG");
+      }
+    }
+    return last;
+  }
   async invokeAsync(fn, args) {
     if (!fn || fn.__coreFunction !== true) throw new CoreRuntimeError("Attempted to call a value that is not a CORE function.");
     if (args.length !== fn.params.length) throw new CoreRuntimeError("Function expected " + fn.params.length + " arguments but received " + args.length + ".");
     if (this.callDepth >= this.maxCallDepth) throw new CoreRuntimeError("Maximum function call depth exceeded.", null, "CORE_CALL_DEPTH_LIMIT");
     if (fn.__coreDecorated === true) return this.invokeAsync(fn.decorator, [fn.original, ...args]);
+    if (fn.generator === true) {
+      const scope = this.child(fn.closure);
+      fn.params.forEach((name, index) => scope.declare(name, args[index], true, fn.paramTypes?.[index] ?? null));
+      const runtime = this;
+      const iterator = this.executeGeneratorChildrenAsync(fn.body, scope);
+      let finished = false;
+      return {
+        __coreAsyncIterator: true,
+        async next() {
+          if (finished) return { done: true, value: undefined };
+          if (runtime.callDepth >= runtime.maxCallDepth) throw new CoreRuntimeError("Maximum function call depth exceeded.", null, "CORE_CALL_DEPTH_LIMIT");
+          runtime.callDepth++;
+          runtime.callStack.push(fn.name ?? "<async-generator>");
+          try {
+            const step = await iterator.next();
+            if (step.done) {
+              finished = true;
+              const result = step.value?.__coreReturn ? step.value.value : undefined;
+              if (fn.returnType) assertCoreType(result, fn.returnType, "Async generator return value");
+              return { done: true, value: result };
+            }
+            return step;
+          } catch (error) {
+            finished = true;
+            if (error && typeof error === "object" && !Object.hasOwn(error, "coreTrace")) {
+              const trace = [...runtime.callStack];
+              Object.defineProperty(error, "coreTrace", { value: trace, enumerable: true });
+              Object.defineProperty(error, "coreStack", { value: trace.slice().reverse().map(name => "  at " + name + " (CORE)").join("\\n"), enumerable: true });
+            }
+            throw error;
+          } finally {
+            runtime.callStack.pop();
+            runtime.callDepth--;
+          }
+        }
+      };
+    }
     const scope = this.child(fn.closure);
     fn.params.forEach((name, i) => scope.declare(name, args[i], true, fn.paramTypes?.[i] ?? null));
     this.callDepth++; const previousLoopDepth = this.loopDepth; this.loopDepth = 0;
