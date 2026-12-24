@@ -182,6 +182,7 @@ export class CoreRuntime {
       const branch = children(node).find(child => child.name === branchName);
       return branch ? this.executeChildren(branch.children, new Environment(env)) : undefined;
     }
+    // Case matching is strict and the default branch runs only when no case matches.
     if (name === "switch") {
       const target = this.value(attr(node, "value"), env, node);
       const branches = children(node);
