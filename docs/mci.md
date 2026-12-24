@@ -40,7 +40,7 @@ Common aliases include `js`, `mjs`, `cjs`, `ts`, `mts`, `cts`, `yml`, `md`, `gql
 
 The CORE lexer also recognizes Dart, PowerShell, Lua, Perl, R, Scala, Elixir, Haskell, Properties, Solidity, and Assembly blocks. These are preserved unchanged, but they do not have bundled formatters in this release. Register a formatter for them through the API below. We do not label a language as formatter-connected until an actual formatter is installed and wired.
 
-Python uses Ruff's WebAssembly formatter; Rust uses rustfmt compiled to WebAssembly; Go uses gofmt; C, C++, C#, and Objective-C use Clang-Format; Dart uses dart_style; Ruby, Kotlin, and Swift use dedicated Scalar WebAssembly formatters. These adapters are loaded lazily when called. Some community plugins describe themselves as still under development. MCI catches formatter errors and leaves the affected source block unchanged, reporting the reason in `skipped`.
+Python uses Ruff's WebAssembly formatter; Rust uses rustfmt compiled to WebAssembly; Go uses gofmt; C, C++, C#, and Objective-C use Clang-Format; Ruby, Kotlin, and Swift use dedicated Scalar WebAssembly formatters. These adapters are loaded lazily when called. Some community plugins describe themselves as still under development. MCI catches formatter errors and leaves the affected source block unchanged, reporting the reason in `skipped`.
 
 ## JavaScript API
 
