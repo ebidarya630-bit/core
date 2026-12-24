@@ -105,3 +105,8 @@ This release adds 13 builders: `coreWebHeading`, `coreWebButton`, `coreWebImage`
 ## CORE 0.50: expanded native form controls
 
 This release adds 14 APIs: `coreWebInputField`, `coreWebPasswordField`, `coreWebSearchField`, `coreWebTelephoneField`, `coreWebUrlField`, `coreWebColorField`, `coreWebTimeField`, `coreWebMonthField`, `coreWebWeekField`, `coreWebDateTimeField`, `coreWebHiddenField`, `coreWebSubmitButton`, `coreWebResetButton`, and `coreWebRequiredMark`. The generic field accepts only a controlled set of input types, and labelled controls generate stable explicit label/input associations.
+
+
+## CORE 0.51: typography and CSS control vocabulary
+
+This release adds 15 helpers: `corePaintFontFamily`, `corePaintFontWeight`, `corePaintLineHeight`, `corePaintTextTransform`, `corePaintTextIndent`, `corePaintListStyle`, `corePaintBorderStyle`, `corePaintBoxSizing`, `corePaintObjectPosition`, `corePaintScrollBehavior`, `corePaintPointerEvents`, `corePaintUserSelect`, `corePaintVisibility`, `corePaintZIndex`, and `corePaintOutlineOffset`. Each helper validates its domain and returns immutable CSS declarations.
