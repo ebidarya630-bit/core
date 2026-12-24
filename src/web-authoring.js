@@ -124,6 +124,7 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   coreWebInputField, coreWebPasswordField, coreWebSearchField, coreWebTelephoneField, coreWebUrlField, coreWebColorField, coreWebTimeField, coreWebMonthField, coreWebWeekField, coreWebDateTimeField, coreWebHiddenField, coreWebSubmitButton, coreWebResetButton, coreWebRequiredMark,
   corePaintFontFamily, corePaintFontWeight, corePaintLineHeight, corePaintTextTransform, corePaintTextIndent, corePaintListStyle, corePaintBorderStyle, corePaintBoxSizing, corePaintObjectPosition, corePaintScrollBehavior, corePaintPointerEvents, corePaintUserSelect, corePaintVisibility, corePaintZIndex, corePaintOutlineOffset,
   coreWebTableCell, coreWebTableHeaderCell, coreWebTableCaption, coreWebTableHead, coreWebTableBody, coreWebTableFoot, coreWebDataTable, coreWebAbbreviation, coreWebKeyboard, coreWebSample, coreWebVariable, coreWebRuby, coreWebWordBreak, coreWebLineBreak,
+  corePaintFlexBasis, corePaintFlexGrow, corePaintFlexShrink, corePaintFlexOrder, corePaintAlignSelf, corePaintJustifySelf, corePaintPlaceItems, corePaintGridAutoRows, corePaintGridAutoColumns, corePaintGridTemplateAreas, corePaintPlaceContent,
   coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation
 });
 
@@ -1126,3 +1127,49 @@ export function coreWebRuby(base, annotation, attributes = {}) {
 }
 export function coreWebWordBreak() { return htmlElement("wbr"); }
 export function coreWebLineBreak(attributes = {}) { return htmlElement("br",attributes); }
+
+
+export function corePaintFlexBasis(value="auto") { return Object.freeze({flexBasis:cssValue(value,"flex-basis")}); }
+export function corePaintFlexGrow(value=1) {
+  const n=Number(value); if(!Number.isFinite(n)||n<0) throw new CoreWebAuthoringError("Flex grow must be a non-negative number.","CORE_WEB_INVALID_FLEX_GROW");
+  return Object.freeze({flexGrow:n});
+}
+export function corePaintFlexShrink(value=1) {
+  const n=Number(value); if(!Number.isFinite(n)||n<0) throw new CoreWebAuthoringError("Flex shrink must be a non-negative number.","CORE_WEB_INVALID_FLEX_SHRINK");
+  return Object.freeze({flexShrink:n});
+}
+export function corePaintFlexOrder(value=0) {
+  const n=Number(value); if(!Number.isInteger(n)) throw new CoreWebAuthoringError("Flex order must be an integer.","CORE_WEB_INVALID_FLEX_ORDER");
+  return Object.freeze({order:n});
+}
+export function corePaintAlignSelf(value="auto") {
+  if(!["auto","normal","start","end","center","stretch","self-start","self-end","flex-start","flex-end","baseline"].includes(value)) throw new CoreWebAuthoringError("Invalid align-self value.","CORE_WEB_INVALID_ALIGN_SELF");
+  return Object.freeze({alignSelf:value});
+}
+export function corePaintJustifySelf(value="auto") {
+  if(!["auto","normal","start","end","center","stretch","self-start","self-end","baseline"].includes(value)) throw new CoreWebAuthoringError("Invalid justify-self value.","CORE_WEB_INVALID_JUSTIFY_SELF");
+  return Object.freeze({justifySelf:value});
+}
+export function corePaintPlaceItems(align="stretch",justify=align) {
+  const allowed=["normal","start","end","center","stretch","baseline","self-start","self-end"];
+  if(!allowed.includes(align)||!allowed.includes(justify)) throw new CoreWebAuthoringError("Invalid place-items values.","CORE_WEB_INVALID_PLACE_ITEMS");
+  return Object.freeze({placeItems:align+" "+justify});
+}
+export function corePaintGridAutoRows(value="auto") { return Object.freeze({gridAutoRows:cssValue(value,"grid-auto-rows")}); }
+export function corePaintGridAutoColumns(value="auto") { return Object.freeze({gridAutoColumns:cssValue(value,"grid-auto-columns")}); }
+export function corePaintGridTemplateAreas(rows) {
+  if(!Array.isArray(rows)||!rows.length) throw new CoreWebAuthoringError("Grid template areas require row strings.","CORE_WEB_INVALID_GRID_AREAS");
+  const parsed=rows.map(row=>{
+    const tokens=String(row).trim().split(/\s+/);
+    if(!tokens.length||tokens.some(token=>token!=="."&&!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(token))) throw new CoreWebAuthoringError("Invalid grid area name.","CORE_WEB_INVALID_GRID_AREAS");
+    return tokens;
+  });
+  const width=parsed[0].length;
+  if(parsed.some(row=>row.length!==width)) throw new CoreWebAuthoringError("Grid template rows must have equal column counts.","CORE_WEB_INVALID_GRID_AREAS");
+  return Object.freeze({gridTemplateAreas:parsed.map(row=>'"'+row.join(" ")+'"').join(" ")});
+}
+export function corePaintPlaceContent(align="normal",justify=align) {
+  const allowed=["normal","start","end","center","stretch","space-between","space-around","space-evenly","baseline"];
+  if(!allowed.includes(align)||!allowed.includes(justify)) throw new CoreWebAuthoringError("Invalid place-content values.","CORE_WEB_INVALID_PLACE_CONTENT");
+  return Object.freeze({placeContent:align+" "+justify});
+}
