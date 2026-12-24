@@ -239,13 +239,45 @@ const result = await runModules(entrySource, {
 </core>
 ```
 
+## Package system (0.18.0)
+
+CORE 0.18 introduces a metadata-first package manager. A package manifest is JSON with a lowercase package name, a stable `MAJOR.MINOR.PATCH` version, optional `coreVersion`, and a `dependencies` object. Dependency ranges support exact versions, caret (`^`), tilde (`~`), minimum (`>=`), and wildcard (`*`) constraints. Prerelease versions and remote registry access are intentionally not supported yet.
+
+Example manifest:
+
+```json
+{
+  "name": "@axt/my-app",
+  "version": "1.0.0",
+  "coreVersion": "^0.18.0",
+  "dependencies": {
+    "@axt/math": "^1.2.0",
+    "@axt/ui": "~2.1.0"
+  }
+}
+```
+
+Use the exported package utilities to validate a manifest and resolve dependencies against a registry supplied by the host:
+
+```js
+import { parseCorePackage, resolveCorePackages } from "@axt/core";
+
+const app = parseCorePackage(manifestText);
+const lock = resolveCorePackages(app, packageRegistry);
+```
+
+The resolver selects the highest compatible stable version from each supplied package list, follows transitive dependencies, and returns deterministic lock data containing exact selected versions. Missing packages, incompatible constraints, dependency cycles, unsafe accessor-backed input, and oversized graphs produce stable `CorePackageError` codes. When two dependency paths require incompatible versions of the same package, resolution fails explicitly rather than silently choosing one.
+
+This release resolves package metadata only. It does not download code, run install scripts, access the network, or automatically execute package contents. Registry transport and package execution remain explicit host responsibilities.
+
 ## Public APIs
 
 - `tokenize(source)`, `parse(source)`, `validate(ast)`, `analyze(source)`
 - `parseExpression(source)`, `evaluateExpression(ast, context)`
 - `parseTemplate(source)`, `evaluateTemplate(template, context)`
 - `formatCore(source, options)`, `formatMci(source, options)`, `registerMciFormatter(language, formatter)`, `getMciLanguages()`
-- `new CoreRuntime(options)`, `run(source, options)`, `runModules(source, options)` (options: `maxSteps` default 10,000, `maxCallDepth` default 100, `variables`, `functions`)
+- `new CoreRuntime(options)`, `run(source, options)`, `runModules(source, options)` (options: `maxSteps` default 10,000, `maxCallDepth` default 100, `variables`, `functions`, `capabilities`)
+- `parseCorePackage(manifest)`, `satisfiesCoreVersion(version, range)`, `resolveCorePackages(rootManifest, registry, options)`
 
 Requires Node.js 20 or newer. Run `npm test` and `npm run check`.
 
@@ -263,9 +295,10 @@ Completed milestones:
 7. **0.16.0** Expanded standard library
 8. **0.17.0** Controlled I/O through explicit host capabilities
 
+9. **0.18.0** Package system and dependency management
+
 Next planned milestones:
 
-9. **0.18.0** Package system and dependency management
 10. **0.19.0** CORE CLI and interactive REPL
 
 Planned milestones are not considered complete until implemented, documented, and tested.
