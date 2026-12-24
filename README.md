@@ -369,3 +369,10 @@ No open-source license has been selected yet. All rights are reserved by default
 ## GitHub Codespaces
 
 You can open this repository in a browser-based VS Code environment and start writing CORE without installing Node.js locally. Open the repository, choose **Code** → **Codespaces** → **Create codespace on main**, and wait for dependencies to install. See [the Codespaces guide](docs/github-codespaces.md) for run commands and editor tasks. GitHub Codespaces usage and included hours depend on your GitHub plan.
+
+
+## Official editor support
+
+The repository includes an early VS Code language extension under [`vscode-extension/`](vscode-extension/). It provides `.core` syntax highlighting, snippets, bracket pairing, indentation rules, and an optional **CORE Mint** dark theme using the brand color **#08FFC8**. See the [extension setup guide](vscode-extension/README.md). It is not yet published to the Visual Studio Marketplace.
+
+CORE's requested GitHub language-bar color is also **#08FFC8**. GitHub's language statistics use the central Linguist language registry; repository-level `.gitattributes` can remap files only to languages already known to Linguist. A dedicated CORE entry and its color therefore require an upstream Linguist contribution and acceptance. See [Linguist's language definitions](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml) and [override documentation](https://github.com/github-linguist/linguist/blob/main/docs/overrides.md).
