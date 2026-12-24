@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.36.0 - Common string and sequence helpers
+
+- Added native string case conversion, prefix/suffix and containment checks, splitting, joining, and literal replacement.
+- Added array reversal, stable uniqueness, and bounded-depth flattening.
+- Added validation and edge-case tests for empty separators, mixed join values, and flatten depth limits.
+
+
 ## 0.34.0 - Static class fields
 
 - Added static data fields declared with `<field static="true">`.
