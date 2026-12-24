@@ -271,6 +271,13 @@
 
 ## Unreleased
 
+## 0.53.0 - Grid and flex layout completion pass
+
+- Added 11 CSS helpers for flex sizing/order, self-alignment, grid auto tracks, named template areas, and place-items/place-content.
+- Added strict numeric, keyword, and rectangular grid-row validation.
+- Registered all new APIs in the CORE expression registry and package exports with regression tests.
+
+
 ## 0.52.0 - Structured HTML tables and semantic text
 
 - Added 14 builders for accessible table composition and semantic inline text/line-break elements.
