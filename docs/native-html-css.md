@@ -120,3 +120,8 @@ This release adds 14 APIs: `coreWebTableCell`, `coreWebTableHeaderCell`, `coreWe
 ## CORE 0.53: grid and flex layout controls
 
 This release adds 11 helpers: `corePaintFlexBasis`, `corePaintFlexGrow`, `corePaintFlexShrink`, `corePaintFlexOrder`, `corePaintAlignSelf`, `corePaintJustifySelf`, `corePaintPlaceItems`, `corePaintGridAutoRows`, `corePaintGridAutoColumns`, `corePaintGridTemplateAreas`, and `corePaintPlaceContent`. The helpers validate sizing values, alignment keywords, integer ordering, and equal-width named grid rows.
+
+
+## CORE 0.54: HTML component safety hardening
+
+This maintenance release corrects class composition for reusable components and enforces semantic type/title attributes for hidden fields, submit/reset buttons, and required markers. Regression tests cover conflicting caller attributes.
