@@ -88,6 +88,12 @@ function makeRegex(pattern, flags = "") {
   if (/\([^)]*[+*][^)]*\)[+*{]/.test(p) || /(?:\*|\+|\{\d+(?:,\d*)?\}){2}/.test(p)) throw new TypeError("Potentially catastrophic nested regex quantifiers are rejected.");
   return new RegExp(p, f);
 }
+function randomUnit(seed) {
+  if (seed === undefined) return Math.random();
+  let state = safeInteger(seed, "random seed") >>> 0; if (!state) state = 0x6d2b79f5;
+  state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
+  return (state >>> 0) / 4294967296;
+}
 export const CORE_STANDARD_LIBRARY = Object.freeze({
   mathComb(n, r) {
     n = safeInteger(n, "mathComb"); r = safeInteger(r, "mathComb");
@@ -168,20 +174,15 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
   dateFromTimestamp(value) { const n=finiteNumber(value,"dateFromTimestamp"); const d=new Date(n); if(!Number.isFinite(d.getTime())) throw new RangeError("Timestamp is outside supported range."); return d.toISOString(); },
   dateFormatParts(value) { const d=new Date(value); if(!Number.isFinite(d.getTime())) throw new RangeError("Invalid date."); return {year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate(),weekday:d.getUTCDay(),hour:d.getUTCHours(),minute:d.getUTCMinutes(),second:d.getUTCSeconds(),millisecond:d.getUTCMilliseconds()}; },
 
-  randomFloat(seed) {
-    if (seed === undefined) return Math.random();
-    let state = safeInteger(seed, "randomFloat seed") >>> 0; if (!state) state = 0x6d2b79f5;
-    state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
-    return (state >>> 0) / 4294967296;
-  },
+  randomFloat(seed) { return randomUnit(seed); },
   randomInt(min, max, seed) {
     min = safeInteger(min, "randomInt min"); max = safeInteger(max, "randomInt max");
     if (max < min || max - min > 1000000000) throw new RangeError("randomInt requires an ordered range no wider than one billion.");
-    return min + Math.floor(this.randomFloat(seed) * (max - min + 1));
+    return min + Math.floor(randomUnit(seed) * (max - min + 1));
   },
   randomChoice(values, seed) {
     const a = denseArray(values, "randomChoice"); if (!a.length) throw new RangeError("randomChoice requires a non-empty array.");
-    return a[Math.floor(this.randomFloat(seed) * a.length)];
+    return a[Math.floor(randomUnit(seed) * a.length)];
   },
   randomSample(values, count, seed) {
     const a = denseArray(values, "randomSample"), n = checkedRange(count, "randomSample", a.length);
