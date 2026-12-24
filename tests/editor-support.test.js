@@ -16,7 +16,8 @@ test("CORE TextMate grammar and editor snippets are valid JSON", async () => {
   const grammar = await readJson("../vscode-extension/syntaxes/core.tmLanguage.json");
   const snippets = await readJson("../vscode-extension/snippets/core.json");
   assert.equal(grammar.scopeName, "source.core");
-  assert.ok(grammar.repository.tags);
+  assert.ok(grammar.repository.tag);
+  assert.ok(grammar.repository["tag-attributes"]);
   assert.ok(snippets["CORE document"]);
 });
 
