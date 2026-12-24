@@ -38,7 +38,11 @@ test("namespace-qualified function names do not collide with global functions", 
   assert.deepEqual(run(source).output, ["global", "local"]);
 });
 
-test("namespace function lookup does not execute accessor properties", () => {
-  const source = '<core><namespace name="n"><object name="data"><property name="x" value="1"/></object></namespace><emit value="{{ n.data.x }}"/></core>';
-  assert.deepEqual(run(source).output, [1]);
+test("namespace member access does not execute accessor properties", () => {
+  let invoked = false;
+  const host = {};
+  Object.defineProperty(host, "x", { enumerable: true, get() { invoked = true; return 1; } });
+  const source = '<core><namespace name="n"><let name="data" value="{{ host }}"/></namespace><emit value="{{ n.data.x }}"/></core>';
+  assert.throws(() => run(source, { variables: { host } }), /accessor properties/);
+  assert.equal(invoked, false);
 });
