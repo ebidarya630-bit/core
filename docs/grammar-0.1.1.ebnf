@@ -1,0 +1,95 @@
+# CORE Grammar 0.1.1 (Draft)
+
+This document specifies the implemented structural syntax and standalone expression syntax. It is an EBNF reference, not a claim that future language constructs are already executable.
+
+## 1. Structural grammar
+
+```ebnf
+document          = whitespace, core-element, whitespace, EOF ;
+
+core-element      = "<core>", node-list, "</core>" ;
+
+node-list         = { node } ;
+
+node              = element
+                  | self-closing-element
+                  | text
+                  | comment ;
+
+element           = open-tag, node-list, close-tag ;
+
+open-tag          = "<", name, attributes, whitespace, ">" ;
+
+self-closing-element
+                  = "<", name, attributes, whitespace, "/>" ;
+
+close-tag         = "</", name, whitespace, ">" ;
+
+attributes        = { whitespace, attribute } ;
+
+attribute         = name, whitespace, "=", whitespace, quoted-string ;
+
+quoted-string     = double-quoted | single-quoted ;
+
+double-quoted     = '"', { any-character-except-double-quote }, '"' ;
+
+single-quoted     = "'", { any-character-except-single-quote }, "'" ;
+
+comment           = "<!--", { any-character }, "-->" ;
+
+name              = name-start, { name-part } ;
+name-start        = letter | "_" ;
+name-part         = letter | digit | "_" | "-" ;
+
+text              = ? source text outside a tag or comment ? ;
+whitespace        = { " " | "\t" | "\r" | "\n" } ;
+```
+
+The lexer accepts a general element tree. The validator enforces the single `<core>` document root. Tag and attribute names are case-sensitive. Duplicate attributes are rejected.
+
+## 2. Expression grammar
+
+```ebnf
+expression        = logical-or ;
+
+logical-or        = logical-and, { "||", logical-and } ;
+logical-and       = equality, { "&&", equality } ;
+equality          = comparison, { ("==" | "!=" | "===" | "!=="), comparison } ;
+comparison        = additive, { (">" | ">=" | "<" | "<="), additive } ;
+additive          = multiplicative, { ("+" | "-"), multiplicative } ;
+multiplicative    = unary, { ("*" | "/" | "%"), unary } ;
+unary             = ("!" | "+" | "-"), unary
+                  | postfix ;
+
+postfix           = primary, { member-access | function-call } ;
+member-access     = ".", identifier ;
+function-call     = "(", [ arguments ], ")" ;
+arguments         = expression, { ",", expression } ;
+
+primary           = number
+                  | string
+                  | "true"
+                  | "false"
+                  | "null"
+                  | identifier
+                  | "(", expression, ")" ;
+
+identifier        = identifier-start, { identifier-part } ;
+identifier-start  = letter | "_" | "$" ;
+identifier-part   = identifier-start | digit ;
+```
+
+All equality operators currently use strict equality semantics. Function calls resolve only through the explicit host-provided function map. Member access is limited to own properties, and prototype-related property names are blocked.
+
+## 3. Expression wrapper
+
+An expression may be supplied directly or wrapped in double braces:
+
+```text
+price * quantity
+{{ price * quantity }}
+```
+
+## 4. Reserved future syntax
+
+The following are planned CORE constructs, but are not part of the executable grammar yet: `let`, `const`, `array`, `object`, `function`, `param`, `return`, `call`, `if`, `then`, `else-if`, `else`, `for`, `repeat`, `on`, `import`, and `component`.
