@@ -36,10 +36,10 @@ registerMciFormatter("json", (code, options = {}) => {
   return JSON.stringify(value, null, options.jsonIndent ?? 2);
 });
 
-function findForeignBlocks(ast, result = []) {
+function findNodes(ast, predicate, result = []) {
   for (const node of ast.children ?? []) {
-    if (node.type === "ForeignBlock") result.push(node);
-    if (node.type === "Element") findForeignBlocks(node, result);
+    if (predicate(node)) result.push(node);
+    if (node.type === "Element") findNodes(node, predicate, result);
   }
   return result;
 }
