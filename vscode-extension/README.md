@@ -1,10 +1,10 @@
 # AXT CORE for Visual Studio Code
 
-Mint-accented editor support for `.core` files.
+Mint-accented editor support for `.xtcr` files, with backward compatibility for legacy `.core` files.
 
 ## Features
 
-- CORE language registration for `.core` files
+- CORE language registration for `.xtcr` and legacy `.core` files
 - Optional **CORE Mint** dark theme with the signature `#08FFC8` mint accent
 - Syntax highlighting for tags, attributes, control-flow keywords, literals, numbers, operators, strings, and `{{ ... }}` interpolation
 - Automatic bracket and tag closing, indentation rules, and starter snippets
@@ -23,4 +23,4 @@ The extension is in the repository but is not yet published to the Visual Studio
 
 ## Snippets
 
-Type `core`, `let`, `function`, `if`, `for`, `html`, `css`, or `js` in a `.core` file and choose a CORE snippet.
+Type `core`, `let`, `function`, `if`, `for`, `html`, `css`, or `js` in a `.xtcr` file and choose a CORE snippet.
