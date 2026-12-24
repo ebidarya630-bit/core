@@ -156,7 +156,7 @@ test("nested try blocks handle errors at the nearest catch", () => {
 
 test("exposes the standard string library inside CORE expressions", () => {
   const result = run('<core><let name="message" value="{{ strUpper(strTrim(\'  hello core  \')) }}"/><emit value="{{ strLength(message) }}"/><emit value="{{ strReplace(message, \'CORE\', \'WORLD\') }}"/></core>');
-  assert.deepEqual(result.output, [9, "HELLO WORLD"]);
+  assert.deepEqual(result.output, [10, "HELLO WORLD"]);
 });
 
 test("string functions are available inside imported modules too", async () => {
