@@ -4,12 +4,22 @@
 
 - Official extension: `.core`
 - Syntax language: English
-- Initial implementation: JavaScript (ES modules)
-- Current version: 0.1.0 foundation
+- Implementation language: JavaScript (ES modules)
+- Current development version: **0.1.1**
 
 ## Project status
 
-CORE is under active development. Version 0.1.0 establishes the first lexer, parser, structural validator, AST model, and automated tests. It does **not** yet render UI or compile to HTML/CSS/JavaScript.
+CORE 0.1.1 includes a source-located lexer, structural parser, AST, root validator, and a standalone safe expression parser/evaluator. Expressions are not yet integrated into element attributes or text rendering. The project does **not** yet render UI or compile to HTML/CSS/JavaScript.
+
+Implemented APIs:
+- `tokenize(source)`
+- `parse(source)`
+- `validate(ast)`
+- `analyze(source)`
+- `parseExpression(source)`
+- `evaluateExpression(ast, context)`
+
+The expression evaluator uses an explicit variable/function context and does not use JavaScript `eval()` or `Function()`.
 
 ## Repository structure
 
@@ -19,22 +29,39 @@ CORE is under active development. Version 0.1.0 establishes the first lexer, par
 │   ├── lexer.js
 │   ├── parser.js
 │   ├── validator.js
+│   ├── expression.js
 │   └── index.js
 ├── tests/
-│   └── core.test.js
+│   ├── core.test.js
+│   └── expression.test.js
 ├── examples/
-│   └── hello.core
+│   ├── hello.core
+│   └── expressions.core
 ├── docs/
-│   └── language-spec-0.1.md
+│   ├── language-spec-0.1.md
+│   └── grammar-0.1.1.ebnf
 └── package.json
 ```
 
-## Example
+## Example CORE document
 
 ```xml
 <core>
     <text>Hello, CORE!</text>
 </core>
+```
+
+## Expression API example
+
+```js
+import { parseExpression, evaluateExpression } from "@axt/core";
+
+const ast = parseExpression("{{ total * quantity }}");
+const result = evaluateExpression(ast, {
+  variables: { total: 12, quantity: 3 }
+});
+
+console.log(result); // 36
 ```
 
 ## Development
@@ -48,14 +75,14 @@ npm run check
 
 ## Roadmap
 
-1. **0.1** Lexer, parser, AST, structural validation
-2. **0.2** Design schema and CSS generation
-3. **0.3** Expressions, variables, functions and interactions
-4. **0.4** HTML/CSS/JavaScript interoperability
+1. **0.1.x** Lexer, parser, AST, structural validation, expression foundation
+2. **0.2** Integrate expressions and implement declarations, scopes, and control-flow semantics
+3. **0.3** Design schema, DOM rendering, and CSS generation
+4. **0.4** Events, state, and HTML/CSS/JavaScript interoperability
 5. **0.5** Multi-file projects and module resolution
 6. **0.6** Package format and dependency management
 7. **0.7** Animation and advanced UI features
-8. **0.8** CLI, diagnostics and developer tooling
+8. **0.8** CLI, diagnostics, and developer tooling
 9. **1.0** Stable public release
 
 Roadmap items are planned until implemented and tested.
