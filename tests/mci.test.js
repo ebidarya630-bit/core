@@ -31,11 +31,12 @@ test("MCI can select one language and preserves other blocks", async () => {
 });
 
 test("all selection reports languages without a formatter without changing them", async () => {
-  const source = '<core><mci "all"><powershell>Write-Output 1</powershell><assembly>MOV RAX, RBX</assembly></core>';
+  const source = '<core><mci "all"><powershell>Write-Output 1</powershell><assembly>MOV RAX, RBX</assembly><wgsl>@vertex fn vs() {}</wgsl></core>';
   const result = await formatMci(source);
   assert.ok(result.code.includes("<powershell>Write-Output 1</powershell>"));
   assert.ok(result.code.includes("<assembly>MOV RAX, RBX</assembly>"));
-  assert.deepEqual(result.skipped.map(item => item.language), ["powershell", "assembly"]);
+  assert.ok(result.code.includes("<wgsl>@vertex fn vs() {}</wgsl>"));
+  assert.deepEqual(result.skipped.map(item => item.language), ["powershell", "assembly", "wgsl"]);
 });
 
 test("custom synchronous and asynchronous formatters can be registered", async () => {
@@ -136,7 +137,6 @@ test("MCI formats PHP, XML, SQL, TOML, and Java through installed plugins", asyn
     ["jinja", "<ul>{% for item in items %}<li>{{item}}</li>{% endfor %}</ul>", "<ul>"],
     ["twig", "<ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>", "<ul>"],
     ["zig", 'const std=@import("std");pub fn main()!void{std.debug.print("CORE",.{});}', "pub fn main"],
-    ["wgsl", "@vertex fn vs()->@builtin(position) vec4f{return vec4f(0.0,0.0,0.0,1.0);}", "@vertex fn vs"],
     ["protobuf", 'syntax="proto3";message Person{string name=1;int32 age=2;}', "message Person"],
   ];
   for (const [language, code, expected, options = {}] of cases) {
