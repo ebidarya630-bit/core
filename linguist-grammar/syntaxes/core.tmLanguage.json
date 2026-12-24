@@ -1,0 +1,300 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "AXT CORE",
+  "scopeName": "source.core",
+  "fileTypes": [
+    "xtcr",
+    "core"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#embedded-html"
+    },
+    {
+      "include": "#embedded-css"
+    },
+    {
+      "include": "#embedded-javascript"
+    },
+    {
+      "include": "#mci"
+    },
+    {
+      "include": "#interpolation"
+    },
+    {
+      "include": "#tag"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.core",
+          "begin": "<!--",
+          "end": "-->"
+        }
+      ]
+    },
+    "embedded-html": {
+      "name": "meta.embedded.html.core",
+      "begin": "(<)(html)(\\s*>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.core"
+        },
+        "2": {
+          "name": "entity.name.tag.core"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.end.core"
+        }
+      },
+      "end": "(</)(html)(\\s*>)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.core"
+        },
+        "2": {
+          "name": "entity.name.tag.core"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.end.core"
+        }
+      },
+      "patterns": [
+        {
+          "include": "text.html.basic"
+        }
+      ]
+    },
+    "embedded-css": {
+      "name": "meta.embedded.css.core",
+      "begin": "(<)(css)(\\s*>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.core"
+        },
+        "2": {
+          "name": "entity.name.tag.core"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.end.core"
+        }
+      },
+      "end": "(</)(css)(\\s*>)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.core"
+        },
+        "2": {
+          "name": "entity.name.tag.core"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.end.core"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.css"
+        }
+      ]
+    },
+    "embedded-javascript": {
+      "name": "meta.embedded.js.core",
+      "begin": "(<)(javascript|js)(\\s*>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.core"
+        },
+        "2": {
+          "name": "entity.name.tag.core"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.end.core"
+        }
+      },
+      "end": "(</)(javascript|js)(\\s*>)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.core"
+        },
+        "2": {
+          "name": "entity.name.tag.core"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.end.core"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.js"
+        }
+      ]
+    },
+    "mci": {
+      "name": "meta.tag.mci.core",
+      "begin": "(<)(mci)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.core"
+        },
+        "2": {
+          "name": "entity.name.tag.core"
+        }
+      },
+      "end": ">",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.tag.end.core"
+        }
+      },
+      "patterns": [
+        {
+          "name": "string.quoted.double.core",
+          "match": "\"(?:[^\"\\\\]|\\\\.)*\""
+        },
+        {
+          "name": "string.quoted.single.core",
+          "match": "'[^']*'"
+        },
+        {
+          "name": "punctuation.definition.tag.self-closing.core",
+          "match": "/>"
+        }
+      ]
+    },
+    "interpolation": {
+      "name": "meta.interpolation.core",
+      "begin": "(?<!\\\\)\\{\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.interpolation.begin.core"
+        }
+      },
+      "end": "\\}\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.interpolation.end.core"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "expression": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.core",
+          "match": "\"(?:[^\"\\\\]|\\\\.)*\""
+        },
+        {
+          "name": "string.quoted.single.core",
+          "match": "'[^']*'"
+        },
+        {
+          "name": "constant.language.core",
+          "match": "\\b(?:true|false|null|undefined)\\b"
+        },
+        {
+          "name": "constant.numeric.core",
+          "match": "\\b(?:0[xX][0-9A-Fa-f]+|\\d+(?:\\.\\d+)?)\\b"
+        },
+        {
+          "name": "keyword.operator.core",
+          "match": "===?|!==?|<=?|>=?|&&|\\|\\||[+*/%!-]"
+        },
+        {
+          "name": "support.function.core",
+          "match": "\\b[A-Za-z_$][\\w$]*(?=\\s*\\()"
+        },
+        {
+          "name": "variable.other.core",
+          "match": "\\b[A-Za-z_$][\\w$]*\\b"
+        },
+        {
+          "name": "punctuation.accessor.core",
+          "match": "[.,()\\[\\]]"
+        }
+      ]
+    },
+    "tag": {
+      "name": "meta.tag.core",
+      "begin": "(<)(/?)([A-Za-z_][A-Za-z0-9_-]*)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.core"
+        },
+        "2": {
+          "name": "punctuation.definition.tag.begin.core"
+        },
+        "3": {
+          "name": "entity.name.tag.core"
+        }
+      },
+      "end": "(/?>)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.end.core"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#tag-attributes"
+        },
+        {
+          "include": "#interpolation"
+        }
+      ]
+    },
+    "tag-attributes": {
+      "patterns": [
+        {
+          "name": "entity.other.attribute-name.core",
+          "match": "[A-Za-z_][A-Za-z0-9_-]*(?=\\s*=)"
+        },
+        {
+          "name": "keyword.operator.assignment.core",
+          "match": "="
+        },
+        {
+          "name": "string.quoted.double.core",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "include": "#interpolation"
+            },
+            {
+              "name": "constant.character.escape.core",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.core",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "include": "#interpolation"
+            },
+            {
+              "name": "constant.character.escape.core",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "punctuation.definition.tag.self-closing.core",
+          "match": "/(?=\\s*>)"
+        }
+      ]
+    }
+  }
+}
