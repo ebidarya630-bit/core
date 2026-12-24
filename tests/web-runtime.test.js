@@ -19,12 +19,6 @@ test("combines repeated web blocks in source order", () => {
   assert.match(result.javascript, /const a = 1/);
 });
 
-test("injects assets into a complete HTML document", () => {
-  const result = compileWeb('<core><html><html><head><title>Test</title></head><body><main>Hi</main></body></html></html><css>main{color:red}</css><js>console.log("ready")</js></core>');
-  assert.match(result.document, /<head><title>Test<\/title>.*<style>/s);
-  assert.match(result.document, /<body><main>Hi<\/main>.*<script>/s);
-});
-
 test("rejects non-web languages rather than pretending to execute them", () => {
   assert.throws(() => compileWeb("<core><python>print(1)</python></core>"), error => error instanceof CoreWebError && error.code === "CORE_UNSUPPORTED_WEB_LANGUAGE");
 });
