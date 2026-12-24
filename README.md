@@ -404,3 +404,8 @@ CORE's requested GitHub language-bar color is also **#08FFC8**. GitHub's languag
 ## CORE application gallery
 
 The main repository now includes a maintained collection of practical, runnable CORE applications under [examples/apps/](examples/apps/). Start with the [application catalog](examples/apps/README.md). Each app uses the 0.21 browser runtime and is covered by automated validation and compilation tests in [tests/applications.test.js](tests/applications.test.js).
+
+
+### CORE-native web and visual vocabulary (0.43.0)
+
+The native web authoring runtime now includes semantic `coreWeb...` builders for page structure, text, forms, disclosures, progress, and media, plus `corePaint...` builders for responsive sizing, spacing, borders, shadows, motion, columns, ratios, filters, and outlines. These are CORE built-ins with validated inputs. Direct XTCR declarative syntax and the `imp(...)` header are still being developed separately.
