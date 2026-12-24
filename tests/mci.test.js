@@ -77,8 +77,8 @@ test("HTML, TypeScript, YAML, Markdown, and GraphQL are formatted", async () => 
   const cases = [
     ["html", "<div><span>Hello</span></div>", "<div>"],
     ["typescript", "const answer:number=42", "const answer: number = 42;"],
-    ["yaml", "name: CORE\\nitems: [one, two]", "items:"],
-    ["markdown", "# Hello\\n\\nA   paragraph.", "# Hello"],
+    ["yaml", "name: CORE\nitems: [one, two]", "items:"],
+    ["markdown", "# Hello\n\nA   paragraph.", "# Hello"],
     ["graphql", "query{user{id name}}", "query"]
   ];
   for (const [language, code, expected] of cases) {
