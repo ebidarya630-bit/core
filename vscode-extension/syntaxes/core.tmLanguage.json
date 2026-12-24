@@ -1,0 +1,118 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "CORE",
+  "scopeName": "source.core",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#interpolation"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#declarations"
+    },
+    {
+      "include": "#tags"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.core",
+          "begin": "<!--",
+          "end": "-->"
+        }
+      ]
+    },
+    "interpolation": {
+      "name": "variable.other.interpolation.core",
+      "begin": "\\{\\{",
+      "end": "\\}\\}",
+      "patterns": [
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#operators"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.core",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.core",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.core",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.core",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "name": "keyword.control.core",
+          "match": "\\b(?:if|else|for|while|repeat|switch|case|default|break|continue|try|catch|throw|return|await|async|import|export|from|as|namespace|function|funct|call|emit|let|const|set|array|object|item|param|type|io)\\b"
+        },
+        {
+          "name": "constant.language.core",
+          "match": "\\b(?:true|false|null|undefined)\\b"
+        },
+        {
+          "name": "constant.numeric.core",
+          "match": "\\b\\d+(?:\\.\\d+)?\\b"
+        },
+        {
+          "name": "keyword.operator.core",
+          "match": "(?:===?|!==?|<=?|>=?|&&|\\|\\||\\+|-|\\*|/|%)"
+        }
+      ]
+    },
+    "tags": {
+      "patterns": [
+        {
+          "name": "entity.name.tag.core",
+          "match": "</?[A-Za-z][\\w.-]*"
+        },
+        {
+          "name": "punctuation.definition.tag.end.core",
+          "match": "/?>"
+        },
+        {
+          "name": "entity.other.attribute-name.core",
+          "match": "\\b[A-Za-z_:][\\w:.-]*(?=\\s*=)"
+        },
+        {
+          "name": "keyword.operator.assignment.core",
+          "match": "="
+        }
+      ]
+    }
+  }
+}
