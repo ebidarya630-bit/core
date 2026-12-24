@@ -67,3 +67,5 @@ export { coreWebInputField, coreWebPasswordField, coreWebSearchField, coreWebTel
 export { corePaintFontFamily, corePaintFontWeight, corePaintLineHeight, corePaintTextTransform, corePaintTextIndent, corePaintListStyle, corePaintBorderStyle, corePaintBoxSizing, corePaintObjectPosition, corePaintScrollBehavior, corePaintPointerEvents, corePaintUserSelect, corePaintVisibility, corePaintZIndex, corePaintOutlineOffset } from "./web-authoring.js";
 
 export { coreWebTableCell, coreWebTableHeaderCell, coreWebTableCaption, coreWebTableHead, coreWebTableBody, coreWebTableFoot, coreWebDataTable, coreWebAbbreviation, coreWebKeyboard, coreWebSample, coreWebVariable, coreWebRuby, coreWebWordBreak, coreWebLineBreak } from "./web-authoring.js";
+
+export { corePaintFlexBasis, corePaintFlexGrow, corePaintFlexShrink, corePaintFlexOrder, corePaintAlignSelf, corePaintJustifySelf, corePaintPlaceItems, corePaintGridAutoRows, corePaintGridAutoColumns, corePaintGridTemplateAreas, corePaintPlaceContent } from "./web-authoring.js";
