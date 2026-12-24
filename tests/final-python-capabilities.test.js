@@ -5,7 +5,6 @@ import { runAsync } from "../src/async-runtime.js";
 
 test("supports nested array and object destructuring patterns", () => {
   const result = run(`<core>
-    <emit value="{{ 0 }}"/>
     <unpack value="{{ profile }}" pattern='{"name":"userName","stats":{"level":"level","score":"score"}}'/>
     <emit value="{{ userName }}"/>
     <emit value="{{ level }}"/>
@@ -17,7 +16,7 @@ test("supports nested array and object destructuring patterns", () => {
 test("supports nested destructuring patterns in the async runtime", async () => {
   const result = await runAsync(`<core>
     <array name="data"><item value="{{ 5 }}"/><item value="{{ 8 }}"/><item value="{{ 13 }}"/></array>
-    <unpack value="{{ data }}" pattern='["first",["second","third"]] '/>
+    <unpack value="{{ data }}" pattern='["first",["second","third"]]'/>
     <emit value="{{ first }}"/>
     <emit value="{{ second }}"/>
     <emit value="{{ third }}"/>
