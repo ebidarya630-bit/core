@@ -109,6 +109,21 @@ export class CoreRuntime {
       }
       this.hostFunctions[name] = fn;
     }
+    this.capabilities = Object.create(null);
+    for (const [capabilityName, capability] of readDataEntries(options.capabilities ?? {}, "Capability registry")) {
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(capabilityName) ||
+          ["__proto__", "prototype", "constructor"].includes(capabilityName)) {
+        throw new CoreRuntimeError("Invalid capability name '" + capabilityName + "'.", null, "CORE_INVALID_CAPABILITY");
+      }
+      const methods = Object.create(null);
+      for (const [operation, handler] of readDataEntries(capability, "Capability '" + capabilityName + "'")) {
+        if (!["read", "write", "delete"].includes(operation) || typeof handler !== "function") {
+          throw new CoreRuntimeError("Capability handlers must be read, write, or delete functions.", null, "CORE_INVALID_CAPABILITY");
+        }
+        methods[operation] = handler;
+      }
+      this.capabilities[capabilityName] = methods;
+    }
     this.steps = 0;
     this.output = [];
     this.callDepth = 0;
@@ -258,6 +273,43 @@ export class CoreRuntime {
       Object.defineProperty(namespace, "__coreNamespace", { value: true, enumerable: false });
       env.declare(key, namespace, true);
       return namespace;
+    }
+    if (name === "io") {
+      const capabilityName = attr(node, "capability");
+      const operation = attr(node, "action");
+      if (!capabilityName || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(capabilityName) ||
+          ["__proto__", "prototype", "constructor"].includes(capabilityName)) {
+        throw new CoreRuntimeError("<io> requires a safe capability name.", node, "CORE_INVALID_CAPABILITY");
+      }
+      if (!["read", "write", "delete"].includes(operation)) {
+        throw new CoreRuntimeError("<io> action must be read, write, or delete.", node, "CORE_INVALID_IO_ACTION");
+      }
+      const handlers = this.capabilities[capabilityName];
+      const handler = handlers && handlers[operation];
+      if (typeof handler !== "function") {
+        throw new CoreRuntimeError("Capability '" + capabilityName + "' does not grant '" + operation + "'.", node, "CORE_CAPABILITY_DENIED");
+      }
+      const key = this.value(attr(node, "key"), env, node);
+      if (typeof key !== "string" || key.length === 0 || key.length > 1024) {
+        throw new CoreRuntimeError("<io> key must be a non-empty string of at most 1024 characters.", node, "CORE_INVALID_IO_KEY");
+      }
+      let result;
+      try {
+        if (operation === "write") {
+          if (attr(node, "value") === undefined) throw new CoreRuntimeError("<io action=\"write\"> requires value.", node, "CORE_INVALID_IO");
+          result = handler(key, this.value(attr(node, "value"), env, node));
+        } else {
+          result = handler(key);
+        }
+      } catch (error) {
+        if (error instanceof CoreRuntimeError) throw error;
+        throw new CoreRuntimeError("Host capability '" + capabilityName + "' failed: " + (error?.message ?? "unknown error"), node, "CORE_CAPABILITY_ERROR");
+      }
+      if (result && typeof result.then === "function") {
+        throw new CoreRuntimeError("Asynchronous capability handlers are not supported by the synchronous runtime.", node, "CORE_ASYNC_CAPABILITY");
+      }
+      if (attr(node, "result")) env.declare(attr(node, "result"), result);
+      return result;
     }
     if (name === "let" || name === "const") {
       const key = attr(node, "name");
