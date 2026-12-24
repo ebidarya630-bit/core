@@ -33,3 +33,12 @@ const css = cssRender([cssRule(".card", { color: "#08FFC8", padding: "1rem" })])
 \`\`\`
 
 These APIs are the first structured HTML/CSS foundation. Native XTCR syntax integration, style scoping, layout primitives, and the \`<imp...>\` language module system remain subsequent steps.
+
+
+## Expanded native building blocks
+
+HTML helpers: \`htmlFragment\`, \`htmlClass\`, \`htmlId\`, \`htmlMeta\`, \`htmlLink\`, \`htmlImage\`, \`htmlInput\`, \`htmlButton\`, \`htmlHeading\`, \`htmlList\`, and \`htmlTable\`.
+
+CSS helpers: \`cssImportant\`, \`cssVariable\`, \`cssCalc\`, \`cssMedia\`, \`cssSupports\`, \`cssContainer\`, \`cssKeyframes\`, \`cssFontFace\`, \`cssLayer\`, \`cssRuleGroup\`, \`cssRenderAdvanced\`, \`cssTransition\`, \`cssGradient\`, \`cssGrid\`, and \`cssFlex\`.
+
+The public package entry point exports these APIs, and the CORE runtime registers them as expression functions.
