@@ -1,73 +1,50 @@
 # AXT CORE
 
-**CORE** is a tag-based programming language designed by **AXT** for building web pages, user interfaces, and interactive widgets.
+**CORE** is a tag-based programming language designed by **AXT** for web pages, user interfaces, and interactive widgets.
 
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.1.2**
+- Current development version: **0.2.0**
 
 ## Project status
 
-CORE 0.1.2 includes a source-located lexer, structural parser, AST, root validator, and a standalone safe expression parser/evaluator. Text nodes and attribute values now retain parsed interpolation templates in the AST; the browser rendering/runtime bridge is still not implemented. The project does **not** yet render UI or compile to HTML/CSS/JavaScript.
+CORE 0.2.0 adds its first executable interpreter for logic tags: declarations, lexical scopes, arrays, objects, functions, return values, conditions, loops, and output collection. The parser, safe expression evaluator, and template interpolation remain available.
 
-Implemented APIs:
-- `tokenize(source)`
-- `parse(source)`
-- `validate(ast)`
-- `analyze(source)`
-- `parseExpression(source)`
-- `evaluateExpression(ast, context)`
-- `parseTemplate(source)`
-- `evaluateTemplate(template, context)`
+**Important:** visual/UI tags are not rendered yet. This release does not generate DOM, CSS, HTML, or JavaScript, and it does not yet provide browser events, state binding, animations, imports, or a package manager.
 
-The expression evaluator uses an explicit variable/function context and does not use JavaScript `eval()` or `Function()`.
+## Public APIs
 
-## Repository structure
+- `tokenize(source)`, `parse(source)`, `validate(ast)`, `analyze(source)`
+- `parseExpression(source)`, `evaluateExpression(ast, context)`
+- `parseTemplate(source)`, `evaluateTemplate(template, context)`
+- `new CoreRuntime(options)`, `run(source, options)`
 
-```text
-.
-├── src/
-│   ├── lexer.js
-│   ├── parser.js
-│   ├── validator.js
-│   ├── expression.js
-│   ├── template.js
-│   └── index.js
-├── tests/
-│   ├── core.test.js
-│   ├── expression.test.js
-│   ├── template.test.js
-│   └── integration.test.js
-├── examples/
-│   ├── hello.core
-│   └── expressions.core
-├── docs/
-│   ├── language-spec-0.1.md
-│   └── grammar-0.1.1.ebnf
-└── package.json
-```
-
-## Example CORE document
+## Runtime example
 
 ```xml
 <core>
-    <text>Hello, CORE!</text>
+  <let name="total" value="{{ 0 }}"/>
+  <array name="numbers">
+    <item value="{{ 10 }}"/>
+    <item value="{{ 20 }}"/>
+  </array>
+  <for each="number" in="{{ numbers }}">
+    <set name="total" value="{{ total + number }}"/>
+  </for>
+  <emit value="{{ total }}"/>
 </core>
 ```
 
-## Expression API example
-
 ```js
-import { parseExpression, evaluateExpression } from "@axt/core";
+import { run } from "@axt/core";
 
-const ast = parseExpression("{{ total * quantity }}");
-const result = evaluateExpression(ast, {
-  variables: { total: 12, quantity: 3 }
-});
-
-console.log(result); // 36
+const result = run(source);
+console.log(result.variables.total); // 30
+console.log(result.output);          // [30]
 ```
+
+Plain attribute text remains a string. Use `{{ expression }}` when a value should be evaluated as a number, boolean, variable, or expression.
 
 ## Development
 
@@ -80,8 +57,8 @@ npm run check
 
 ## Roadmap
 
-1. **0.1.x** Lexer, parser, AST, structural validation, expression foundation
-2. **0.2** Implement declarations, scopes, functions, and control-flow semantics
+1. **0.1.x** Lexer, parser, AST, validation, expressions, templates
+2. **0.2** Initial interpreter for logic tags
 3. **0.3** Design schema, DOM rendering, and CSS generation
 4. **0.4** Events, state, and HTML/CSS/JavaScript interoperability
 5. **0.5** Multi-file projects and module resolution
