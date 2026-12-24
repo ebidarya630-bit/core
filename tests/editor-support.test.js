@@ -7,7 +7,7 @@ const readJson = async path => JSON.parse(await readFile(new URL(path, import.me
 test("VS Code extension registers CORE files and the mint theme", async () => {
   const manifest = await readJson("../vscode-extension/package.json");
   assert.equal(manifest.name, "axt-core-language");
-  assert.ok(manifest.contributes.languages.some(language => language.id === "core" && language.extensions.includes(".core")));
+  assert.ok(manifest.contributes.languages.some(language => language.id === "core" && language.extensions.includes(".xtcr") && language.extensions.includes(".core")));
   assert.ok(manifest.contributes.themes.some(theme => theme.label === "CORE Mint"));
 });
 
