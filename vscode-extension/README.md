@@ -14,7 +14,8 @@ Mint-accented editor support for `.core` files.
 From the repository root, package and install with the VS Code Extension Manager (`vsce`):
 
 ```sh
-npx @vscode/vsce package ./vscode-extension
+cd vscode-extension
+npx @vscode/vsce package
 code --install-extension axt-core-language-0.1.0.vsix
 ```
 
