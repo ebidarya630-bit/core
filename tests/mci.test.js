@@ -60,7 +60,7 @@ test("invalid embedded source is reported and left unchanged", async () => {
 });
 
 test("MCI-looking text inside foreign source is not treated as a directive", async () => {
-  const source = '<core><powershell>Write-Output \'<mci "all"/>'</powershell><json>{"a":1}</json></core>';
+  const source = '<core><powershell>Write-Output \'<mci "all"/>\'</powershell><json>{"a":1}</json></core>';
   const result = await formatMci(source);
   assert.ok(result.code.includes('<mci "all"/>'));
   assert.ok(result.code.includes('"a": 1'));
