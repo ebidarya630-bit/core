@@ -1,3 +1,9 @@
+## 0.59.0 - Typography and embedded HTML
+
+- Added 26 CSS helpers for text decoration, bidi, font variants, wrapping, hyphenation, initial letters, and advanced multi-column layout.
+- Added 13 HTML builders for definition structures, figure captions, iframe/embed/object/param, and h1-h6.
+- Added accessible iframe title enforcement, URL safety validation, registry entries, public exports, documentation, and regression tests.
+
 ## 0.58.0 - Web layout, scrolling, and text-flow controls
 
 - Added 24 CSS helpers for interaction styling, scroll snapping, text decoration, shapes, masks, columns, fragmentation, scrollbars, writing modes, and text rendering.
