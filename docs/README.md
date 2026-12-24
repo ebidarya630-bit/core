@@ -19,6 +19,7 @@ Welcome to the documentation hub for **AXT CORE**, AXT's tag-based programming l
 | [File extension migration](file-extension-migration.md) | Move older `.core` files to `.xtcr` |
 | [MCI formatting](mci.md) | Format CORE and embedded source blocks |
 | [Grammar and syntax](grammar-0.1.1.ebnf) | EBNF grammar reference |
+| [Independent adoption kit](independent-adoption.md) | Build a real third-party project and report verifiable usage |
 
 ## GitHub Linguist and language-bar status
 
@@ -42,7 +43,7 @@ The standalone [TextMate grammar repository](https://github.com/ebidarya630-bit/
 
 ## Contributing and reporting issues
 
-Please open an issue in the relevant repository with a minimal reproducible example, the CORE version, the Node.js version where relevant, and the exact command or API used. Do not include secrets or private data in bug reports.
+See the repository's [contribution guide](../CONTRIBUTING.md). Please open an issue in the relevant repository with a minimal reproducible example, the CORE version, the Node.js version where relevant, and the exact command or API used. Do not include secrets or private data in bug reports.
 
 For changes to language behavior, update the relevant specification and tests together. For embedded languages, distinguish between source preservation, formatting support, and actual execution: these are separate capabilities.
 

@@ -1,0 +1,51 @@
+name: Independent adoption report
+description: Submit a real third-party project using AXT CORE for manual review
+title: "[Adoption]: "
+labels: ["adoption"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only submit a project you or your organization genuinely maintain. Forks, copied showcase samples, empty repositories, and generated file batches are not independent adoption evidence. Do not include private data or secrets.
+  - type: input
+    id: repository
+    attributes:
+      label: Public project repository URL
+      placeholder: "https://github.com/your-account/your-project"
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What does the project do?
+      description: Explain its real-world purpose and who uses it.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Relevant .xtcr source paths
+      description: List paths to meaningful CORE files and briefly describe their role.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: CORE version or commit used
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How can maintainers verify it?
+      description: Provide setup/run instructions, tests, or a public demo URL.
+    validations:
+      required: true
+  - type: checkboxes
+    id: independence
+    attributes:
+      label: Independence confirmation
+      options:
+        - label: This is not a fork or copied/renamed CORE showcase project, and I have permission to submit it for review.
+          required: true

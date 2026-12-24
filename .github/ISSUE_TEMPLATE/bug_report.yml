@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a reproducible issue in CORE
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: core-version
+    attributes:
+      label: CORE version or commit
+      placeholder: "0.21.0 or commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include Node.js version and operating system when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include the smallest .xtcr source and exact command/API call.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: I removed secrets and private data from this report.
+          required: true
