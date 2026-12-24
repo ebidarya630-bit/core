@@ -37,3 +37,5 @@ export { CoreWebError, compileWeb, renderWeb } from "./web-runtime.js";
 export { CoreWebPlatformError, CORE_WEB_FUNCTIONS, webUrlParse, webQueryGet, webQueryAll, webQueryBuild, webRouteMatch, webRequest, webHeaders, webCookieParse, webResponse } from "./web-platform.js";
 
 export { CoreWebAuthoringError, htmlText, htmlElement, htmlRender, htmlDocument, cssRule, cssRender } from "./web-authoring.js";
+
+export { htmlFragment, htmlClass, htmlId, htmlMeta, htmlLink, htmlImage, htmlInput, htmlButton, htmlHeading, htmlList, htmlTable, cssImportant, cssVariable, cssCalc, cssMedia, cssSupports, cssContainer, cssKeyframes, cssFontFace, cssLayer, cssRuleGroup, cssRenderAdvanced, cssTransition, cssGradient, cssGrid, cssFlex } from "./web-authoring.js";
