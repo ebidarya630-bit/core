@@ -1,7 +1,7 @@
 {
   "name": "@axt/core",
   "version": "0.21.0",
-  "description": "The AXT CORE tag-based language for building web interfaces.",
+  "description": "The AXT CORE tag-based programming language, runtime, formatter, and web compiler.",
   "type": "module",
   "main": "./src/index.js",
   "exports": {
@@ -56,5 +56,16 @@
   },
   "bin": {
     "core": "./bin/core.js"
-  }
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "docs/",
+    "brand/",
+    "examples/",
+    "axtcore.xtcr",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ]
 }

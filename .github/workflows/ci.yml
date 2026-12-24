@@ -20,6 +20,6 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Check syntax
         run: npm run check
-      # Includes runtime, built-in library, string, safety, and module integration suites.
+      - name: Verify npm package contents\n        run: npm pack --dry-run
       - name: Run tests
         run: npm test

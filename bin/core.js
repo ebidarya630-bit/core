@@ -13,9 +13,9 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 const HELP = `CORE ${pkg.version}
 
 Usage:
-  core run <file.core>             Execute a CORE file
-  core check <file.core>           Parse and validate without executing
-  core format <file.core> [--write] Format CORE source
+  core run <file.xtcr>             Execute a CORE file
+  core check <file.xtcr>           Parse and validate without executing
+  core format <file.xtcr> [--write] Format CORE source
   core package check <manifest>    Validate a package manifest
   core repl                        Start the interactive REPL
   core --version                   Print the installed version
@@ -74,7 +74,7 @@ function printValue(value) {
 
 async function readCoreFile(file) {
   if (!file || file.startsWith("-")) throw new Error("Please provide a .core file path.");
-  if (!file.toLowerCase().endsWith(".core")) throw new Error("CORE source files must use the .core extension.");
+  if (!/\\.(?:xtcr|core)$/i.test(file)) throw new Error("CORE source files must use the .xtcr extension (legacy .core is also supported).");
   return readFile(file, "utf8");
 }
 

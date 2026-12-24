@@ -35,6 +35,20 @@ test("runs CORE files and checks them without executing", async () => {
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
+
+test("runs official .xtcr files while preserving legacy .core support", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "core-cli-"));
+  try {
+    const file = join(dir, "hello.xtcr");
+    await writeFile(file, '<core><emit value="XTCR works" /></core>');
+    const checked = runCli(["check", file]);
+    assert.equal(checked.status, 0, checked.stderr);
+    const executed = runCli(["run", file]);
+    assert.equal(executed.status, 0, executed.stderr);
+    assert.equal(executed.stdout.trim(), "XTCR works");
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
 test("reports malformed CORE source with a useful location", async () => {
   const dir = await mkdtemp(join(tmpdir(), "core-cli-"));
   try {
