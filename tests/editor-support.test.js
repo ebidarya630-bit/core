@@ -33,3 +33,11 @@ test("official .xtcr example files parse as CORE documents", async () => {
     assert.doesNotThrow(() => parse(source), path);
   }
 });
+
+test("published language documentation identifies .xtcr as primary", async () => {
+  const spec = await readFile(new URL("../docs/language-spec-0.1.md", import.meta.url), "utf8");
+  const migration = await readFile(new URL("../docs/file-extension-migration.md", import.meta.url), "utf8");
+  assert.match(spec, /Primary extension:\*\* `\.xtcr`/);
+  assert.match(spec, /Legacy extension:\*\* `\.core`/);
+  assert.match(migration, /official file extension is \*\*\`\.xtcr\`\*\*/);
+});
