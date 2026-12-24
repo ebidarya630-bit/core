@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.30.0 - Native finally blocks
+
+- Added sibling `<finally>` blocks after optional `<catch>` blocks.
+- Guaranteed finalizer execution on success, handled errors, unhandled errors, and catch-handler failures.
+- Defined error and control-flow precedence when the finalizer itself fails or transfers control.
+- Added matching synchronous and asynchronous runtime behavior.
+
 ## 0.29.0 - Native variable declarations and updates
 
 - Added uninitialized mutable declarations with `<let>` and `<var>`.
