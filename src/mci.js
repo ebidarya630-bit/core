@@ -1,6 +1,7 @@
 import { parse } from "./parser.js";
 import { formatCore } from "./formatter.js";
 import { formatWithPrettier, prettierLanguages } from "./mci-prettier.js";
+import { formatWithWasm, wasmLanguages } from "./mci-wasm.js";
 
 const aliases = Object.freeze({
   js: "javascript", mjs: "javascript", cjs: "javascript",
@@ -39,6 +40,9 @@ export function registerMciFormatter(language, formatter) {
 
 for (const language of prettierLanguages) {
   formatters.set(language, (code, options) => formatWithPrettier(language, code, options));
+}
+for (const language of wasmLanguages) {
+  formatters.set(language, (code, options) => formatWithWasm(language, code, options));
 }
 
 /** Return sorted canonical language names with an active formatter. */
