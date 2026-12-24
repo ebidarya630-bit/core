@@ -105,7 +105,12 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   coreWebTextarea, coreWebFigure, coreWebCaption, coreWebDisclosure, coreWebProgress, coreWebMedia,
   corePaintClamp, corePaintMin, corePaintMax, corePaintShadow, corePaintBorder, corePaintSpace,
   corePaintTransform, corePaintAnimation, corePaintColumns, corePaintRatio, corePaintFilter,
-  corePaintOutline, corePaintSize
+  corePaintOutline, corePaintSize,
+  coreWebPicture, coreWebTrack, coreWebMeter, coreWebTime, coreWebMark, coreWebSmall,
+  coreWebSubscript, coreWebSuperscript, coreWebListItem, coreWebDefinitionList, coreWebAddress,
+  corePaintPosition, corePaintDisplay, corePaintRadius, corePaintOpacity, corePaintDepth,
+  corePaintOverflow, corePaintCursor, corePaintTypography, corePaintLineClamp, corePaintGridArea,
+  corePaintFlexItem, corePaintBackdrop, corePaintResponsive, corePaintTransition, corePaintLayer
 });
 
 
@@ -351,4 +356,112 @@ export function corePaintSize(width = "auto", height = "auto", limits = {}) {
     if (limits[key] != null) result[key] = cssValue(limits[key], key);
   }
   return Object.freeze(result);
+}
+
+// CORE-native content and composition primitives, batch 0.44.
+export function coreWebPicture(sources, image, attributes = {}) {
+  if (!Array.isArray(sources) || !sources.length || !image || image.type !== "element" || image.tag !== "img") throw new TypeError("CORE picture requires source descriptors and an image node.");
+  const nodes = sources.map(source => {
+    if (!source || typeof source !== "object" || source.srcset == null) throw new TypeError("Each picture source needs srcset.");
+    const attrs = { srcset: String(source.srcset) };
+    for (const key of ["media","type","sizes"]) if (source[key] != null) attrs[key] = String(source[key]);
+    return htmlElement("source", attrs);
+  });
+  return htmlElement("picture", attributes, [...nodes, image]);
+}
+export function coreWebTrack(source, kind = "captions", language = "en", label = "", attributes = {}) {
+  if (!["subtitles","captions","descriptions","chapters","metadata"].includes(kind)) throw new CoreWebAuthoringError("Unsupported track kind.", "CORE_WEB_INVALID_TRACK");
+  return htmlElement("track", { ...attributes, src: validateUrl(source,"src"), kind, srclang: String(language), label: String(label) });
+}
+export function coreWebMeter(value, min = 0, max = 1, attributes = {}) {
+  const v=Number(value), lo=Number(min), hi=Number(max);
+  if (![v,lo,hi].every(Number.isFinite) || hi<=lo || v<lo || v>hi) throw new CoreWebAuthoringError("Meter value must be within its increasing range.", "CORE_WEB_INVALID_METER");
+  return htmlElement("meter", { ...attributes, min:lo, max:hi, value:v });
+}
+export function coreWebTime(value, content = value, attributes = {}) {
+  const date = String(value);
+  if (!date || /[<>]/.test(date)) throw new CoreWebAuthoringError("Invalid machine-readable time.", "CORE_WEB_INVALID_TIME");
+  return coreWebElement("time", content, { ...attributes, datetime: date });
+}
+export function coreWebMark(content, attributes = {}) { return coreWebElement("mark", content, attributes); }
+export function coreWebSmall(content, attributes = {}) { return coreWebElement("small", content, attributes); }
+export function coreWebSubscript(content, attributes = {}) { return coreWebElement("sub", content, attributes); }
+export function coreWebSuperscript(content, attributes = {}) { return coreWebElement("sup", content, attributes); }
+export function coreWebListItem(content, attributes = {}) { return coreWebElement("li", content, attributes); }
+export function coreWebDefinitionList(entries, attributes = {}) {
+  if (!Array.isArray(entries)) throw new TypeError("Definition entries must be an array.");
+  const nodes = entries.flatMap(entry => {
+    if (!entry || entry.term == null || entry.definition == null) throw new TypeError("Each definition needs a term and definition.");
+    return [coreWebElement("dt", entry.term), coreWebElement("dd", entry.definition)];
+  });
+  return htmlElement("dl", attributes, nodes);
+}
+export function coreWebAddress(content, attributes = {}) { return coreWebElement("address", content, attributes); }
+
+export function corePaintPosition(mode = "relative", inset = {}) {
+  if (!["static","relative","absolute","fixed","sticky"].includes(mode)) throw new CoreWebAuthoringError("Invalid positioning mode.", "CORE_WEB_INVALID_POSITION");
+  const result={ position:mode };
+  for (const key of ["top","right","bottom","left"]) if (inset[key] != null) result[key]=cssValue(inset[key],key);
+  return Object.freeze(result);
+}
+export function corePaintDisplay(mode) {
+  const allowed=["block","inline","inline-block","flex","inline-flex","grid","inline-grid","none","contents","flow-root","table"];
+  if (!allowed.includes(mode)) throw new CoreWebAuthoringError("Unsupported display mode.", "CORE_WEB_INVALID_DISPLAY");
+  return Object.freeze({ display:mode });
+}
+export function corePaintRadius(value = "0.5rem") { return Object.freeze({ borderRadius:cssValue(value,"border-radius") }); }
+export function corePaintOpacity(value) {
+  const n=Number(value);
+  if (!Number.isFinite(n) || n<0 || n>1) throw new CoreWebAuthoringError("Opacity must be between zero and one.", "CORE_WEB_INVALID_OPACITY");
+  return Object.freeze({ opacity:String(n) });
+}
+export function corePaintDepth(value = 1) {
+  const n=Number(value);
+  if (!Number.isInteger(n) || n<0 || n>2147483647) throw new CoreWebAuthoringError("Depth must be a non-negative integer.", "CORE_WEB_INVALID_DEPTH");
+  return Object.freeze({ zIndex:String(n) });
+}
+export function corePaintOverflow(x = "auto", y = x) {
+  const allowed=["visible","hidden","clip","scroll","auto"];
+  if (!allowed.includes(x) || !allowed.includes(y)) throw new CoreWebAuthoringError("Invalid overflow mode.", "CORE_WEB_INVALID_OVERFLOW");
+  return Object.freeze({ overflowX:x, overflowY:y });
+}
+export function corePaintCursor(value = "pointer") {
+  const allowed=["auto","default","pointer","wait","text","move","not-allowed","grab","grabbing","crosshair","help","progress","zoom-in","zoom-out"];
+  if (!allowed.includes(value)) throw new CoreWebAuthoringError("Unsupported cursor preset.", "CORE_WEB_INVALID_CURSOR");
+  return Object.freeze({ cursor:value });
+}
+export function corePaintTypography(size = "1rem", weight = 400, lineHeight = 1.5, family = "inherit") {
+  const w=Number(weight), lh=Number(lineHeight);
+  if (!Number.isFinite(w) || w<1 || w>1000 || !Number.isFinite(lh) || lh<=0) throw new CoreWebAuthoringError("Invalid typography weight or line height.", "CORE_WEB_INVALID_TYPE");
+  return Object.freeze({ fontSize:cssValue(size,"font-size"), fontWeight:String(w), lineHeight:String(lh), fontFamily:cssValue(family,"font-family") });
+}
+export function corePaintLineClamp(lines, mode = "vertical") {
+  const n=Number(lines);
+  if (!Number.isInteger(n) || n<1 || n>100 || mode!=="vertical") throw new CoreWebAuthoringError("Line clamp needs 1-100 vertical lines.", "CORE_WEB_INVALID_CLAMP");
+  return Object.freeze({ display:"-webkit-box", WebkitBoxOrient:"vertical", WebkitLineClamp:String(n), overflow:"hidden" });
+}
+export function corePaintGridArea(name) {
+  const value=String(name);
+  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(value)) throw new CoreWebAuthoringError("Invalid grid area name.", "CORE_WEB_INVALID_GRID_AREA");
+  return Object.freeze({ gridArea:value });
+}
+export function corePaintFlexItem(grow = 0, shrink = 1, basis = "auto", order = 0) {
+  const g=Number(grow), sh=Number(shrink), o=Number(order);
+  if (![g,sh,o].every(Number.isFinite) || g<0 || sh<0 || !Number.isInteger(o)) throw new CoreWebAuthoringError("Invalid flex item values.", "CORE_WEB_INVALID_FLEX_ITEM");
+  return Object.freeze({ flexGrow:String(g), flexShrink:String(sh), flexBasis:cssValue(basis,"flex-basis"), order:String(o) });
+}
+export function corePaintBackdrop(value) {
+  return Object.freeze({ backdropFilter:cssValue(value,"backdrop-filter"), WebkitBackdropFilter:cssValue(value,"-webkit-backdrop-filter") });
+}
+export function corePaintResponsive(query, selector, declarations) {
+  const rule=cssRule(selector,declarations);
+  return cssMedia(query,[rule]);
+}
+export function corePaintTransition(property, duration = "200ms", easing = "ease", delay = "0ms") {
+  return Object.freeze({ transition:cssTransition(property,duration,easing,delay) });
+}
+export function corePaintLayer(name, declarations) {
+  const key=String(name);
+  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(key)) throw new CoreWebAuthoringError("Invalid visual layer name.", "CORE_WEB_INVALID_LAYER");
+  return Object.freeze({ position:"relative", isolation:"isolate", zIndex:"var(--core-layer-" + key + ", 0)", "--core-layer-name":key });
 }
