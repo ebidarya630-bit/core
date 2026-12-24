@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.18.0 - Package system and dependency management
+
+- Added validated JSON package manifests with stable semantic versions and dependency declarations.
+- Added exact, caret, tilde, minimum, and wildcard version-range matching.
+- Added deterministic transitive dependency resolution and lockfile data generation from host-provided registries.
+- Added explicit errors for missing packages, version conflicts, dependency cycles, unsafe input, and graph limits.
+- Exported package utilities and added manifest, range, resolver, and safety tests.
+- Kept registry transport and package execution under explicit host control; no implicit network or install scripts.
+
+
 ## 0.17.0 - Controlled host I/O
 
 - Added an explicit host-provided capability registry for CORE runtime I/O.
