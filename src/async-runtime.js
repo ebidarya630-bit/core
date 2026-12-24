@@ -757,7 +757,7 @@ export class AsyncCoreRuntime extends CoreRuntime {
             if (error && typeof error === "object" && !Object.hasOwn(error, "coreTrace")) {
               const trace = [...runtime.callStack];
               Object.defineProperty(error, "coreTrace", { value: trace, enumerable: true });
-              Object.defineProperty(error, "coreStack", { value: trace.slice().reverse().map(name => "  at " + name + " (CORE)").join("\\n"), enumerable: true });
+              Object.defineProperty(error, "coreStack", { value: trace.slice().reverse().map(name => "  at " + name + " (CORE)").join("\n"), enumerable: true });
             }
             throw error;
           } finally {
@@ -783,7 +783,7 @@ export class AsyncCoreRuntime extends CoreRuntime {
         const trace = [...this.callStack];
         try {
           Object.defineProperty(error, "coreTrace", { value: trace, enumerable: true, configurable: true });
-          Object.defineProperty(error, "coreStack", { value: trace.slice().reverse().map(name => "  at " + name + " (CORE)").join("\\n"), enumerable: true, configurable: true });
+          Object.defineProperty(error, "coreStack", { value: trace.slice().reverse().map(name => "  at " + name + " (CORE)").join("\n"), enumerable: true, configurable: true });
         } catch { /* Preserve the original thrown value if it is immutable. */ }
       }
       throw error;
