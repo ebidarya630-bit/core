@@ -1,3 +1,11 @@
+## 0.40.0 - Native web platform kernel
+
+- Added URL parsing and query parameter utilities.
+- Added named and wildcard route matching.
+- Added normalized requests, validated headers, safe cookie parsing, and validated response records.
+- Exported native web platform APIs and documented the 25-domain, 500-capability target.
+- Added regression tests for web platform primitives.
+
 # Changelog
 
 ## 0.39.0 - Patterns, exceptions, and file capabilities
