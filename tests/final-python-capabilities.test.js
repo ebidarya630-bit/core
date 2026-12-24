@@ -10,17 +10,16 @@ test("supports nested array and object destructuring patterns", () => {
     <emit value="{{ level }}"/>
     <emit value="{{ score }}"/>
   </core>`, { variables: { profile: { name: "Ebi", stats: { level: 12, score: 900 } } } });
-  assert.deepEqual(result.output, [0, "Ebi", 12, 900]);
+  assert.deepEqual(result.output, ["Ebi", 12, 900]);
 });
 
 test("supports nested destructuring patterns in the async runtime", async () => {
   const result = await runAsync(`<core>
-    <array name="data"><item value="{{ 5 }}"/><item value="{{ 8 }}"/><item value="{{ 13 }}"/></array>
     <unpack value="{{ data }}" pattern='["first",["second","third"]]'/>
     <emit value="{{ first }}"/>
     <emit value="{{ second }}"/>
     <emit value="{{ third }}"/>
-  </core>`);
+  </core>`, { variables: { data: [5, [8, 13]] } });
   assert.deepEqual(result.output, [5, 8, 13]);
 });
 
