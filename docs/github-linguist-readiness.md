@@ -5,7 +5,8 @@
 ## Requested identity
 
 - Language name: `CORE`
-- File extension: `.core`
+- Primary file extension: `.xtcr`
+- Legacy compatibility extension: `.core` (not proposed for Linguist registration)
 - Proposed GitHub language color: `#08FFC8`
 - Proposed Linguist type: `programming`
 - Proposed TextMate scope: `source.core`
@@ -16,7 +17,7 @@ These are proposal values, not an accepted Linguist definition. The final fields
 
 Linguist's current contribution guidance requires GitHub search evidence for each extension: at least **2,000 indexed files for common extensions**, or **200 for once-per-repository files/extensions**, excluding forks. Results must be reasonably distributed across distinct repositories and owners; high-proportion users may be filtered during review. A new language also needs a TextMate-compatible grammar under an approved license, real sample files with original-source links and individual license statements, generated language IDs, and passing Linguist tests. The repository's current [AGENTS.md contribution instructions](https://github.com/github-linguist/linguist/blob/main/AGENTS.md) are the controlling checklist.
 
-CORE currently has its own project repository and editor grammar, but that is not evidence of the required independent adoption across public repositories. A code-search audit found 40,256 files matching `extension:core`, but most are unrelated uses of the same extension, including FPGA and hardware/IP-core definition files. Searches for CORE's distinctive `<core>` and `</core>` tags returned only 6 and 0 results respectively. This is a serious collision risk, not proof of AXT CORE adoption. See the [extension usage audit](github-linguist-usage-audit.md). Also, this repository has not selected an open-source license yet, so the existing grammar cannot simply be assumed eligible for Linguist's grammar-vendor requirements.
+CORE currently has its own project repository and editor grammar, but that is not evidence of the required independent adoption across public repositories. The former `.core` extension had severe collisions: a historical code-search audit found 40,256 matches, many unrelated hardware/IP-core files. The new `.xtcr` extension was checked against GitHub code search on 2026-12-24 and returned zero indexed files, including zero matching CORE's root tag. Searches for CORE's distinctive `<core>` and `</core>` tags returned only 6 and 0 results respectively. This is a serious collision risk, not proof of AXT CORE adoption. See the [extension usage audit](github-linguist-usage-audit.md). Also, this repository has not selected an open-source license yet, so the existing grammar cannot simply be assumed eligible for Linguist's grammar-vendor requirements.
 
 For those reasons, **no upstream Linguist pull request should be opened yet**. Submitting one before meeting the published requirements would likely be closed.
 
@@ -26,9 +27,9 @@ For those reasons, **no upstream Linguist pull request should be opened yet**. S
 - [x] Create a repository-local VS Code syntax grammar and editor extension.
 - [ ] Choose and publish an appropriate open-source license for CORE and its grammar.
 - [ ] Publish the grammar in a form Linguist can vendor, using an approved license.
-- [ ] Decide whether to retain the collision-prone `.core` extension or adopt a more distinctive extension such as `.corelang`.
+- [ ] [x] Select `.xtcr` as the primary extension; retain `.core` only as a legacy compatibility extension.
 - [ ] Build real CORE projects and gather independently authored public GitHub usage.
-- [ ] Reassess the `.core` extension collision using positive and negative samples; do not count unrelated FPGA/IP-core files as AXT CORE adoption.
+- [ ] Reassess `.xtcr` usage and distribution as independent projects are published; zero existing indexed files means the adoption threshold is not yet met.
 - [ ] Verify eligible AXT CORE files meet Linguist's current usage threshold and repository-distribution rules.
 - [ ] Add representative sample files and document each sample's original source and license.
 - [ ] Prepare the Linguist language definition and generated ID, run the upstream test suite, and submit a pull request only when all requirements are met.
