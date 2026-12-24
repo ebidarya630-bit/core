@@ -624,9 +624,10 @@ function coreWebControl(type, label, attributes = {}) {
   if (label != null && attrs["aria-label"] == null && attrs.id == null) attrs["aria-label"] = String(label);
   return htmlElement("input", attrs);
 }
+let CORE_FIELD_SEQUENCE = 0;
 function coreWebFieldId(attributes, prefix = "core-field") {
   if (attributes.id != null) return htmlId(attributes.id);
-  return prefix + "-" + Math.random().toString(36).slice(2, 9);
+  return prefix + "-" + (++CORE_FIELD_SEQUENCE);
 }
 export function coreWebTextField(label, attributes = {}) {
   const id = coreWebFieldId(attributes, "core-text");
@@ -783,7 +784,8 @@ export function corePaintTypeScale(base = "1rem", ratio = 1.25, steps = [-2,-1,0
   for (const step of steps) {
     const n = Number(step);
     if (!Number.isInteger(n) || n < -8 || n > 12) throw new CoreWebAuthoringError("Type scale steps must be integers from -8 to 12.", "CORE_WEB_INVALID_TYPE_SCALE");
-    scale["--core-type-" + (n < 0 ? "minus-" + Math.abs(n) : n)] = "calc(" + cssValue(base, "font-size") + " * " + factor + " ^ " + n + ")";
+    const multiplier = factor ** n;
+    scale["--core-type-" + (n < 0 ? "minus-" + Math.abs(n) : n)] = n === 0 ? cssValue(base, "font-size") : "calc(" + cssValue(base, "font-size") + " * " + Number(multiplier.toFixed(8)) + ")";
   }
   return Object.freeze(scale);
 }
