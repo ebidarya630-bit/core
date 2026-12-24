@@ -1,6 +1,6 @@
 # AXT CORE documentation
 
-Welcome to the documentation hub for **AXT CORE**, AXT's tag-based programming language. New source files use `.xtcr`; the older `.core` extension is retained for compatibility.
+Welcome to the documentation hub for **AXT CORE**, AXT's tag-based programming language. New source files use .xtcr; the older .core extension is retained for compatibility.
 
 ## Start here
 
@@ -9,6 +9,7 @@ Welcome to the documentation hub for **AXT CORE**, AXT's tag-based programming l
 3. [Language specification](language-spec-0.1.md) — document structure, syntax, expressions, and public API.
 4. [Runtime specification](runtime-0.2.md) — variables, functions, control flow, execution limits, and runtime behavior.
 5. [MCI formatter guide](mci.md) — format CORE and supported embedded-language blocks.
+6. [Repository family map](repositories.md) — which repository contains the language, programs, and editor tooling.
 
 ## Guides
 
@@ -16,14 +17,15 @@ Welcome to the documentation hub for **AXT CORE**, AXT's tag-based programming l
 |---|---|
 | [GitHub Pages](github-pages.md) | Build and publish a CORE-powered static website |
 | [GitHub Codespaces](github-codespaces.md) | Develop the repository in a cloud workspace |
-| [File extension migration](file-extension-migration.md) | Move older `.core` files to `.xtcr` |
+| [File extension migration](file-extension-migration.md) | Move older .core files to .xtcr |
 | [MCI formatting](mci.md) | Format CORE and embedded source blocks |
 | [Grammar and syntax](grammar-0.1.1.ebnf) | EBNF grammar reference |
 | [Independent adoption kit](independent-adoption.md) | Build a real third-party project and report verifiable usage |
+| [Repository family map](repositories.md) | Understand the three official repositories and their boundaries |
 
 ## GitHub Linguist and language-bar status
 
-CORE is **not currently registered in GitHub Linguist**. The project requests the mint color `#08FFC8` for a future language definition, but GitHub has not assigned or accepted that color.
+CORE is **not currently registered in GitHub Linguist**. The project requests the mint color #08FFC8 for a future language definition, but GitHub has not assigned or accepted that color.
 
 Read these documents before making any claim about recognition:
 
@@ -37,9 +39,11 @@ The standalone [TextMate grammar repository](https://github.com/ebidarya630-bit/
 
 ## Project repositories
 
+See the [official AXT CORE repository family map](repositories.md) for the purpose and boundaries of each repository:
+
 - [CORE implementation and runtime](https://github.com/ebidarya630-bit/core)
-- [TextMate grammar](https://github.com/ebidarya630-bit/axt-core-grammar)
 - [Application and example showcase](https://github.com/ebidarya630-bit/axt-core-showcase)
+- [TextMate grammar and VS Code extension](https://github.com/ebidarya630-bit/axt-core-grammar)
 
 ## Contributing and reporting issues
 
