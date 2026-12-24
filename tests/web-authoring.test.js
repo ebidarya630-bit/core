@@ -1,4 +1,5 @@
 import test from "node:test";
+import { coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation } from "../src/web-authoring.js";
 import assert from "node:assert/strict";
 import { htmlText, htmlElement, htmlRender, htmlDocument, cssRule, cssRender } from "../src/web-authoring.js";
 import {
@@ -248,4 +249,38 @@ test("registers the 0.45 web and paint authoring vocabulary", () => {
   for (const name of ["coreWebVideo","coreWebDialog","coreWebTable","coreWebSvg","corePaintGridTemplate","corePaintMotion","corePaintTextDecoration"]) {
     assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
   }
+});
+
+
+test("CORE 0.46 builds accessible validated form controls and state descriptors", () => {
+  assert.match(htmlRender(coreWebTextField("Project name", {id:"project"})), /<label for="project">Project name<\\/label><input type="text" id="project">/);
+  assert.match(htmlRender(coreWebEmailField("Email")), /type="email"/);
+  assert.match(htmlRender(coreWebNumberField("Age", {min:1,max:99})), /type="number"/);
+  assert.match(htmlRender(coreWebCheckbox("Accept terms")), /type="checkbox"/);
+  assert.match(htmlRender(coreWebRadio("plan","pro","Pro plan")), /type="radio"/);
+  assert.match(htmlRender(coreWebChoiceGroup("plan", [{value:"free",label:"Free"},{value:"pro",label:"Pro"}], {legend:"Choose"})), /<fieldset/);
+  assert.match(htmlRender(coreWebRange("Volume", {min:0,max:10})), /type="range"/);
+  assert.match(htmlRender(coreWebDateField("Start date")), /type="date"/);
+  assert.match(htmlRender(coreWebFileField("Upload", {accept:".png"})), /type="file"/);
+  assert.match(htmlRender(coreWebFormGroup("Account", [htmlText("Details")])), /<legend>Account<\\/legend>/);
+  assert.match(htmlRender(coreWebFormActions([{label:"Save",kind:"submit"},{label:"Cancel"}])), /type="submit"/);
+  assert.match(htmlRender(coreWebErrorMessage("Required")), /role="alert"/);
+  assert.deepEqual(coreWebValidation({required:true,minLength:3,maxLength:20}), {required:true,minLength:3,maxLength:20});
+  assert.deepEqual(coreWebFormState({name:"CORE"}).values, {name:"CORE"});
+  assert.throws(() => coreWebValidation({minLength:8,maxLength:2}), e => e.code === "CORE_WEB_INVALID_VALIDATION_RANGE");
+  assert.throws(() => coreWebRange("Bad", {min:10,max:1}), e => e.code === "CORE_WEB_INVALID_RANGE");
+});
+
+test("CORE 0.46 design-system tokens and responsive primitives are validated", () => {
+  assert.deepEqual(corePaintBreakpoint("tablet","48rem").query, "(min-width: 48rem)");
+  assert.deepEqual(corePaintFluidType("1rem","3vw","2rem"), {fontSize:"clamp(1rem, 3vw, 2rem)"});
+  assert.deepEqual(corePaintContainer("panel"), {containerName:"panel",containerType:"inline-size"});
+  assert.deepEqual(corePaintTheme("night",{surface:"#101820"}).variables, {"--core-surface":"#101820"});
+  assert.deepEqual(corePaintThemeTokens({accent:"#08FFC8"}), {"--core-accent":"#08FFC8"});
+  assert.deepEqual(corePaintPalette({mint:"#08FFC8"}), {mint:"#08FFC8"});
+  assert.equal(corePaintSpacingScale(4,[1,2])["--core-space-1"],"4px");
+  assert.equal(corePaintTypeScale("1rem",1.2,[0,1])["--core-type-1"],"calc(1rem * 1.2 ^ 1)");
+  assert.deepEqual(corePaintFocusRing(), {outline:"3px solid #08FFC8",outlineOffset:"2px"});
+  assert.match(corePaintElevation(2).boxShadow,/4px 12px/);
+  for (const name of ["coreWebTextField","coreWebEmailField","coreWebNumberField","coreWebCheckbox","coreWebRadio","coreWebChoiceGroup","coreWebRange","coreWebDateField","coreWebFileField","coreWebFormGroup","coreWebFormActions","coreWebErrorMessage","coreWebValidation","coreWebFormState","corePaintBreakpoint","corePaintFluidType","corePaintContainer","corePaintTheme","corePaintThemeTokens","corePaintPalette","corePaintSpacingScale","corePaintTypeScale","corePaintFocusRing","corePaintElevation"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
 });
