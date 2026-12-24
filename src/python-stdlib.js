@@ -124,6 +124,40 @@ export const CORE_PYTHON_INSPIRED_FUNCTIONS = Object.freeze({
   strIsDigit(value) { const s = string(value, "strIsDigit"); return s.length > 0 && /^\p{N}+$/u.test(s); },
   strIsAlnum(value) { const s = string(value, "strIsAlnum"); return s.length > 0 && /^[\p{L}\p{N}]+$/u.test(s); },
   strIsWhitespace(value) { const s = string(value, "strIsWhitespace"); return s.length > 0 && /^\s+$/u.test(s); },
+  strLower(value) { return string(value, "strLower").toLocaleLowerCase(); },
+  strUpper(value) { return string(value, "strUpper").toLocaleUpperCase(); },
+  strStartsWith(value, prefix) { return string(value, "strStartsWith").startsWith(string(prefix, "strStartsWith prefix")); },
+  strEndsWith(value, suffix) { return string(value, "strEndsWith").endsWith(string(suffix, "strEndsWith suffix")); },
+  strContains(value, part) { return string(value, "strContains").includes(string(part, "strContains part")); },
+  strSplit(value, separator) {
+    const source = string(value, "strSplit");
+    if (separator === undefined) return source.trim() ? source.trim().split(/\s+/u) : [];
+    const sep = string(separator, "strSplit separator");
+    if (!sep) throw new RangeError("strSplit separator cannot be empty.");
+    return source.split(sep);
+  },
+  strJoin(separator, values) {
+    const sep = string(separator, "strJoin separator"), items = array(values, "strJoin");
+    return items.map(item => {
+      if (typeof item !== "string") throw new TypeError("strJoin values must all be strings.");
+      return item;
+    }).join(sep);
+  },
+  strReplace(value, search, replacement) {
+    const source = string(value, "strReplace"), needle = string(search, "strReplace search");
+    if (!needle) throw new RangeError("strReplace search cannot be empty.");
+    return source.split(needle).join(string(replacement, "strReplace replacement"));
+  },
+  arrayReversed(value) { return array(value, "arrayReversed").reverse(); },
+  arrayUnique(value) { return [...new Set(array(value, "arrayUnique"))]; },
+  arrayFlatten(value, depth = 1) {
+    const items = array(value, "arrayFlatten"), levels = integer(depth, "arrayFlatten depth");
+    if (levels < 0 || levels > 32) throw new RangeError("arrayFlatten depth must be between 0 and 32.");
+    const result = items.flat(levels);
+    if (result.length > 10000) throw new RangeError("arrayFlatten output limit exceeded.");
+    return result;
+  },
+
 
   arraySum(value) { return array(value, "arraySum").reduce((sum, item) => sum + finite(item, "arraySum"), 0); },
   arrayProduct(value) { return array(value, "arrayProduct").reduce((product, item) => product * finite(item, "arrayProduct"), 1); },
