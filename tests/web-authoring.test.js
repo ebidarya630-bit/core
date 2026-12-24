@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { htmlText, htmlElement, htmlRender, htmlDocument, cssRule, cssRender } from "../src/web-authoring.js";
+import {
+  coreWebVideo, coreWebAudio, coreWebDialog, coreWebSearch, coreWebDataList, coreWebOutput,
+  coreWebFieldset, coreWebLegend, coreWebOptionGroup, coreWebTableRow, coreWebTableSection,
+  coreWebTable, coreWebColumnGroup, coreWebSvgShape, coreWebSvg,
+  corePaintColor, corePaintBackground, corePaintGap, corePaintGridTemplate, corePaintGridPlacement,
+  corePaintFlexFlow, corePaintAlign, corePaintJustify, corePaintObjectFit, corePaintAspectRatio,
+  corePaintTextAlign, corePaintTextDecoration, corePaintLetterSpacing, corePaintWordSpacing,
+  corePaintWhiteSpace, corePaintTextOverflow, corePaintTransformOrigin, corePaintMotion
+} from "../src/web-authoring.js";
 
 test("renders nested HTML elements and escapes text and attributes", () => {
   const tree = htmlElement("main", { id: "app", "data-label": '"<&' }, [htmlElement("h1", {}, [htmlText("A < B & C")])]);
@@ -188,6 +197,55 @@ test("CORE layout and typography presets validate their own domains", () => {
 
 test("new CORE web and paint capabilities are in the native registry", () => {
   for (const name of ["coreWebPicture","coreWebMeter","coreWebDefinitionList","corePaintPosition","corePaintTypography","corePaintResponsive","corePaintLayer"]) {
+    assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
+  }
+});
+
+test("builds accessible media, form controls, tables, and safe SVG", () => {
+  const video = coreWebVideo("/movie.mp4", { controls: true, tracks: [coreWebTrack("/captions.vtt")] });
+  assert.match(htmlRender(video), /<video controls playsinline><source src="\/movie.mp4"><track/);
+  assert.match(htmlRender(coreWebAudio("/sound.mp3")), /<audio controls><source src="\/sound.mp3"><\/audio>/);
+  assert.match(htmlRender(coreWebDialog([htmlHeading(2, "Confirm")], { open: true })), /<dialog open><h2>Confirm<\/h2><\/dialog>/);
+  assert.match(htmlRender(coreWebSearch("Find a project")), /role="search"/);
+  assert.match(htmlRender(coreWebDataList("projects", [{value:"CORE"}])), /<datalist id="projects"><option value="CORE">CORE<\/option><\/datalist>/);
+  assert.match(htmlRender(coreWebOptionGroup("Tools", [{value:"XT"}])), /<optgroup label="Tools">/);
+  const table = coreWebTable([
+    coreWebTableSection("thead", [coreWebTableRow(["Name", "State"], {header:true})]),
+    coreWebTableSection("tbody", [coreWebTableRow(["CORE", "Active"])])
+  ]);
+  assert.match(htmlRender(table), /<thead><tr><th>Name<\/th><th>State<\/th><\/tr><\/thead>/);
+  assert.match(htmlRender(coreWebColumnGroup([1, 2])), /<colgroup><col span="1"><col span="2"><\/colgroup>/);
+  const icon = coreWebSvg([coreWebSvgShape("circle", {cx:12, cy:12, r:8, stroke:"#08FFC8"})], { "aria-label":"Status" });
+  assert.match(htmlRender(icon), /<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+  assert.throws(() => coreWebSvgShape("script"), e => e.code === "CORE_WEB_INVALID_SVG_SHAPE");
+  assert.throws(() => coreWebTableSection("tbody", [htmlElement("div")]), /coreWebTableRow/);
+});
+
+test("provides validated layout, typography, and accessible motion design presets", () => {
+  assert.deepEqual(corePaintColor("#08FFC8"), {color:"#08FFC8"});
+  assert.deepEqual(corePaintBackground("linear-gradient(90deg, #071C20, #123)"), {background:"linear-gradient(90deg, #071C20, #123)"});
+  assert.deepEqual(corePaintGap("1rem", "2rem", "3rem"), {rowGap:"2rem",columnGap:"3rem",gap:"1rem"});
+  assert.deepEqual(corePaintGridTemplate("1fr 2fr", "auto", ["main side"]), {gridTemplateColumns:"1fr 2fr",gridTemplateRows:"auto",gridTemplateAreas:'"main side"'});
+  assert.deepEqual(corePaintGridPlacement(1,2,2,1), {gridRow:"1 / span 2",gridColumn:"2"});
+  assert.deepEqual(corePaintFlexFlow("column","wrap"), {display:"flex",flexFlow:"column wrap"});
+  assert.deepEqual(corePaintAlign("center"), {alignItems:"center"});
+  assert.deepEqual(corePaintJustify("space-between"), {justifyContent:"space-between"});
+  assert.deepEqual(corePaintObjectFit("cover"), {objectFit:"cover",objectPosition:"center"});
+  assert.deepEqual(corePaintAspectRatio(16,9), {aspectRatio:"16 / 9"});
+  assert.deepEqual(corePaintTextAlign("center"), {textAlign:"center"});
+  assert.deepEqual(corePaintTextDecoration("underline"), {textDecorationLine:"underline",textDecorationStyle:"solid",textDecorationColor:"currentColor"});
+  assert.deepEqual(corePaintLetterSpacing("0.04em"), {letterSpacing:"0.04em"});
+  assert.deepEqual(corePaintWordSpacing("0.2em"), {wordSpacing:"0.2em"});
+  assert.deepEqual(corePaintWhiteSpace("pre-wrap"), {whiteSpace:"pre-wrap"});
+  assert.deepEqual(corePaintTextOverflow("ellipsis"), {overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"});
+  assert.deepEqual(corePaintTransformOrigin("left","top"), {transformOrigin:"left top 0"});
+  assert.equal(corePaintMotion("fade").reducedMotion.behavior, "minimize");
+  assert.throws(() => corePaintTextAlign("diagonal"), e => e.code === "CORE_WEB_INVALID_TEXT_ALIGN");
+  assert.throws(() => corePaintGridPlacement(0,1), e => e.code === "CORE_WEB_INVALID_GRID_PLACEMENT");
+});
+
+test("registers the 0.45 web and paint authoring vocabulary", () => {
+  for (const name of ["coreWebVideo","coreWebDialog","coreWebTable","coreWebSvg","corePaintGridTemplate","corePaintMotion","corePaintTextDecoration"]) {
     assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
   }
 });
