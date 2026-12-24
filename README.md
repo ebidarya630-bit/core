@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.6.0**
+- Current development version: **0.7.0**
 
 ## Embedded language blocks
 
@@ -57,7 +57,7 @@ def hello():
 </core>
 ```
 
-The built-in Prettier-powered registry formats HTML, CSS, JavaScript, JSX, TypeScript, TSX, JSON, YAML, Markdown, and GraphQL. Python, Rust, Java, and other languages remain unchanged until a dedicated formatter is registered with `registerMciFormatter(language, formatter)`. MCI returns `{ code, formatted, skipped }`, so unsupported or invalid blocks are reported instead of silently rewritten. `formatMci` is asynchronous and must be awaited.
+The built-in Prettier-powered registry now covers 29 language and markup formats, including HTML, Angular, Vue, Svelte, CSS, Less, SCSS, JavaScript, JSX, Flow, TypeScript, TSX, JSON, JSON5, JSONC, YAML, Markdown, MDX, GraphQL, PHP, XML, Java, Rust, Bash/Shell, Dockerfile, Properties, Solidity, SQL, and TOML. Python, Ruby, Kotlin, Swift, Go, C/C++, C#, Lua, Perl, R, Scala, Dart, Elixir, Haskell, and Assembly remain preserved until a dedicated formatter is registered with `registerMciFormatter(language, formatter)`. MCI returns `{ code, formatted, skipped }`, so unsupported or invalid blocks are reported instead of silently rewritten. `formatMci` is asynchronous and must be awaited.
 
 ```js
 import { formatMci, registerMciFormatter } from "@axt/core";
@@ -111,11 +111,12 @@ Requires Node.js 20 or newer. Run `npm test` and `npm run check`.
 2. **0.2** Initial interpreter for logic tags
 3. **0.3** Embedded-language source blocks and interoperability foundation
 4. **0.6** Prettier-powered MCI formatting for web and data languages
-5. **0.7** Design schema, DOM rendering, and CSS generation
-6. **0.8** Events, state, and browser bridges
-7. **0.9** Multi-file projects and module resolution
-8. **0.10** Package format, dependency management, and animation
-9. **1.0** CLI, diagnostics, and developer tooling
+5. **0.7** Expanded MCI formatter integrations for framework, systems, markup, and query languages
+6. **0.8** Design schema, DOM rendering, and CSS generation
+7. **0.9** Events, state, and browser bridges
+8. **0.10** Multi-file projects and module resolution
+9. **0.11** Package format, dependency management, and animation
+10. **1.0** CLI, diagnostics, and developer tooling
 
 
 Roadmap items are planned until implemented and tested.
