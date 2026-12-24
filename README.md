@@ -11,7 +11,7 @@
 
 ## GitHub Linguist recognition
 
-CORE is not yet included in GitHub Linguist. The project is preparing the grammar and documentation, but must first demonstrate independent public usage of `.xtcr` files. We will not manufacture files or inflate counts. See the [Linguist readiness checklist](docs/github-linguist-readiness.md), [usage audit](docs/github-linguist-usage-audit.md), and [real-world adoption playbook](docs/linguist-adoption-playbook.md), and [sample provenance register](docs/linguist-sample-provenance.md).
+CORE is not yet included in GitHub Linguist. Its standalone MIT-licensed TextMate grammar is published and passes the official grammar compiler; the remaining major prerequisite is sufficient independent public usage of `.xtcr` files. We will not manufacture files or inflate counts. See the [Linguist readiness checklist](docs/github-linguist-readiness.md), [usage audit](docs/github-linguist-usage-audit.md), and [real-world adoption playbook](docs/linguist-adoption-playbook.md), and [sample provenance register](docs/linguist-sample-provenance.md).
 
 ## Project profile
 
