@@ -1,0 +1,32 @@
+{
+  "name": "axt-core-textmate-grammar",
+  "displayName": "AXT CORE TextMate Grammar",
+  "description": "MIT-licensed TextMate grammar for AXT CORE (.xtcr).",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "core",
+        "aliases": [
+          "AXT CORE",
+          "CORE"
+        ],
+        "extensions": [
+          ".xtcr"
+        ],
+        "scopeName": "source.core"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "core",
+        "scopeName": "source.core",
+        "path": "./syntaxes/core.tmLanguage.json"
+      }
+    ]
+  }
+}
