@@ -7,7 +7,7 @@
 - Official extension: `.xtcr` (legacy `.core` files remain supported)
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.34.0**
+- Current development version: **0.37.0**
 
 ## GitHub Linguist recognition
 
