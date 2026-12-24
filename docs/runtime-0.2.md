@@ -16,7 +16,7 @@
   <let name="count" value="{{ 2 + 3 }}"/>
   <const name="limit" value="10"/>
   <set name="count" value="{{ count * 2 }}"/>
-  <array name="scores"><item value="10"/><item value="20"/></array>
+  <array name="scores"><item value="{{ 10 }}"/><item value="{{ 20 }}"/></array>
   <object name="user"><property name="name" value="Ava"/></object>
 </core>
 ```
@@ -31,9 +31,9 @@
 ```xml
 <core>
   <function name="add"><param name="a"/><param name="b"/><return value="{{ a + b }}"/></function>
-  <call name="add" result="answer"><arg value="20"/><arg value="22"/></call>
+  <call name="add" result="answer"><arg value="{{ 20 }}"/><arg value="{{ 22 }}"/></call>
   <if test="{{ answer == 42 }}"><then><emit value="CORE works"/></then><else><emit value="Try again"/></else></if>
-  <repeat count="3"><emit value="{{ index }}"/></repeat>
+  <repeat count="{{ 3 }}"><emit value="{{ index }}"/></repeat>
   <for each="score" in="{{ scores }}"><emit value="{{ score }}"/></for>
 </core>
 ```
