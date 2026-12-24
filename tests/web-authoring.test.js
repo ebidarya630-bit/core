@@ -448,7 +448,7 @@ test("CORE adds typed custom properties, scoped CSS, and starting-style rules", 
   assert.match(property, /inherits: false/);
   assert.match(property, /initial-value: 0/);
   const rule = cssRule(".card", { opacity: 1, transform: "translateY(0)" });
-  assert.match(corePaintScope(".panel", ".panel-end", [rule]), /@scope \\(.panel\\) to \\(.panel-end\\)/);
+  assert.ok(corePaintScope(".panel", ".panel-end", [rule]).includes("@scope (.panel) to (.panel-end)"));
   assert.match(corePaintStartingStyle([rule]), /@starting-style/);
   assert.throws(() => corePaintProperty("progress", "<number>", false, 0), e => e.code === "CORE_WEB_INVALID_PROPERTY_NAME");
   assert.throws(() => corePaintProperty("--bad", "<script>", false, "x"), e => e.code === "CORE_WEB_INVALID_PROPERTY_SYNTAX");
