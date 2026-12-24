@@ -1,6 +1,6 @@
 {
   "name": "@axt/core",
-  "version": "0.53.0",
+  "version": "0.54.0",
   "description": "The AXT CORE tag-based programming language, runtime, formatter, and native web platform.",
   "type": "module",
   "main": "./src/index.js",
