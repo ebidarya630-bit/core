@@ -37,7 +37,7 @@ CORE is an independent language, not a Python interpreter. The APIs below use CO
 - **Dictionaries:** has, keys, values, entries, pop-with-rest, and clear.
 - **Structured data:** JSON parse/stringify with defensive copying; CSV parse/stringify and header-based object conversion.
 - **Regular expressions:** test, first match, find-all, replace, with pattern length and result-count limits plus rejection of selected risky constructs.
-- **Dates and time:** current UTC timestamp, parse, epoch milliseconds, ISO conversion, and UTC date parts.
+- **Dates and time:** current UTC timestamp, parse, epoch milliseconds, ISO conversion, and UTC date parts.\n- **Paths:** platform-neutral POSIX normalization, joining, splitting, basename/dirname, extensions/stems, absolute checks, relative paths, and containment checks. These are pure string utilities and do not access the filesystem.
 - **Explicit iterators:** create, next, and bounded collect over finite arrays.
 - **Random, itertools, and collections:** reproducible random helpers, bounded combinatorics, counters, deque-style transforms, binary search, and min-heaps.
 
