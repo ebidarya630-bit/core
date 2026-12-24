@@ -22,6 +22,6 @@ test("CORE TextMate grammar and editor snippets are valid JSON", async () => {
 test("CORE Mint theme uses the official mint accent", async () => {
   const theme = await readJson("../vscode-extension/themes/core-mint-color-theme.json");
   assert.equal(theme.name, "CORE Mint");
-  assert.equal(theme.colors["editor.cursor.foreground"], "#08FFC8");
+  assert.equal(theme.colors["editorCursor.foreground"], "#08FFC8");
   assert.equal(theme.colors["statusBar.background"], "#08FFC8");
 });
