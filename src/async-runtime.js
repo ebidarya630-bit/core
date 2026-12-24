@@ -76,7 +76,7 @@ export class AsyncCoreRuntime extends CoreRuntime {
       if (!descriptor || !Object.hasOwn(descriptor, "value")) throw new CoreRuntimeError("Initial variables cannot contain accessor properties.", null, "CORE_UNSAFE_HOST_VALUE");
       env.declare(key, descriptor.value);
     }
-    this.steps = 0; this.output = []; this.callDepth = 0; this.loopDepth = 0; this.exportNames = new Set();
+    this.steps = 0; this.output = []; this.callDepth = 0; this.callStack = []; this.loopDepth = 0; this.exportNames = new Set();
     await this.executeChildrenAsync(root.children, env);
     const exports = Object.create(null);
     for (const name of this.exportNames) exports[name] = env.get(name);
