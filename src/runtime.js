@@ -1,4 +1,5 @@
 import { parse } from "./parser.js";
+import { validate } from "./validator.js";
 import { parseTemplate, evaluateTemplate } from "./template.js";
 
 export class CoreRuntimeError extends Error {
@@ -42,15 +43,19 @@ export class CoreRuntime {
     this.hostFunctions = Object.assign(Object.create(null), options.functions ?? {});
     this.steps = 0;
     this.output = [];
+    this.callDepth = 0;
   }
   evaluate(sourceOrAst, initialVariables = {}) {
     const ast = typeof sourceOrAst === "string" ? parse(sourceOrAst) : sourceOrAst;
+    const validation = validate(ast);
+    if (!validation.valid) throw new CoreRuntimeError(validation.errors.map(error => error.message).join(" "));
     const root = ast.children.find(node => node.type === "Element" && node.name === "core");
     if (!root) throw new CoreRuntimeError("A <core> root element is required.");
     const env = new Environment();
     for (const [key, value] of Object.entries(initialVariables)) env.declare(key, value);
     this.steps = 0;
     this.output = [];
+    this.callDepth = 0;
     this.executeChildren(root.children, env);
     return { variables: env.values(), output: [...this.output], steps: this.steps };
   }
@@ -153,8 +158,10 @@ export class CoreRuntime {
       }
       return last;
     }
-    if (name === "return")
+    if (name === "return") {
+      if (this.callDepth === 0) throw new CoreRuntimeError("<return> can only be used inside a function.", node);
       return { __coreReturn: true, value: attr(node, "value") === undefined ? undefined : this.value(attr(node, "value"), env, node) };
+    }
     if (name === "call") {
       const fn = env.get(attr(node, "name"));
       const args = children(node).filter(child => child.name === "arg")
@@ -177,8 +184,13 @@ export class CoreRuntime {
       throw new CoreRuntimeError("Function expected " + fn.params.length + " arguments but received " + args.length + ".");
     const scope = new Environment(fn.closure);
     fn.params.forEach((key, index) => scope.declare(key, args[index], true));
-    const result = this.executeChildren(fn.body, scope);
-    return result?.__coreReturn === true ? result.value : undefined;
+    this.callDepth++;
+    try {
+      const result = this.executeChildren(fn.body, scope);
+      return result?.__coreReturn === true ? result.value : undefined;
+    } finally {
+      this.callDepth--;
+    }
   }
 }
 
