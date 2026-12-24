@@ -107,7 +107,7 @@ CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, funct
 ```
 ## Error handling (0.11.0)
 
-CORE supports structured error handling with `<try>`, `<catch name="error">`, and `<throw value="..."/>`. Put a `<catch>` directly inside its `<try>`. A thrown value becomes a `CoreRuntimeError` with code `CORE_USER_THROW` and is available as `error.value`; `error.message` and `error.code` are also available. Runtime errors and host-function errors can be caught too. The catch variable is immutable and scoped to the catch branch. If no catch branch exists, the error propagates to the host.
+CORE supports structured error handling with `<try>`, `<catch name="error">`, and `<throw value="..."/>`. Place `<catch>` immediately after the closing `</try>` tag. A thrown value becomes a `CoreRuntimeError` with code `CORE_USER_THROW` and is available as `error.value`; `error.message` and `error.code` are also available. Runtime errors and host-function errors can be caught too. The catch variable is immutable and scoped to the catch branch. If no catch branch exists, the error propagates to the host.
 
 ```xml
 <core>
