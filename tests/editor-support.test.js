@@ -41,3 +41,23 @@ test("published language documentation identifies .xtcr as primary", async () =>
   assert.match(spec, /Legacy extension:\*\* `\.core`/);
   assert.ok(migration.includes("official file extension is **`.xtcr`**"));
 });
+
+test("TextMate grammar local includes resolve to defined repository rules", async () => {
+  const grammar = await readJson("../vscode-extension/syntaxes/core.tmLanguage.json");
+  const references = [];
+  const visit = value => {
+    if (!value || typeof value !== "object") return;
+    if (typeof value.include === "string" && value.include.startsWith("#")) {
+      references.push(value.include.slice(1));
+    }
+    for (const child of Object.values(value)) {
+      if (Array.isArray(child)) child.forEach(visit);
+      else if (child && typeof child === "object") visit(child);
+    }
+  };
+  visit(grammar.patterns);
+  visit(grammar.repository);
+  for (const reference of references) {
+    assert.ok(Object.hasOwn(grammar.repository, reference), `Undefined grammar include: #${reference}`);
+  }
+});
