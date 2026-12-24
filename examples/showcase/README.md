@@ -1,46 +1,65 @@
 # CORE Showcase Applications
 
-This directory contains distinct browser demos written as **AXT CORE** documents with the `.xtcr` extension.
+This directory contains **52 distinct browser demos** written as AXT CORE documents with the `.xtcr` extension.
 
-Each project uses CORE's supported web bridge: `<html>`, `<css>`, and `<javascript>` blocks. They are maintained as runnable examples, starter projects, and regression fixtures.
+Each project uses CORE's browser bridge with `<html>`, `<css>`, and `<javascript>` blocks. The demos cover calculators, text tools, planning utilities, color tools, games, and learning aids.
 
 ## Applications
 
 | Project | What it demonstrates |
 |---|---|
+| [Age Calculator](age-calculator.xtcr) | Years and months from a birth date |
+| [Aspect Ratio Calculator](aspect-ratio.xtcr) | Simplifying image and screen dimensions |
+| [Number Base Converter](base-converter.xtcr) | Binary, octal, decimal, and hexadecimal |
+| [Binary Number Explorer](binary-clock.xtcr) | Decimal, binary, octal, and hexadecimal values |
+| [BMI Calculator](bmi-calculator.xtcr) | A simple metric calculation with context |
 | [Calculator](calculator.xtcr) | Arithmetic and keyboard controls |
-| [Task Board](todo-list.xtcr) | Dynamic lists and completion state |
-| [Stopwatch](stopwatch.xtcr) | Timing and lap records |
-| [Focus Timer](pomodoro.xtcr) | Focus and break countdowns |
-| [Unit Converter](unit-converter.xtcr) | Metric and imperial conversions |
-| [Tip & Split](tip-splitter.xtcr) | Tip and bill splitting |
-| [Quick Quiz](quiz.xtcr) | Multiple-choice scoring |
-| [Color Studio](color-studio.xtcr) | Palette generation |
-| [Typing Sprint](typing-test.xtcr) | Typing speed and accuracy |
-| [Number Guess](number-guess.xtcr) | Number guessing game |
-| [Expense Tracker](expense-tracker.xtcr) | Expense entries and totals |
-| [Memory Match](memory-match.xtcr) | Matching game and game state |
-| [Password Maker](password-maker.xtcr) | Random password generation |
-| [Markdown Preview](markdown-preview.xtcr) | Text editing and safe preview rendering |
 | [Mini Calendar](calendar.xtcr) | Month navigation and date selection |
-| [World Clock](world-clock.xtcr) | Time-zone aware clock |
-| [BMI Calculator](bmi-calculator.xtcr) | Metric BMI calculation |
-| [Text Analyzer](text-counter.xtcr) | Character, word, and sentence counts |
-| [Habit Tracker](habit-tracker.xtcr) | Daily habit checklist |
-| [Random Picker](random-picker.xtcr) | Random selection from a list |
-| [Dice Roller](dice-roller.xtcr) | Random dice rolls |
-| [Countdown Timer](stopwatch-countdown.xtcr) | Configurable countdown |
-| [Reading List](reading-list.xtcr) | Read/unread item tracking |
-| [Recipe Scaler](recipe-scaler.xtcr) | Ingredient quantity scaling |
-| [Flashcards](flashcards.xtcr) | Question-and-answer study cards |
-| [Daily Planner](pomodoro-planner.xtcr) | Time-sorted daily plan |
-| [Grade Calculator](grade-calculator.xtcr) | Weighted score calculations |
-| [Number Base Converter](base-converter.xtcr) | Binary, octal, decimal, hexadecimal |
-| [Gradient Lab](gradient-lab.xtcr) | CSS gradient builder |
-| [Counter Lab](counter-lab.xtcr) | Increment, decrement, custom step |
+| [Text Case Converter](case-converter.xtcr) | Uppercase, lowercase, and title case |
+| [RGB Color Mixer](color-mixer.xtcr) | Live RGB and hexadecimal color mixing |
+| [Color Studio](color-studio.xtcr) | Palette generation |
+| [Counter Lab](counter-lab.xtcr) | Increment, decrement, and custom steps |
 | [Percentage Toolkit](currency-math.xtcr) | Percentage and discount calculations |
+| [Decision Picker](decision-wheel.xtcr) | Random choice from a custom list |
+| [Dice Roller](dice-roller.xtcr) | Random dice rolls |
+| [Discount Calculator](discount-calculator.xtcr) | Savings and final price calculation |
+| [Expense Tracker](expense-tracker.xtcr) | Expense entries and totals |
+| [Fibonacci Explorer](fibonacci-lab.xtcr) | Generate a sequence of Fibonacci numbers |
+| [Flashcards](flashcards.xtcr) | Question-and-answer study cards |
+| [Grade Calculator](grade-calculator.xtcr) | Weighted score calculations |
+| [Gradient Lab](gradient-lab.xtcr) | CSS gradient builder |
+| [Habit Tracker](habit-tracker.xtcr) | Daily habit checklist |
+| [JSON Formatter](json-pretty.xtcr) | Validate and pretty-print JSON |
+| [Loan Planner](loan-planner.xtcr) | Estimate monthly loan payments |
+| [Markdown Preview](markdown-preview.xtcr) | Text editing and safe preview rendering |
+| [Meeting Agenda Builder](meeting-agenda.xtcr) | Timed agenda items and duration totals |
+| [Memory Match](memory-match.xtcr) | Matching game and game state |
 | [Morse Translator](morse-translator.xtcr) | Text and Morse conversion |
-| [Contrast Checker](palette-contrast.xtcr) | Estimated WCAG color contrast |
+| [Number Guess](number-guess.xtcr) | Number guessing game |
+| [Password Maker](password-maker.xtcr) | Random password generation |
+| [Daily Planner](pomodoro-planner.xtcr) | Time-sorted daily plan |
+| [Focus Timer](pomodoro.xtcr) | Focus and break countdowns |
+| [Prime Number Checker](prime-checker.xtcr) | Test whether an integer is prime |
+| [Quick Quiz](quiz.xtcr) | Multiple-choice scoring |
+| [Random Picker](random-picker.xtcr) | Random selection from a list |
+| [Random Team Splitter](random-team.xtcr) | Shuffle participants into balanced teams |
+| [Reading List](reading-list.xtcr) | Read/unread item tracking |
+| [Reading Progress Bar](reading-progress.xtcr) | Book page progress and remaining pages |
+| [Recipe Scaler](recipe-scaler.xtcr) | Ingredient quantity scaling |
+| [Shopping Checklist](shopping-checklist.xtcr) | Interactive checked and unchecked items |
+| [URL Slug Maker](slug-maker.xtcr) | Create URL-friendly slugs from titles |
+| [Countdown Timer](stopwatch-countdown.xtcr) | Configurable countdown |
+| [Stopwatch](stopwatch.xtcr) | Timing and lap records |
+| [Text Analyzer](text-counter.xtcr) | Character, word, and sentence counts |
+| [Text Length Comparator](text-diff.xtcr) | Compare character counts of two texts |
+| [UTC Offset Helper](timezone-offset.xtcr) | Convert a UTC offset to local display time |
+| [Tip & Split](tip-splitter.xtcr) | Tip and bill splitting |
+| [Task Board](todo-list.xtcr) | Dynamic lists and completion state |
+| [Typing Sprint](typing-test.xtcr) | Typing speed and accuracy |
+| [Unit Converter](unit-converter.xtcr) | Metric and imperial conversions |
+| [Unit Price Comparator](unit-price.xtcr) | Compare prices per unit |
+| [Word Frequency](word-frequency.xtcr) | Count and rank words in text |
+| [World Clock](world-clock.xtcr) | Time-zone aware clock |
 
 ## Run a demo
 
@@ -55,6 +74,6 @@ Save the output as an HTML file and open it in a modern browser. Replace the sou
 
 ## Scope and language support
 
-The current browser bridge compiles HTML, CSS, and JavaScript blocks. It does not execute Python, Rust, Java, or other preserved foreign-language blocks.
+The current browser bridge compiles embedded HTML, CSS, and JavaScript blocks. It does not execute Python, Rust, Java, or other preserved foreign-language blocks.
 
-These repository-owned examples are useful project material, but they are **not independent third-party adoption evidence** for GitHub Linguist. Independent projects must be created and maintained by their respective authors.
+These examples are maintained in the CORE repository as starter projects and regression fixtures. They are **not independent third-party adoption evidence** for GitHub Linguist. Linguist adoption requires independent projects created and maintained by their respective authors.
