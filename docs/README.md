@@ -8,7 +8,7 @@ Welcome to the documentation hub for **AXT CORE**, AXT's tag-based programming l
 2. [Project profile](project-profile.md) — language identity, goals, current capabilities, and proposed GitHub language-bar color.
 3. [Language specification](language-spec-0.1.md) — document structure, syntax, expressions, and public API.
 4. [Runtime specification](runtime-0.2.md) — variables, functions, control flow, execution limits, and runtime behavior.
-5. [CORE Standard Library: Python-inspired foundation](standard-library-python.md) — the general-purpose language and standard-library inventory, current APIs, and roadmap.
+5. [CORE Standard Library and General-purpose Language Systems](standard-library-python.md) — the general-purpose language and standard-library inventory, current APIs, and roadmap.
 6. [MCI formatter guide](mci.md) — format CORE and supported embedded-language blocks.
 6. [Repository family map](repositories.md) — which repository contains the language, programs, and editor tooling.
 
