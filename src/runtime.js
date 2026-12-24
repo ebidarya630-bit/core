@@ -1,0 +1,187 @@
+import { parse } from "./parser.js";
+import { parseTemplate, evaluateTemplate } from "./template.js";
+
+export class CoreRuntimeError extends Error {
+  constructor(message, node = null) {
+    super("CORE runtime error at offset " + (node?.loc?.offset ?? 0) + ": " + message);
+    this.name = "CoreRuntimeError";
+    this.offset = node?.loc?.offset ?? 0;
+  }
+}
+
+class Environment {
+  constructor(parent = null) { this.parent = parent; this.bindings = new Map(); }
+  declare(name, value, constant = false) {
+    if (!name || this.bindings.has(name)) throw new CoreRuntimeError("Duplicate or empty declaration '" + name + "'.");
+    this.bindings.set(name, { value, constant });
+  }
+  resolve(name) {
+    if (this.bindings.has(name)) return this;
+    if (this.parent) return this.parent.resolve(name);
+    throw new ReferenceError("Unknown CORE variable '" + name + "'.");
+  }
+  get(name) { return this.resolve(name).bindings.get(name).value; }
+  set(name, value) {
+    const binding = this.resolve(name).bindings.get(name);
+    if (binding.constant) throw new CoreRuntimeError("Cannot assign to constant '" + name + "'.");
+    binding.value = value;
+  }
+  values() {
+    const result = this.parent ? this.parent.values() : Object.create(null);
+    for (const [name, binding] of this.bindings) result[name] = binding.value;
+    return result;
+  }
+}
+
+const children = node => node.children.filter(child => child.type === "Element");
+const attr = (node, key) => Object.hasOwn(node.attributes, key) ? node.attributes[key] : undefined;
+
+export class CoreRuntime {
+  constructor(options = {}) {
+    this.maxSteps = options.maxSteps ?? 10000;
+    this.hostFunctions = Object.assign(Object.create(null), options.functions ?? {});
+    this.steps = 0;
+    this.output = [];
+  }
+  evaluate(sourceOrAst, initialVariables = {}) {
+    const ast = typeof sourceOrAst === "string" ? parse(sourceOrAst) : sourceOrAst;
+    const root = ast.children.find(node => node.type === "Element" && node.name === "core");
+    if (!root) throw new CoreRuntimeError("A <core> root element is required.");
+    const env = new Environment();
+    for (const [key, value] of Object.entries(initialVariables)) env.declare(key, value);
+    this.steps = 0;
+    this.output = [];
+    this.executeChildren(root.children, env);
+    return { variables: env.values(), output: [...this.output], steps: this.steps };
+  }
+  tick(node) {
+    if (++this.steps > this.maxSteps) throw new CoreRuntimeError("Execution step limit exceeded.", node);
+  }
+  context(env) {
+    const functions = Object.assign(Object.create(null), this.hostFunctions);
+    for (let scope = env; scope; scope = scope.parent) {
+      for (const [key, binding] of scope.bindings) {
+        if (typeof binding.value === "function") functions[key] = binding.value;
+        if (binding.value?.__coreFunction === true) functions[key] = (...args) => this.invoke(binding.value, args);
+      }
+    }
+    return { variables: env.values(), functions };
+  }
+  value(source, env, node) {
+    if (source === undefined) throw new CoreRuntimeError("Missing required value attribute.", node);
+    try { return evaluateTemplate(parseTemplate(source), this.context(env)); }
+    catch (error) { throw new CoreRuntimeError(error.message, node); }
+  }
+  executeChildren(nodes, env) {
+    let last;
+    for (const node of nodes) {
+      if (node.type !== "Element") continue;
+      last = this.execute(node, env);
+      if (last?.__coreReturn === true) return last;
+    }
+    return last;
+  }
+  execute(node, env) {
+    this.tick(node);
+    const name = node.name;
+    if (name === "let" || name === "const") {
+      const key = attr(node, "name");
+      env.declare(key, this.value(attr(node, "value"), env, node), name === "const");
+      return env.get(key);
+    }
+    if (name === "set") {
+      const key = attr(node, "name");
+      env.set(key, this.value(attr(node, "value"), env, node));
+      return env.get(key);
+    }
+    if (name === "array") {
+      const values = children(node).filter(child => child.name === "item")
+        .map(child => this.value(attr(child, "value"), env, child));
+      env.declare(attr(node, "name"), values);
+      return values;
+    }
+    if (name === "object") {
+      const value = Object.create(null);
+      for (const property of children(node).filter(child => child.name === "property")) {
+        const key = attr(property, "name");
+        if (!key || ["__proto__", "prototype", "constructor"].includes(key))
+          throw new CoreRuntimeError("Invalid or forbidden object property name.", property);
+        if (Object.hasOwn(value, key)) throw new CoreRuntimeError("Duplicate object property '" + key + "'.", property);
+        value[key] = this.value(attr(property, "value"), env, property);
+      }
+      env.declare(attr(node, "name"), value);
+      return value;
+    }
+    if (name === "function") {
+      const key = attr(node, "name");
+      const params = children(node).filter(child => child.name === "param").map(child => attr(child, "name"));
+      if (!key || params.some(param => !param) || new Set(params).size !== params.length)
+        throw new CoreRuntimeError("Function name and unique non-empty parameter names are required.", node);
+      env.declare(key, { __coreFunction: true, params, body: node.children, closure: env }, true);
+      return;
+    }
+    if (name === "if") {
+      const branchName = this.value(attr(node, "test"), env, node) ? "then" : "else";
+      const branch = children(node).find(child => child.name === branchName);
+      return branch ? this.executeChildren(branch.children, new Environment(env)) : undefined;
+    }
+    if (name === "for") {
+      const key = attr(node, "each");
+      const list = this.value(attr(node, "in"), env, node);
+      if (!key || !Array.isArray(list)) throw new CoreRuntimeError("<for> requires each and an array-valued in attribute.", node);
+      let last;
+      for (const item of list) {
+        this.tick(node);
+        const scope = new Environment(env);
+        scope.declare(key, item, true);
+        last = this.executeChildren(node.children, scope);
+        if (last?.__coreReturn === true) return last;
+      }
+      return last;
+    }
+    if (name === "repeat") {
+      const count = this.value(attr(node, "count"), env, node);
+      if (!Number.isInteger(count) || count < 0 || count > this.maxSteps)
+        throw new CoreRuntimeError("<repeat> count must be a non-negative integer within the execution limit.", node);
+      let last;
+      for (let index = 0; index < count; index++) {
+        this.tick(node);
+        const scope = new Environment(env);
+        scope.declare("index", index, true);
+        last = this.executeChildren(node.children, scope);
+        if (last?.__coreReturn === true) return last;
+      }
+      return last;
+    }
+    if (name === "return")
+      return { __coreReturn: true, value: attr(node, "value") === undefined ? undefined : this.value(attr(node, "value"), env, node) };
+    if (name === "call") {
+      const fn = env.get(attr(node, "name"));
+      const args = children(node).filter(child => child.name === "arg")
+        .map(child => this.value(attr(child, "value"), env, child));
+      const result = this.invoke(fn, args);
+      if (attr(node, "result")) env.declare(attr(node, "result"), result);
+      return result;
+    }
+    if (name === "emit") {
+      const result = this.value(attr(node, "value"), env, node);
+      this.output.push(result);
+      return result;
+    }
+    // Visual elements remain inert until the DOM renderer is implemented.
+    return undefined;
+  }
+  invoke(fn, args) {
+    if (!fn || fn.__coreFunction !== true) throw new CoreRuntimeError("Attempted to call a value that is not a CORE function.");
+    if (args.length !== fn.params.length)
+      throw new CoreRuntimeError("Function expected " + fn.params.length + " arguments but received " + args.length + ".");
+    const scope = new Environment(fn.closure);
+    fn.params.forEach((key, index) => scope.declare(key, args[index], true));
+    const result = this.executeChildren(fn.body, scope);
+    return result?.__coreReturn === true ? result.value : undefined;
+  }
+}
+
+export function run(source, options = {}) {
+  return new CoreRuntime(options).evaluate(source, options.variables ?? {});
+}
