@@ -105,6 +105,35 @@ function randomUnit(seed) {
   state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
   return (state >>> 0) / 4294967296;
 }
+const normalizePosixPath = (value, label) => {
+  const input = text(value, label);
+  if (input.includes("\\0")) throw new TypeError("Paths cannot contain null bytes.");
+  const absolute = input.startsWith("/");
+  const parts = [];
+  for (const part of input.split("/")) {
+    if (!part || part === ".") continue;
+    if (part === "..") {
+      if (parts.length && parts[parts.length - 1] !== "..") parts.pop();
+      else if (!absolute) parts.push("..");
+    } else parts.push(part);
+  }
+  const result = (absolute ? "/" : "") + parts.join("/");
+  return result || (absolute ? "/" : ".");
+};
+const thisPathBasename = value => {
+  const path = normalizePosixPath(value, "pathBasename");
+  return path === "/" ? "/" : path.slice(path.lastIndexOf("/") + 1);
+};
+const thisPathDirname = value => {
+  const path = normalizePosixPath(value, "pathDirname");
+  if (path === "/") return "/";
+  const index = path.lastIndexOf("/");
+  return index < 0 ? "." : index === 0 ? "/" : path.slice(0, index);
+};
+const thisPathExtname = value => {
+  const base = thisPathBasename(value), index = base.lastIndexOf(".");
+  return base === "/" || index <= 0 ? "" : base.slice(index);
+};
 export const CORE_STANDARD_LIBRARY = Object.freeze({
   mathComb(n, r) {
     n = safeInteger(n, "mathComb"); r = safeInteger(r, "mathComb");
@@ -179,21 +208,7 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
   regexFindAll(pattern, value, flags = "") { const re=makeRegex(pattern,flags.includes("g")?flags:flags+"g"); const s=text(value,"regexFindAll value"), out=[]; let m; while((m=re.exec(s))!==null){out.push({match:m[0],groups:m.slice(1),index:m.index}); if(!m[0]) re.lastIndex++; if(out.length>10000) throw new RangeError("Regex result limit exceeded.");} return out; },
   regexReplace(pattern, value, replacement, flags = "") { return text(value,"regexReplace value").replace(makeRegex(pattern,flags),text(replacement,"regexReplace replacement")); },
 
-  pathNormalize(value) {
-    const input = text(value, "pathNormalize");
-    if (input.includes("\\0")) throw new TypeError("Paths cannot contain null bytes.");
-    const absolute = input.startsWith("/");
-    const parts = [];
-    for (const part of input.split("/")) {
-      if (!part || part === ".") continue;
-      if (part === "..") {
-        if (parts.length && parts[parts.length - 1] !== "..") parts.pop();
-        else if (!absolute) parts.push("..");
-      } else parts.push(part);
-    }
-    const result = (absolute ? "/" : "") + parts.join("/");
-    return result || (absolute ? "/" : ".");
-  },
+  pathNormalize(value) { return normalizePosixPath(value, "pathNormalize"); },
   pathJoin(...values) {
     if (!values.length) return ".";
     let joined = "";
@@ -203,15 +218,15 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
       if (part.startsWith("/")) joined = part;
       else if (part) joined = joined ? joined.replace(/\\/+$/, "") + "/" + part : part;
     }
-    return this.pathNormalize(joined || ".");
+    return normalizePosixPath(joined || ".", "pathJoin");
   },
   pathBasename(value) {
-    let path = this.pathNormalize(value);
+    const path = normalizePosixPath(value, "pathBasename");
     if (path === "/") return "/";
     return path.slice(path.lastIndexOf("/") + 1);
   },
   pathDirname(value) {
-    const path = this.pathNormalize(value);
+    const path = normalizePosixPath(value, "pathDirname");
     if (path === "/") return "/";
     const index = path.lastIndexOf("/");
     if (index < 0) return ".";
@@ -219,19 +234,19 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
     return path.slice(0, index);
   },
   pathExtname(value) {
-    const base = this.pathBasename(value);
+    const base = thisPathBasename(value);
     if (base === "/" || base === "." || base === "..") return "";
     const index = base.lastIndexOf(".");
     return index <= 0 ? "" : base.slice(index);
   },
   pathStem(value) {
-    const base = this.pathBasename(value), ext = this.pathExtname(value);
+    const base = thisPathBasename(value), ext = thisPathExtname(value);
     return ext ? base.slice(0, -ext.length) : base;
   },
   pathIsAbsolute(value) { return text(value, "pathIsAbsolute").startsWith("/"); },
-  pathSplit(value) { return [this.pathDirname(value), this.pathBasename(value)]; },
+  pathSplit(value) { return [thisPathDirname(value), thisPathBasename(value)]; },
   pathRelative(from, to) {
-    const a = this.pathNormalize(from), b = this.pathNormalize(to);
+    const a = normalizePosixPath(from, "pathRelative"), b = normalizePosixPath(to, "pathRelative");
     if (a.startsWith("/") !== b.startsWith("/")) throw new RangeError("pathRelative requires paths with the same absolute/relative form.");
     const left = a.split("/").filter(Boolean), right = b.split("/").filter(Boolean);
     let common = 0;
@@ -240,7 +255,7 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
     return result || ".";
   },
   pathIsWithin(parent, candidate) {
-    const base = this.pathNormalize(parent), target = this.pathNormalize(candidate);
+    const base = normalizePosixPath(parent, "pathIsWithin"), target = normalizePosixPath(candidate, "pathIsWithin");
     if (base.startsWith("/") !== target.startsWith("/")) return false;
     return base === target || (base === "/" ? target.startsWith("/") : target.startsWith(base + "/"));
   },
