@@ -1,3 +1,10 @@
+## 0.41.0 - Native HTML and CSS foundations
+
+- Added immutable structured HTML nodes, safe text and attribute escaping, boolean attributes, void-element validation, and HTML5 document generation.
+- Added structured CSS rules, camelCase property normalization, CSS serialization, and basic injection guards.
+- Added regression tests and documentation for the first native HTML/CSS authoring APIs.
+- These APIs are host-library primitives; direct XTCR syntax integration and the `<imp...>` module loader remain future work.
+
 ## 0.40.0 - Native web platform kernel
 
 - Added URL parsing and query parameter utilities.
