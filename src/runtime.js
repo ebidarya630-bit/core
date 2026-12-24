@@ -57,7 +57,19 @@ export class CoreRuntime {
     this.output = [];
     this.callDepth = 0;
     this.executeChildren(root.children, env);
-    return { variables: env.values(), output: [...this.output], steps: this.steps };
+    return { variables: env.values(), output: [...this.output], foreignBlocks: this.collectForeignBlocks(root), steps: this.steps };
+  }
+  collectForeignBlocks(node) {
+    const blocks = [];
+    const visit = current => {
+      if (current.type === "ForeignBlock") {
+        blocks.push({ language: current.language, code: current.code, attributes: { ...current.attributes }, offset: current.loc.offset });
+        return;
+      }
+      if (Array.isArray(current.children)) current.children.forEach(visit);
+    };
+    visit(node);
+    return blocks;
   }
   tick(node) {
     if (++this.steps > this.maxSteps) throw new CoreRuntimeError("Execution step limit exceeded.", node);
