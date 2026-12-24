@@ -483,7 +483,16 @@ export class CoreRuntime {
         try { return parseCoreType(attr(node, "returnType")); }
         catch (error) { throw new CoreRuntimeError(error.message, node, "CORE_INVALID_TYPE"); }
       })();
-      env.declare(key, { __coreFunction: true, params, paramTypes, returnType, body: node.children, closure: env }, true);
+      let callable = { __coreFunction: true, params, paramTypes, returnType, body: node.children, closure: env };
+      const decoratorName = attr(node, "decorator");
+      if (decoratorName !== undefined) {
+        const decorator = env.get(decoratorName);
+        if (!decorator || decorator.__coreFunction !== true || decorator.params.length !== params.length + 1) {
+          throw new CoreRuntimeError("Decorator '" + decoratorName + "' must be a CORE function accepting the original function followed by every target parameter.", node, "CORE_INVALID_DECORATOR");
+        }
+        callable = { __coreFunction: true, __coreDecorated: true, params, paramTypes, returnType, original: callable, decorator };
+      }
+      env.declare(key, callable, true);
       return;
     }
     if (name === "throw") {
@@ -596,6 +605,7 @@ export class CoreRuntime {
     if (this.callDepth >= this.maxCallDepth) {
       throw new CoreRuntimeError("Maximum function call depth exceeded.", null, "CORE_CALL_DEPTH_LIMIT");
     }
+    if (fn.__coreDecorated === true) return this.invoke(fn.decorator, [fn.original, ...args]);
     const scope = new Environment(fn.closure);
     fn.params.forEach((key, index) => scope.declare(key, args[index], true, fn.paramTypes?.[index] ?? null));
     this.callDepth++;
