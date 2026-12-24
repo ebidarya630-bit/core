@@ -1,4 +1,5 @@
 import { tokenize, CoreSyntaxError } from "./lexer.js";
+import { parseTemplate } from "./template.js";
 
 export { CoreSyntaxError };
 
@@ -28,6 +29,9 @@ export function parse(source) {
         currentChildren().push({
           type: "Text",
           value: token.value,
+          ...(token.value.includes("{{") || token.value.includes("\\\\{{")
+            ? { template: parseTemplate(token.value) }
+            : {}),
           loc: { offset: token.start }
         });
       }
@@ -47,10 +51,17 @@ export function parse(source) {
       const attributes = Object.fromEntries(
         token.attributes.map(({ name, value }) => [name, value])
       );
+      const attributeTemplates = {};
+      for (const [name, value] of Object.entries(attributes)) {
+        if (value.includes("{{") || value.includes("\\\\{{")) {
+          attributeTemplates[name] = parseTemplate(value);
+        }
+      }
       const node = {
         type: "Element",
         name: token.value,
         attributes,
+        ...(Object.keys(attributeTemplates).length ? { attributeTemplates } : {}),
         children: [],
         selfClosing: token.selfClosing,
         loc: { offset: token.start }
