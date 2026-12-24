@@ -125,7 +125,7 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   corePaintFontFamily, corePaintFontWeight, corePaintLineHeight, corePaintTextTransform, corePaintTextIndent, corePaintListStyle, corePaintBorderStyle, corePaintBoxSizing, corePaintObjectPosition, corePaintScrollBehavior, corePaintPointerEvents, corePaintUserSelect, corePaintVisibility, corePaintZIndex, corePaintOutlineOffset,
   coreWebTableCell, coreWebTableHeaderCell, coreWebTableCaption, coreWebTableHead, coreWebTableBody, coreWebTableFoot, coreWebDataTable, coreWebAbbreviation, coreWebKeyboard, coreWebSample, coreWebVariable, coreWebRuby, coreWebWordBreak, coreWebLineBreak,
   corePaintFlexBasis, corePaintFlexGrow, corePaintFlexShrink, corePaintFlexOrder, corePaintAlignSelf, corePaintJustifySelf, corePaintPlaceItems, corePaintGridAutoRows, corePaintGridAutoColumns, corePaintGridTemplateAreas, corePaintPlaceContent,
-  coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation
+  coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation, corePaintProperty, corePaintScope, corePaintStartingStyle
 });
 
 
@@ -1175,4 +1175,33 @@ export function corePaintPlaceContent(align="normal",justify=align) {
   const allowed=["normal","start","end","center","stretch","space-between","space-around","space-evenly","baseline"];
   if(!allowed.includes(align)||!allowed.includes(justify)) throw new CoreWebAuthoringError("Invalid place-content values.","CORE_WEB_INVALID_PLACE_CONTENT");
   return Object.freeze({placeContent:align+" "+justify});
+}
+
+
+/** Register a typed CSS custom property using the CSS Properties and Values API. */
+export function corePaintProperty(name, syntax, inherits, initialValue) {
+  const key = String(name);
+  if (!/^--[A-Za-z_][A-Za-z0-9_-]*$/.test(key)) throw new CoreWebAuthoringError("Registered custom properties must use a valid --name.", "CORE_WEB_INVALID_PROPERTY_NAME");
+  const supported = new Set(["*", "<length>", "<number>", "<integer>", "<percentage>", "<length-percentage>", "<color>", "<image>", "<url>", "<angle>", "<time>", "<resolution>", "<transform-function>", "<transform-list>"]);
+  const grammar = String(syntax);
+  if (!supported.has(grammar)) throw new CoreWebAuthoringError("Unsupported registered-property syntax.", "CORE_WEB_INVALID_PROPERTY_SYNTAX");
+  if (typeof inherits !== "boolean") throw new TypeError("Registered property inherits must be a boolean.");
+  if (initialValue == null || String(initialValue).trim() === "") throw new CoreWebAuthoringError("Registered properties require an initial value.", "CORE_WEB_MISSING_PROPERTY_INITIAL");
+  const value = cssValue(initialValue, key);
+  if (grammar !== "*" && /var\\s*\\(/i.test(value)) throw new CoreWebAuthoringError("Typed registered properties cannot use var() as their initial value.", "CORE_WEB_INVALID_PROPERTY_INITIAL");
+  return "@property " + key + " {\\n  syntax: " + JSON.stringify(grammar) + ";\\n  inherits: " + String(inherits) + ";\\n  initial-value: " + value + ";\\n}";
+}
+
+/** Build a scoped CSS rule block from validated rules. */
+export function corePaintScope(startSelector, endSelector, rules) {
+  const start = cssBlockHeader("scope start", String(startSelector));
+  const end = endSelector == null ? "" : " to " + cssBlockHeader("scope end", String(endSelector));
+  if (!Array.isArray(rules) || rules.some(rule => !rule || typeof rule.selector !== "string" || !Array.isArray(rule.declarations))) throw new TypeError("CSS scope expects validated cssRule results.");
+  return "@scope (" + start + ")" + end + " {\\n" + cssRender(rules) + "\\n}";
+}
+
+/** Emit CSS rules for the initial style of an entering element. */
+export function corePaintStartingStyle(rules) {
+  if (!Array.isArray(rules) || !rules.length || rules.some(rule => !rule || typeof rule.selector !== "string" || !Array.isArray(rule.declarations))) throw new TypeError("Starting-style requires validated CSS rules.");
+  return "@starting-style {\\n" + cssRender(rules) + "\\n}";
 }
