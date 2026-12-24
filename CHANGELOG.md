@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added `<break/>` and `<continue/>` for loop control, with errors outside loops and function-boundary isolation.
+
 - Added condition-controlled `<while test="{{ ... }}">` loops to the CORE interpreter.
 - Added a configurable function call-depth limit to prevent runaway recursion.
 - Validated runtime resource-limit options and hardened host-function/initial-variable ingestion against accessor properties.
