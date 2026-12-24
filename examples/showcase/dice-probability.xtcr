@@ -1,0 +1,9 @@
+<core>
+<html><main class="panel"><h1>Dice Sum Simulator</h1><label>Number of dice <input id="n" type="number" min="1" max="20" value="2"></label><label>Rolls <input id="count" type="number" min="1" max="100000" value="1000"></label><button id="go">Simulate</button><output id="out"></output><footer>AXT CORE · Dice Sum Simulator</footer></main></html>
+<css>
+:root{color-scheme:dark;font-family:system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#0d1718;color:#eaf7f4}.panel{width:min(100%,620px);padding:26px;border:1px solid #285d55;border-radius:20px;background:#111b1c}h1{color:#08ffc8}label{display:block;margin:12px 0;color:#b9d5ce}input,textarea,button{font:inherit;border:1px solid #37635c;border-radius:9px;padding:10px;background:#0b1415;color:#effffb;margin:4px;max-width:100%}input,textarea{width:100%}button{background:#08ffc8;color:#06231e;border:0;font-weight:700;cursor:pointer}output{display:block;color:#08ffc8;font-size:1.05rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
+</css>
+<javascript>
+go.onclick=()=>{let n=Math.min(20,Math.max(1,+document.querySelector("#n").value|0)),c=Math.min(100000,Math.max(1,+document.querySelector("#count").value|0)),sum=0;for(let i=0;i<c;i++)for(let j=0;j<n;j++)sum+=1+Math.floor(Math.random()*6);out.textContent=c+" trials · Average total: "+(sum/c).toFixed(3);};
+</javascript>
+</core>
