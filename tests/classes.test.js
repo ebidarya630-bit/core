@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { run } from "../src/runtime.js";
+import { runAsync } from "../src/async-runtime.js";
+
+test("declares classes, creates instances, calls methods, and mutates fields", () => {
+  const source = `<core>
+    <class name="Animal">
+      <field name="name" value="unknown"/>
+      <method name="identity"><return value="{{ self.name }}"/></method>
+    </class>
+    <class name="Dog" extends="Animal">
+      <field name="legs" value="{{ 4 }}"/>
+      <method name="speak"><return value="{{ self.name + ' says woof' }}"/></method>
+      <constructor><param name="name"/><set-property object="self" name="name" value="{{ name }}"/></constructor>
+    </class>
+    <new class="Dog" name="dog"><arg value="Rex"/></new>
+    <emit value="{{ dog.identity() }}"/>
+    <emit value="{{ dog.speak() }}"/>
+    <set-property object="dog" name="legs" value="{{ 3 }}"/>
+    <emit value="{{ dog.legs }}"/>
+  </core>`;
+  const result = run(source);
+  assert.deepEqual(result.output, ["Rex", "Rex says woof", 3]);
+  assert.equal(result.variables.dog.name, "Rex");
+});
+
+test("supports inherited methods and per-instance field state", () => {
+  const source = `<core>
+    <class name="Counter">
+      <field name="value" value="{{ 0 }}"/>
+      <method name="read"><return value="{{ self.value }}"/></method>
+    </class>
+    <new class="Counter" name="first"/>
+    <new class="Counter" name="second"/>
+    <set-property object="first" name="value" value="{{ 9 }}"/>
+    <emit value="{{ first.read() }}"/>
+    <emit value="{{ second.read() }}"/>
+  </core>`;
+  const result = run(source);
+  assert.deepEqual(result.output, [9, 0]);
+});
+
+test("supports async class methods and asynchronous constructors", async () => {
+  const source = `<core>
+    <class name="Profile">
+      <field name="name" value="pending"/>
+      <constructor>
+        <param name="id"/>
+        <set-property object="self" name="name" value="{{ loadName(id) }}"/>
+      </constructor>
+      <method name="greeting"><return value="{{ 'Hello ' + self.name }}"/></method>
+    </class>
+    <new class="Profile" name="profile"><arg value="{{ 7 }}"/></new>
+    <emit value="{{ profile.greeting() }}"/>
+  </core>`;
+  const result = await runAsync(source, {
+    functions: { async loadName(id) { return id === 7 ? "Ada" : "Unknown"; } }
+  });
+  assert.deepEqual(result.output, ["Hello Ada"]);
+});
+
+test("rejects unsafe class members and invalid constructor arguments", () => {
+  assert.throws(() => run('<core><class name="Bad"><field name="__proto__" value="x"/></class></core>'), error => error.code === "CORE_INVALID_CLASS_FIELD");
+  assert.throws(() => run('<core><class name="Thing"/><new class="Thing" name="item"><arg value="1"/></new></core>'), error => error.code === "CORE_CONSTRUCTOR_ARGUMENTS");
+});
