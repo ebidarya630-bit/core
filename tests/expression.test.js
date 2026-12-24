@@ -40,3 +40,23 @@ test("does not coerce equality operators", () => {
   assert.equal(run("1 == '1'"), false);
   assert.equal(run("1 != '1'"), true);
 });
+
+test("rejects accessor-backed variables and properties", () => {
+  const variableContext = {};
+  Object.defineProperty(variableContext, "secret", {
+    enumerable: true,
+    get() { throw new Error("getter must not execute"); }
+  });
+  assert.throws(() => run("secret", variableContext), /accessor properties/);
+
+  const nested = {};
+  Object.defineProperty(nested, "secret", {
+    enumerable: true,
+    get() { throw new Error("getter must not execute"); }
+  });
+  assert.throws(() => run("user.secret", { variables: { user: nested } }), /accessor properties/);
+});
+
+test("does not resolve inherited function names", () => {
+  assert.throws(() => run("toString()"), /Unknown CORE function/);
+});
