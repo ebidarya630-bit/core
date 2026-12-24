@@ -1,0 +1,89 @@
+# CORE language features 0.32.0
+
+This release adds native syntax to both the synchronous and asynchronous runtimes.
+
+## Lambda declarations
+
+A named lambda is a function value and can be called directly or passed to functional collection helpers.
+
+```xml
+<core>
+  <lambda name="double">
+    <param name="value"/>
+    <return value="{{ value * 2 }}"/>
+  </lambda>
+  <emit value="{{ double(21) }}"/>
+</core>
+```
+
+The first release uses a named declaration form. Inline anonymous lambda expressions are still a separate parser feature and are not claimed here.
+
+## Destructuring
+
+Use `<unpack>` to bind array positions or selected object keys. `rest` captures the remaining array items or object properties. `constant="true"` creates immutable bindings.
+
+```xml
+<core>
+  <unpack value="{{ coordinates }}" names="x,y" rest="remaining"/>
+  <unpack value="{{ person }}" names="displayName,age" keys="name,years"/>
+  <emit value="{{ x + y }}"/>
+  <emit value="{{ displayName }}"/>
+</core>
+```
+
+Destructuring rejects sparse arrays, accessors, unsafe property names, missing keys, duplicate names, and invalid input before creating bindings.
+
+## Array comprehensions
+
+`<comprehension>` evaluates a source array once, creates a fresh read-only iteration binding for each item, optionally filters it with `where`, and appends the `select` expression result.
+
+```xml
+<core>
+  <array name="numbers">
+    <item value="{{ 1 }}"/><item value="{{ 2 }}"/><item value="{{ 3 }}"/>
+  </array>
+  <comprehension name="squares" each="number"
+    in="{{ numbers }}"
+    where="{{ number > 1 }}"
+    select="{{ number * number }}"/>
+  <emit value="{{ squares }}"/>
+</core>
+```
+
+## Object comprehensions
+
+`<object-comprehension>` uses `key` and `value` expressions to build a safe dictionary. Keys must be unique, non-empty strings and cannot be prototype-sensitive names.
+
+```xml
+<core>
+  <array name="names"><item value="Ada"/><item value="Lin"/></array>
+  <object-comprehension name="lengths" each="name"
+    in="{{ names }}"
+    key="{{ name }}"
+    value="{{ strLength(name) }}"/>
+  <emit value="{{ lengths.Ada }}"/>
+</core>
+```
+
+## Pattern matching
+
+`<match>` supports strict value cases and runtime type cases. The first matching case runs; `<default>` is optional. A case may use `as` to bind the matched value immutably inside that case.
+
+```xml
+<core>
+  <let name="result" value="{{ 42 }}"/>
+  <match value="{{ result }}">
+    <case value="{{ 0 }}"><emit value="zero"/></case>
+    <case type="integer" as="number"><emit value="{{ number + 1 }}"/></case>
+    <default><emit value="other"/></default>
+  </match>
+</core>
+```
+
+## Runtime parity and safety
+
+All features above are implemented in both runtimes. Comprehensions enforce the runtime execution-step budget, and the async runtime awaits each expression in source order. Destructuring and object construction use own data properties only and reject accessors and unsafe keys.
+
+## Still not implemented by this release
+
+This release does not add inline anonymous lambda expressions, true resumable `yield` generators, nested destructuring patterns, guards with structural object/array patterns, generic types, multiple inheritance, `super`, static properties, async iterators, task groups, cancellation, or a debugger/package installer. These require separate parser, runtime, and tooling work rather than library-name aliases.
