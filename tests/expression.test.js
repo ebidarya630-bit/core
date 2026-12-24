@@ -60,3 +60,15 @@ test("rejects accessor-backed variables and properties", () => {
 test("does not resolve inherited function names", () => {
   assert.throws(() => run("toString()"), /Unknown CORE function/);
 });
+
+
+test("supports common control and Unicode string escapes", () => {
+  assert.equal(run("'line\\nnext'"), "line\\nnext");
+  assert.equal(run("'tab\\tstop'"), "tab\\tstop");
+  assert.equal(run("'\\u0043ORE'"), "CORE");
+  assert.equal(run("'\\\\'"), "\\\\");
+});
+
+test("rejects malformed Unicode string escapes", () => {
+  assert.throws(() => parseExpression("'\\u12G4'"), /Unicode escapes must contain/);
+});
