@@ -59,8 +59,9 @@ test("validates runtime resource limits", () => {
 
 
 test("break exits the nearest loop", () => {
-  const result = run('<core><let name="count" value="{{ 0 }}"/><while test="{{ count < 10 }}"><set name="count" value="{{ count + 1 }}"/><if test="{{ count == 3 }}"><then><break/></then></if></while></core>');
+  const result = run('<core><let name="count" value="{{ 0 }}"/><while test="{{ count < 10 }}"><set name="count" value="{{ count + 1 }}"/><if test="{{ count == 3 }}"><then><break/></then></if></while><let name="afterLoop" value="{{ true }}"/></core>');
   assert.equal(result.variables.count, 3);
+  assert.equal(result.variables.afterLoop, true);
 });
 
 test("continue skips the rest of the current iteration", () => {
