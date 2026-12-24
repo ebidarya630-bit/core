@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.8.0**
+- Current development version: **0.9.0**
 
 ## Embedded language blocks
 
@@ -57,7 +57,7 @@ def hello():
 </core>
 ```
 
-The built-in MCI formatter registry now covers 40 language and markup formats, including HTML, Angular, Vue, Svelte, Astro, Jinja, Twig, CSS, Less, SCSS, JavaScript, JSX, Flow, TypeScript, TSX, JSON, JSON5, JSONC, YAML, Markdown, MDX, GraphQL, PHP, XML, Java, Python, Rust, Ruby, Kotlin, Swift, Go, C, C++, C#, Objective-C, Lua, Bash/Shell, Dockerfile, SQL, and TOML. Dart, PowerShell, Solidity, Properties, Perl, R, Scala, Elixir, Haskell, and Assembly remain preserved until a dedicated formatter is registered with `registerMciFormatter(language, formatter)`. The WASM-backed engines are loaded only when their language is selected, avoiding unnecessary startup cost. MCI returns `{ code, formatted, skipped }`, so unsupported or invalid blocks are reported instead of silently rewritten. `formatMci` is asynchronous and must be awaited.
+The built-in MCI formatter registry now covers 43 language and markup formats, including HTML, Angular, Vue, Svelte, Astro, Jinja, Twig, CSS, Less, SCSS, JavaScript, JSX, Flow, TypeScript, TSX, JSON, JSON5, JSONC, YAML, Markdown, MDX, GraphQL, PHP, XML, Java, Python, Rust, Ruby, Kotlin, Swift, Go, C, C++, C#, Objective-C, Lua, Bash/Shell, Dockerfile, SQL, TOML, Zig, Protocol Buffers, and WGSL (WebGPU Shading Language). Dart, PowerShell, Solidity, Properties, Perl, R, Scala, Elixir, Haskell, and Assembly remain preserved until a dedicated formatter is registered with `registerMciFormatter(language, formatter)`. The WASM-backed engines are loaded only when their language is selected, avoiding unnecessary startup cost. MCI returns `{ code, formatted, skipped }`, so unsupported or invalid blocks are reported instead of silently rewritten. `formatMci` is asynchronous and must be awaited.
 
 ```js
 import { formatMci, registerMciFormatter } from "@axt/core";
