@@ -253,7 +253,7 @@ test("registers the 0.45 web and paint authoring vocabulary", () => {
 
 
 test("CORE 0.46 builds accessible validated form controls and state descriptors", () => {
-  assert.match(htmlRender(coreWebTextField("Project name", {id:"project"})), /<label for="project">Project name<\\/label><input type="text" id="project">/);
+  assert.ok(htmlRender(coreWebTextField("Project name", {id:"project"})).includes('<label for="project">Project name</label><input type="text" id="project">'));
   assert.match(htmlRender(coreWebEmailField("Email")), /type="email"/);
   assert.match(htmlRender(coreWebNumberField("Age", {min:1,max:99})), /type="number"/);
   assert.match(htmlRender(coreWebCheckbox("Accept terms")), /type="checkbox"/);
@@ -262,7 +262,7 @@ test("CORE 0.46 builds accessible validated form controls and state descriptors"
   assert.match(htmlRender(coreWebRange("Volume", {min:0,max:10})), /type="range"/);
   assert.match(htmlRender(coreWebDateField("Start date")), /type="date"/);
   assert.match(htmlRender(coreWebFileField("Upload", {accept:".png"})), /type="file"/);
-  assert.match(htmlRender(coreWebFormGroup("Account", [htmlText("Details")])), /<legend>Account<\\/legend>/);
+  assert.ok(htmlRender(coreWebFormGroup("Account", [htmlText("Details")])).includes("<legend>Account</legend>"));
   assert.match(htmlRender(coreWebFormActions([{label:"Save",kind:"submit"},{label:"Cancel"}])), /type="submit"/);
   assert.match(htmlRender(coreWebErrorMessage("Required")), /role="alert"/);
   assert.deepEqual(coreWebValidation({required:true,minLength:3,maxLength:20}), {required:true,minLength:3,maxLength:20});
