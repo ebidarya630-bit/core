@@ -125,7 +125,7 @@ export class CoreRuntime {
       }
       const methods = Object.create(null);
       for (const [operation, handler] of readDataEntries(capability, "Capability '" + capabilityName + "'")) {
-        if (!["read", "write", "delete"].includes(operation) || typeof handler !== "function") {
+        if (!["read", "write", "delete", "list", "stat", "mkdir"].includes(operation) || typeof handler !== "function") {
           throw new CoreRuntimeError("Capability handlers must be read, write, or delete functions.", null, "CORE_INVALID_CAPABILITY");
         }
         methods[operation] = handler;
@@ -327,6 +327,9 @@ export class CoreRuntime {
           details.code = codeDescriptor && Object.hasOwn(codeDescriptor, "value")
             ? String(codeDescriptor.value) : (error instanceof ReferenceError ? "CORE_RUNTIME_ERROR" : "CORE_HOST_ERROR");
           details.value = valueDescriptor && Object.hasOwn(valueDescriptor, "value") ? valueDescriptor.value : undefined;
+          details.name = error && typeof error.name === "string" ? error.name : "CoreRuntimeError";
+          details.coreTrace = Array.isArray(error?.coreTrace) ? [...error.coreTrace] : [];
+          details.coreStack = typeof error?.coreStack === "string" ? error.coreStack : "";
           const catchName = attr(catchNode, "name") ?? "error";
           if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(catchName) || ["__proto__", "prototype", "constructor"].includes(catchName)) {
             throw new CoreRuntimeError("<catch> requires a safe variable name.", catchNode, "CORE_INVALID_CATCH");
@@ -375,7 +378,7 @@ export class CoreRuntime {
           ["__proto__", "prototype", "constructor"].includes(capabilityName)) {
         throw new CoreRuntimeError("<io> requires a safe capability name.", node, "CORE_INVALID_CAPABILITY");
       }
-      if (!["read", "write", "delete"].includes(operation)) {
+      if (!["read", "write", "delete", "list", "stat", "mkdir"].includes(operation)) {
         throw new CoreRuntimeError("<io> action must be read, write, or delete.", node, "CORE_INVALID_IO_ACTION");
       }
       const handlers = this.capabilities[capabilityName];
@@ -709,7 +712,8 @@ export class CoreRuntime {
       const thrown = this.value(attr(node, "value"), env, node);
       const message = typeof thrown === "string" ? thrown
         : (thrown === null || ["number", "boolean", "undefined"].includes(typeof thrown) ? String(thrown) : "A value was thrown by CORE.");
-      const error = new CoreRuntimeError(message, node, "CORE_USER_THROW");
+      const error = new CoreRuntimeError(message, node, attr(node, "code") ?? "CORE_USER_THROW");
+      error.name = attr(node, "type") ?? "CoreUserError";
       error.value = thrown;
       throw error;
     }
