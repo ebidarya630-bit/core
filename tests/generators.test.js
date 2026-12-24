@@ -20,7 +20,7 @@ test("supports lazy synchronous generators and resumable yield", () => {
   assert.deepEqual(result.output, [
     { done: false, value: 6 },
     { done: false, value: 12 },
-    [18],
+    { done: false, value: 18 },
     { done: true, value: "finished" }
   ]);
 });
