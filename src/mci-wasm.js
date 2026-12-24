@@ -17,7 +17,7 @@ function getFormatFunction(module, packageName) {
 
 export const wasmLanguages = Object.freeze([
   "python", "rust", "ruby", "kotlin", "swift", "go",
-  "c", "cpp", "csharp", "objectivec", "lua", "astro", "jinja", "twig"
+  "c", "cpp", "csharp", "objectivec", "lua", "astro", "jinja", "twig", "zig", "wgsl", "protobuf"
 ]);
 
 /**
@@ -41,13 +41,16 @@ export async function formatWithWasm(language, source, options = {}) {
     astro: "@wasm-fmt/web_fmt",
     jinja: "@wasm-fmt/web_fmt",
     twig: "@wasm-fmt/web_fmt",
+    zig: "@wasm-fmt/zig_fmt",
+    wgsl: "@wasm-fmt/wgslfmt",
+    protobuf: "@wasm-fmt/clang-format",
   };
   const packageName = packageByLanguage[language];
   if (!packageName) throw new RangeError("No built-in WASM formatter for " + language + ".");
   const module = await loadFormatter(packageName);
   const format = getFormatFunction(module, packageName);
 
-  if (language === "lua") {
+  if (language === "lua" || language === "zig" || language === "wgsl") {
     return format(source);
   }
   if (language === "astro" || language === "jinja" || language === "twig") {
@@ -82,7 +85,8 @@ export async function formatWithWasm(language, source, options = {}) {
     c: "c",
     cpp: "cpp",
     csharp: "cs",
-    objectivec: "m"
+    objectivec: "m",
+    protobuf: "proto"
   }[language];
   return format(source, "main." + extension, JSON.stringify({
     BasedOnStyle: "Google",
