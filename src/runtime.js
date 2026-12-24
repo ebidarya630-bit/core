@@ -491,8 +491,9 @@ export class CoreRuntime {
       if (!key || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || ["__proto__", "prototype", "constructor"].includes(key)) throw new CoreRuntimeError("<class> requires a safe name.", node, "CORE_INVALID_CLASS");
       const base = baseName ? env.get(baseName) : null;
       if (baseName && (!base || base.__coreClass !== true)) throw new CoreRuntimeError("Base class '" + baseName + "' is not a CORE class.", node, "CORE_INVALID_BASE_CLASS");
-      const fields = children(node).filter(child => child.name === "field");
-      const methods = children(node).filter(child => child.name === "method");
+      const fields = children(node).filter(child => child.name === "field" && attr(child, "static") !== "true");
+      const methods = children(node).filter(child => child.name === "method" && attr(child, "static") !== "true");
+      const staticMethods = children(node).filter(child => child.name === "method" && attr(child, "static") === "true");
       const constructors = children(node).filter(child => child.name === "constructor");
       const fieldNames = fields.map(field => attr(field, "name"));
       const methodNames = methods.map(method => attr(method, "name"));
@@ -500,7 +501,17 @@ export class CoreRuntime {
       if (methodNames.some(name => !name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || ["__proto__", "prototype", "constructor", "__coreNamespace", "__coreConstructor"].includes(name)) || new Set(methodNames).size !== methodNames.length) throw new CoreRuntimeError("Class methods require unique safe names.", node, "CORE_INVALID_CLASS_METHOD");
       if (fieldNames.some(name => methodNames.includes(name))) throw new CoreRuntimeError("A class field and method cannot share the same name.", node, "CORE_CLASS_MEMBER_COLLISION");
       if (constructors.length > 1) throw new CoreRuntimeError("A class can declare only one constructor.", node, "CORE_DUPLICATE_CONSTRUCTOR");
-      env.declare(key, { __coreClass: true, name: key, base, fields, methods, constructor: constructors[0] ?? null, closure: env }, true);
+      const classValue = { __coreClass: true, name: key, base, fields, methods, constructor: constructors[0] ?? null, closure: env };
+      Object.defineProperty(classValue, "__coreNamespace", { value: true, enumerable: false });
+      for (const method of staticMethods) {
+        const methodName = attr(method, "name"), params = children(method).filter(child => child.name === "param"), names = params.map(param => attr(param, "name"));
+        if (!methodName || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(methodName) || ["__proto__", "prototype", "constructor"].includes(methodName) ||
+            names.some(name => !name || ["self", "__proto__", "prototype", "constructor"].includes(name)) || new Set(names).size !== names.length ||
+            Object.hasOwn(classValue, methodName)) throw new CoreRuntimeError("Static methods require unique safe names and cannot collide with class metadata.", method, "CORE_INVALID_STATIC_METHOD");
+        classValue[methodName] = { __coreFunction: true, params: names, paramTypes: params.map(param => attr(param, "type") === undefined ? null : parseCoreType(attr(param, "type"))),
+          returnType: attr(method, "returnType") === undefined ? null : parseCoreType(attr(method, "returnType")), body: method.children, closure: new Environment(env) };
+      }
+      env.declare(key, classValue, true);
       return;
     }
     if (name === "new") {
