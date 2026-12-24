@@ -61,8 +61,8 @@ export class CoreRuntime {
     const functions = Object.assign(Object.create(null), this.hostFunctions);
     for (let scope = env; scope; scope = scope.parent) {
       for (const [key, binding] of scope.bindings) {
-        if (typeof binding.value === "function") functions[key] = binding.value;
-        if (binding.value?.__coreFunction === true) functions[key] = (...args) => this.invoke(binding.value, args);
+        if (!Object.hasOwn(functions, key) && typeof binding.value === "function") functions[key] = binding.value;
+        if (!Object.hasOwn(functions, key) && binding.value?.__coreFunction === true) functions[key] = (...args) => this.invoke(binding.value, args);
       }
     }
     return { variables: env.values(), functions };
