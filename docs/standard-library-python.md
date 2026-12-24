@@ -9,7 +9,7 @@ CORE is an independent language, not a Python interpreter. The APIs below use CO
 - Mutable and constant bindings, typed declarations, assignment, expressions, operators, and lexical scopes.
 - Native output through `print(...)`, `<print>`, `<println>`, and backward-compatible `<emit>`.
 - `if/then/else`, `switch/case/default`, counted `repeat`, array `for`, conditional `while`, `break`, and `continue`.
-- Named functions, parameters, calls, return values, recursion limits, and host functions.
+- Named functions, parameters, calls, return values, recursion limits, host functions, native classes, constructors, instance methods, fields, and single inheritance.
 - Arrays, objects, namespaces, imports/exports, and package manifest/version resolution.
 - `try/catch`, thrown errors, async runtime, awaited host functions, and explicit read/write/delete capabilities.
 - Runtime step limits, call-depth limits, typed bindings, and guarded host-value access.
@@ -42,6 +42,43 @@ CORE is an independent language, not a Python interpreter. The APIs below use CO
 
 All these helpers are registered in the synchronous runtime and inherited by the asynchronous runtime. They are exported as `CORE_STANDARD_LIBRARY` from the package root and the `@axt/core/standard-library` subpath.
 
+## Native object-oriented programming
+
+CORE now supports native class declarations and instance creation in both synchronous and asynchronous runtimes:
+
+```xml
+<core>
+  <class name="Animal">
+    <field name="name" value="unknown"/>
+    <method name="speak">
+      <return value="{{ self.name }}"/>
+    </method>
+  </class>
+  <class name="Dog" extends="Animal">
+    <field name="legs" value="{{ 4 }}"/>
+    <constructor>
+      <param name="name"/>
+      <set-property object="self" name="name" value="{{ name }}"/>
+    </constructor>
+    <method name="speak">
+      <return value="{{ self.name + ' says woof' }}"/>
+    </method>
+  </class>
+  <new class="Dog" name="pet"><arg value="Rex"/></new>
+  <print value="{{ pet.speak() }}"/>
+  <set-property object="pet" name="legs" value="{{ 3 }}"/>
+</core>
+```
+
+- `<class name="Name" extends="Base">` declares a class with optional single inheritance.
+- `<field>` declares per-instance data; each instance receives its own initialized field values.
+- `<method>` declares an instance method. Methods access their instance through the reserved `self` binding.
+- `<constructor>` is optional and receives arguments supplied by `<new>`; inherited constructors are used when a subclass does not declare one.
+- `<new class="Name" name="instance">` creates an instance. `<arg>` children provide constructor arguments.
+- `<set-property object="instance" name="field">` updates an existing field. It cannot create arbitrary properties or overwrite methods.
+- Subclasses inherit base fields and methods and may override methods. A subclass constructor currently replaces rather than automatically invokes its base constructor; explicit super-constructor dispatch is future work.
+- Classes are runtime values, not Python-compatible class syntax. Static methods, properties/descriptors, multiple inheritance, metaclasses, and automatic super dispatch are not implemented.
+
 ## Example
 
 ```xml
@@ -73,8 +110,8 @@ All these helpers are registered in the synchronous runtime and inherited by the
 
 These remain separate language/runtime projects and are not claimed as implemented by the helper library:
 
-1. Full class syntax and object model: constructors, instance methods, inheritance, method dispatch, properties, encapsulation, and polymorphism.
-2. First-class CORE function values and higher-order callbacks with consistent sync/async semantics.
+1. Advanced object model: static methods, properties/descriptors, multiple inheritance, super-constructor dispatch, interfaces/protocols, and richer polymorphism checks.
+2. First-class CORE function values, lambdas, closures as values, and higher-order callbacks with consistent sync/async semantics.
 3. Lazy iterators and generators with yield/resume state.
 4. Decorators and function wrappers/metadata.
 5. Context managers and deterministic resource cleanup.
