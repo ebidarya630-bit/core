@@ -455,5 +455,7 @@ test("CORE adds typed custom properties, scoped CSS, and starting-style rules", 
   assert.throws(() => corePaintProperty("--x", "<color>", "false", "red"), /inherits must be a boolean/);
   assert.throws(() => corePaintProperty("--x", "<number>", false, "var(--other)"), e => e.code === "CORE_WEB_INVALID_PROPERTY_INITIAL");
   assert.throws(() => corePaintScope(".x", null, ["raw"]), /validated cssRule/);
+  assert.throws(() => corePaintScope(".x", null, [{selector:".x",declarations:[["color","red;} body { display:none"]]}]), e => e.code === "CORE_WEB_UNSAFE_CSS");
+  assert.throws(() => corePaintStartingStyle([{selector:".x",declarations:[["color","red;} body { display:none"]]}]), e => e.code === "CORE_WEB_UNSAFE_CSS");
   for (const name of ["corePaintProperty", "corePaintScope", "corePaintStartingStyle"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
 });
