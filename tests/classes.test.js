@@ -64,3 +64,42 @@ test("rejects unsafe class members and invalid constructor arguments", () => {
   assert.throws(() => run('<core><class name="Bad"><field name="__proto__" value="x"/></class></core>'), error => error.code === "CORE_INVALID_CLASS_FIELD");
   assert.throws(() => run('<core><class name="Thing"/><new class="Thing" name="item"><arg value="1"/></new></core>'), error => error.code === "CORE_CONSTRUCTOR_ARGUMENTS");
 });
+
+test("supports static class methods without constructing an instance", () => {
+  const source = `<core>
+    <class name="MathBox">
+      <method name="double" static="true">
+        <param name="value"/>
+        <return value="{{ value * 2 }}"/>
+      </method>
+      <method name="identity">
+        <return value="instance"/>
+      </method>
+    </class>
+    <emit value="{{ MathBox.double(21) }}"/>
+    <new class="MathBox" name="box"/>
+    <emit value="{{ box.identity() }}"/>
+  </core>`;
+  assert.deepEqual(run(source).output, [42, "instance"]);
+});
+
+test("supports asynchronous static class methods", async () => {
+  const source = `<core>
+    <class name="Remote">
+      <method name="load" static="true">
+        <param name="id"/>
+        <return value="{{ fetchRecord(id) }}"/>
+      </method>
+    </class>
+    <emit value="{{ Remote.load(7) }}"/>
+  </core>`;
+  const result = await runAsync(source, {
+    functions: { async fetchRecord(id) { return "record-" + id; } }
+  });
+  assert.deepEqual(result.output, ["record-7"]);
+});
+
+test("rejects unsafe and colliding static method names", () => {
+  assert.throws(() => run('<core><class name="Bad"><method name="__proto__" static="true"/></class></core>'),
+    error => error.code === "CORE_INVALID_STATIC_METHOD");
+});
