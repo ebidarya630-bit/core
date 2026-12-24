@@ -1,0 +1,87 @@
+<core>
+  <html>
+    <main class="quiz">
+      <p class="eyebrow">AXT CORE · SHOWCASE 03</p><h1>Quick Knowledge Quiz</h1>
+      <div class="track"><span id="progress"></span></div><p id="counter">Question 1 of 5</p>
+      <section id="question-area"><h2 id="question"></h2><div id="answers" class="answers"></div></section>
+      <p id="feedback" role="status" aria-live="polite"></p><button id="next" disabled>Next question</button>
+      <section id="result" hidden><h2>Quiz complete!</h2><p id="score"></p><button id="restart">Try again</button></section>
+    </main>
+  </html>
+  <css>
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 20px; background: #17152a; color: #f5f2ff; font-family: system-ui, sans-serif; }
+    .quiz { width: min(100%, 560px); padding: 28px; border: 1px solid #49416d; border-radius: 20px; background: #24213b; }
+    .eyebrow { color: #c6a9ff; font-size: 11px; font-weight: 800; letter-spacing: .15em; }
+    .track { height: 8px; overflow: hidden; border-radius: 8px; background: #403a5c; }
+    .track span { display: block; width: 0; height: 100%; background: #c6a9ff; }
+    #counter, #feedback { color: #c5bedb; }
+    .answers { display: grid; gap: 9px; margin: 20px 0; }
+    button { padding: 12px 14px; border: 1px solid #655987; border-radius: 10px; background: #302b4d; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #c6a9ff; outline-offset: 2px; }
+    button:disabled { opacity: .5; cursor: default; }
+    button.correct, #next, #restart { background: #c6a9ff; color: #211638; }
+    #next, #restart { margin-top: 8px; font-weight: 800; }
+  </css>
+  <javascript>
+    const questions = [
+      { q: "Which planet is known as the Red Planet?", a: ["Venus", "Mars", "Jupiter", "Mercury"], correct: 1 },
+      { q: "What does HTML primarily describe?", a: ["Page structure", "Database storage", "Network routing", "Image compression"], correct: 0 },
+      { q: "Which number is prime?", a: ["21", "27", "29", "33"], correct: 2 },
+      { q: "Which ocean is the largest?", a: ["Atlantic", "Indian", "Arctic", "Pacific"], correct: 3 },
+      { q: "What does CSS control?", a: ["Presentation", "DNS records", "Server hardware", "File permissions"], correct: 0 }
+    ];
+    let index = 0, score = 0, answered = false;
+    const questionNode = document.getElementById("question");
+    const answersNode = document.getElementById("answers");
+    const feedback = document.getElementById("feedback");
+    const next = document.getElementById("next");
+
+    function showQuestion() {
+      answered = false;
+      const item = questions[index];
+      questionNode.textContent = item.q;
+      document.getElementById("counter").textContent = "Question " + (index + 1) + " of " + questions.length;
+      document.getElementById("progress").style.width = (index / questions.length * 100) + "%";
+      feedback.textContent = "";
+      next.disabled = true;
+      answersNode.replaceChildren();
+      item.a.forEach((answer, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = answer;
+        button.addEventListener("click", () => {
+          if (answered) return;
+          answered = true;
+          const correct = i === item.correct;
+          if (correct) score++;
+          [...answersNode.children].forEach((node, n) => {
+            node.disabled = true;
+            if (n === item.correct) node.classList.add("correct");
+          });
+          feedback.textContent = correct ? "Correct! Nicely done." : "Not quite. The highlighted answer is correct.";
+          next.disabled = false;
+        });
+        answersNode.append(button);
+      });
+    }
+    next.addEventListener("click", () => {
+      if (!answered) return;
+      index++;
+      if (index === questions.length) {
+        document.getElementById("question-area").hidden = true;
+        next.hidden = true;
+        document.getElementById("result").hidden = false;
+        document.getElementById("progress").style.width = "100%";
+        document.getElementById("score").textContent = "You scored " + score + " out of " + questions.length + ".";
+      } else showQuestion();
+    });
+    document.getElementById("restart").addEventListener("click", () => {
+      index = 0; score = 0; next.hidden = false;
+      document.getElementById("question-area").hidden = false;
+      document.getElementById("result").hidden = true;
+      showQuestion();
+    });
+    showQuestion();
+  </javascript>
+</core>
