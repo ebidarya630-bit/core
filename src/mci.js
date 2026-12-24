@@ -4,9 +4,17 @@ import { formatWithPrettier, prettierLanguages } from "./mci-prettier.js";
 
 const aliases = Object.freeze({
   js: "javascript", mjs: "javascript", cjs: "javascript",
-  ts: "typescript", py: "python", rb: "ruby",
-  sh: "bash", shell: "bash", yml: "yaml", md: "markdown",
-  csharp: "csharp", cs: "csharp", cpp: "cpp", objc: "objectivec"
+  ts: "typescript", mts: "typescript", cts: "typescript",
+  py: "python", rb: "ruby", sh: "bash", shell: "bash", zsh: "bash",
+  yml: "yaml", md: "markdown", mdx: "mdx",
+  csharp: "csharp", cs: "csharp", cpp: "cpp", objc: "objectivec",
+  htm: "html", xhtml: "xml", svg: "xml",
+  htmx: "html", vuejs: "vue", sveltejs: "svelte",
+  docker: "dockerfile", dockerfile: "dockerfile",
+  ps1: "powershell", psm1: "powershell", psql: "sql",
+  solidity: "solidity", sol: "solidity", rs: "rust",
+  lesscss: "less", sass: "scss", scss: "scss",
+  json5: "json5", jsonc: "jsonc", gql: "graphql"
 });
 const formatters = new Map();
 
