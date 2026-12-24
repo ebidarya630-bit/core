@@ -105,3 +105,21 @@ Declare a method with `static="true"` to attach it to the class namespace rather
 ```
 
 Static methods support typed parameters, return types, lexical closures, and asynchronous calls in the async runtime. Unsafe names and collisions with class metadata are rejected. This release does not yet add static fields or automatic inherited static-member lookup.
+
+## Static class fields (0.34.0)
+
+Declare a class-level value with `static="true"` on a field. It is initialized once when the class is declared and accessed through the class name, not copied onto each instance.
+
+```xml
+<core>
+  <class name="Settings">
+    <field name="limit" static="true" value="{{ 12 }}"/>
+    <method name="doubleLimit" static="true">
+      <return value="{{ Settings.limit * 2 }}"/>
+    </method>
+  </class>
+  <emit value="{{ Settings.doubleLimit() }}"/>
+</core>
+```
+
+Static fields are distinct from per-instance fields and may use asynchronous initializers in the async runtime. Static inheritance and static properties with getter/setter behavior remain future work.
