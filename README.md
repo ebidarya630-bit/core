@@ -464,3 +464,8 @@ This maintenance release fixes class-token composition for cards, skip links, an
 ### CORE-native modern CSS authoring (0.55.0)
 
 CORE 0.55 adds typed CSS custom-property registration, scoped style blocks, and starting-style rules. These are generated from validated CORE inputs and structured CSS rules, not raw CSS source fragments.
+
+
+### CORE 0.56: advanced web platform primitives
+
+CORE 0.56 expands modern CSS pagination, counters, scroll timelines, view transitions, and anchor positioning, alongside HTML source, canvas, image maps, data elements, slots, and templates. Inputs are validated and generated from structured CORE values.
