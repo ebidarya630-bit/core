@@ -163,3 +163,22 @@ test("provides safe, normalized POSIX path utilities", () => {
   assert.throws(() => std.pathNormalize("bad\0path"), /null bytes/);
   assert.throws(() => std.pathRelative("/a", "a/b"), /same absolute/);
 });
+
+
+test("provides common Python-style string and sequence helpers", () => {
+  assert.equal(std.strLower("CORE"), "core");
+  assert.equal(std.strUpper("core"), "CORE");
+  assert.equal(std.strStartsWith("calculator.xtcr", "calc"), true);
+  assert.equal(std.strEndsWith("calculator.xtcr", ".xtcr"), true);
+  assert.equal(std.strContains("AXT CORE", "CORE"), true);
+  assert.deepEqual(std.strSplit("one two\\nthree"), ["one", "two", "three"]);
+  assert.deepEqual(std.strSplit("a,b,c", ","), ["a", "b", "c"]);
+  assert.equal(std.strJoin("-", ["a", "b", "c"]), "a-b-c");
+  assert.equal(std.strReplace("one fish, two fish", "fish", "bird"), "one bird, two bird");
+  assert.deepEqual(std.arrayReversed([1, 2, 3]), [3, 2, 1]);
+  assert.deepEqual(std.arrayUnique([1, 2, 1, 3, 2]), [1, 2, 3]);
+  assert.deepEqual(std.arrayFlatten([1, [2, [3]]], 2), [1, 2, 3]);
+  assert.throws(() => std.strSplit("abc", ""), /cannot be empty/);
+  assert.throws(() => std.strJoin("-", ["a", 2]), /all be strings/);
+  assert.throws(() => std.arrayFlatten([1], 33), /between 0 and 32/);
+});
