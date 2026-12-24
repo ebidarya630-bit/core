@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.28.0 - Random, itertools and collections
+
+- Added seeded random generation, choice, and sampling.
+- Added finite chain, repeat, count, product, combinations, permutations, and grouping helpers.
+- Added counter summaries, immutable deque operations, binary search, and min-heap helpers.
+- Added bounds for combinatorial result growth and tests for the new APIs.
+
 ## 0.27.0 - Native context managers
 
 - Added `<using>` resource blocks using class `enter()` and `exit(error)` methods.
