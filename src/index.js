@@ -1,28 +1,20 @@
+import { parse } from "./parser.js";
+import { validate } from "./validator.js";
+
 export { tokenize, CoreSyntaxError } from "./lexer.js";
 export { parse } from "./parser.js";
 export { validate } from "./validator.js";
 
 /**
- * Parse and structurally validate a CORE source string.
- * This is the first public API; code generation is not part of 0.1.0 yet.
+ * Parse and structurally validate CORE source.
+ * This API intentionally does not claim to generate HTML/CSS/JavaScript yet.
  */
-export function compile(source) {
-  const { parse } = awaitlessParser();
+export function analyze(source) {
   const ast = parse(source);
-  const result = validate(ast);
-  if (!result.valid) {
-    const error = new Error(result.errors.map((item) => item.message).join("\n"));
-    error.name = "CoreValidationError";
-    error.errors = result.errors;
-    throw error;
-  }
-  return { ast, diagnostics: [] };
+  const validation = validate(ast);
+  return {
+    ast,
+    valid: validation.valid,
+    diagnostics: validation.errors
+  };
 }
-
-function awaitlessParser() {
-  // Static module reference kept synchronous for the initial compiler API.
-  return { parse: parseDocument };
-}
-
-import { parse as parseDocument } from "./parser.js";
-import { validate } from "./validator.js";
