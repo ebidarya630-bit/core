@@ -196,10 +196,11 @@ export class CoreRuntime {
       for (let i = 0; i < items.length; i++) { this.tick(); if (this.invoke(cb, [items[i], i, items].slice(0, cb.params.length))) out.push(items[i]); }
       return out;
     };
-    functions.functionalReduce = (values, fn, initial) => {
+    functions.functionalReduce = (...args) => {
+      const [values, fn, initial] = args;
       const items = sequence(values, "functionalReduce"), cb = callback(fn, 2, 4, "functionalReduce");
       let index = 0, accumulator;
-      if (arguments.length >= 3) accumulator = initial;
+      if (args.length >= 3) accumulator = initial;
       else { if (!items.length) throw new CoreRuntimeError("functionalReduce requires an initial value for an empty array.", null, "CORE_REDUCE_EMPTY"); accumulator = items[0]; index = 1; }
       for (; index < items.length; index++) { this.tick(); accumulator = this.invoke(cb, [accumulator, items[index], index, items].slice(0, cb.params.length)); }
       return accumulator;
