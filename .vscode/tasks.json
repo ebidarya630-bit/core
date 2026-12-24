@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "CORE: Run tests",
+      "type": "shell",
+      "command": "npm test",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "CORE: Check project",
+      "type": "shell",
+      "command": "npm run check",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "CORE: Check example",
+      "type": "shell",
+      "command": "node bin/core.js check examples/hello-web.core",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "CORE: Show CLI help",
+      "type": "shell",
+      "command": "node bin/core.js --help",
+      "problemMatcher": []
+    }
+  ]
+}
