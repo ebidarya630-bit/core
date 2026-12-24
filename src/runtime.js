@@ -289,8 +289,12 @@ export class CoreRuntime {
       if (node.name === "try") {
         const siblingCatch = nodes[index + 1]?.type === "Element" && nodes[index + 1].name === "catch"
           ? nodes[index + 1] : null;
-        last = this.executeTry(node, env, siblingCatch);
+        const finallyIndex = index + (siblingCatch ? 2 : 1);
+        const finallyNode = nodes[finallyIndex]?.type === "Element" && nodes[finallyIndex].name === "finally"
+          ? nodes[finallyIndex] : null;
+        last = this.executeTry(node, env, siblingCatch, finallyNode);
         if (siblingCatch) index++;
+        if (finallyNode) index++;
       } else {
         last = this.execute(node, env);
       }
@@ -298,36 +302,51 @@ export class CoreRuntime {
     }
     return last;
   }
-  executeTry(node, env, catchNode) {
-    const body = node.children;
+  executeTry(node, env, catchNode, finallyNode = null) {
+    let result, failure = null;
     try {
-      return this.executeChildren(body, new Environment(env));
+      result = this.executeChildren(node.children, new Environment(env));
     } catch (error) {
-      if (!catchNode) throw error;
-      const details = Object.create(null);
-      const messageDescriptor = error && (typeof error === "object" || typeof error === "function")
-        ? Object.getOwnPropertyDescriptor(error, "message") : null;
-      const codeDescriptor = error && (typeof error === "object" || typeof error === "function")
-        ? Object.getOwnPropertyDescriptor(error, "code") : null;
-      const valueDescriptor = error && (typeof error === "object" || typeof error === "function")
-        ? Object.getOwnPropertyDescriptor(error, "value") : null;
-      details.message = codeDescriptor && Object.hasOwn(codeDescriptor, "value") && codeDescriptor.value === "CORE_USER_THROW" &&
-        valueDescriptor && Object.hasOwn(valueDescriptor, "value") && typeof valueDescriptor.value === "string"
-        ? valueDescriptor.value
-        : (messageDescriptor && Object.hasOwn(messageDescriptor, "value")
-          ? String(messageDescriptor.value) : (error instanceof Error ? error.name : "A value was thrown."));
-      details.code = codeDescriptor && Object.hasOwn(codeDescriptor, "value")
-        ? String(codeDescriptor.value) : (error instanceof ReferenceError ? "CORE_RUNTIME_ERROR" : "CORE_HOST_ERROR");
-      details.value = valueDescriptor && Object.hasOwn(valueDescriptor, "value")
-        ? valueDescriptor.value : undefined;
-      const catchName = attr(catchNode, "name") ?? "error";
-      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(catchName) || ["__proto__", "prototype", "constructor"].includes(catchName)) {
-        throw new CoreRuntimeError("<catch> requires a safe variable name.", catchNode, "CORE_INVALID_CATCH");
+      if (!catchNode) failure = error;
+      else {
+        try {
+          const details = Object.create(null);
+          const messageDescriptor = error && (typeof error === "object" || typeof error === "function")
+            ? Object.getOwnPropertyDescriptor(error, "message") : null;
+          const codeDescriptor = error && (typeof error === "object" || typeof error === "function")
+            ? Object.getOwnPropertyDescriptor(error, "code") : null;
+          const valueDescriptor = error && (typeof error === "object" || typeof error === "function")
+            ? Object.getOwnPropertyDescriptor(error, "value") : null;
+          details.message = codeDescriptor && Object.hasOwn(codeDescriptor, "value") && codeDescriptor.value === "CORE_USER_THROW" &&
+            valueDescriptor && Object.hasOwn(valueDescriptor, "value") && typeof valueDescriptor.value === "string"
+            ? valueDescriptor.value
+            : (messageDescriptor && Object.hasOwn(messageDescriptor, "value")
+              ? String(messageDescriptor.value) : (error instanceof Error ? error.name : "A value was thrown."));
+          details.code = codeDescriptor && Object.hasOwn(codeDescriptor, "value")
+            ? String(codeDescriptor.value) : (error instanceof ReferenceError ? "CORE_RUNTIME_ERROR" : "CORE_HOST_ERROR");
+          details.value = valueDescriptor && Object.hasOwn(valueDescriptor, "value") ? valueDescriptor.value : undefined;
+          const catchName = attr(catchNode, "name") ?? "error";
+          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(catchName) || ["__proto__", "prototype", "constructor"].includes(catchName)) {
+            throw new CoreRuntimeError("<catch> requires a safe variable name.", catchNode, "CORE_INVALID_CATCH");
+          }
+          const catchEnv = new Environment(env);
+          catchEnv.declare(catchName, details, true);
+          result = this.executeChildren(catchNode.children, catchEnv);
+        } catch (catchError) {
+          failure = catchError;
+        }
       }
-      const catchEnv = new Environment(env);
-      catchEnv.declare(catchName, details, true);
-      return this.executeChildren(catchNode.children, catchEnv);
     }
+    if (finallyNode) {
+      try {
+        const finalResult = this.executeChildren(finallyNode.children, new Environment(env));
+        if (finalResult?.__coreReturn === true || finalResult?.__coreBreak === true || finalResult?.__coreContinue === true) result = finalResult;
+      } catch (finalError) {
+        failure = finalError;
+      }
+    }
+    if (failure) throw failure;
+    return result;
   }
   execute(node, env) {
     this.tick(node);
