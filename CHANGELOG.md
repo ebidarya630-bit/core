@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.0 - Namespace system
+
+- Added isolated `<namespace>` scopes with safe identifier validation.
+- Added nested namespace support and own-member namespace objects.
+- Added namespace-qualified expression calls and qualified `<call name="...">` calls.
+- Preserved lexical closures and existing runtime limits for namespace functions.
+- Added accessor-safe namespace traversal and namespace integration tests.
+
+
 ## 0.14.0 - Type system
 
 - Added optional type annotations for variables, function parameters, and function return values.
