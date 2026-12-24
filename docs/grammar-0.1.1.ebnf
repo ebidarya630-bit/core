@@ -1,4 +1,4 @@
-# CORE Grammar 0.1.1 (Draft)
+# CORE Grammar 0.1.2 (Draft)
 
 This document specifies the implemented structural syntax and standalone expression syntax. It is an EBNF reference, not a claim that future language constructs are already executable.
 
