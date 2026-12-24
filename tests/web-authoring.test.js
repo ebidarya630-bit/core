@@ -639,7 +639,7 @@ test("CORE 0.60 adds advanced typography and SVG paint controls",()=>{
   assert.deepEqual(corePaintFillRule("evenodd"),{fillRule:"evenodd"});
   assert.deepEqual(corePaintFillOpacity(0.5),{fillOpacity:0.5});
   assert.deepEqual(corePaintStroke("currentColor"),{stroke:"currentColor"});
-  assert.deepEqual(corePaintStrokeWidth(2),{strokeWidth:2});
+  assert.deepEqual(corePaintStrokeWidth(2),{strokeWidth:"2"});
   assert.deepEqual(corePaintStrokeLinecap("round"),{strokeLinecap:"round"});
   assert.deepEqual(corePaintStrokeLinejoin("bevel"),{strokeLinejoin:"bevel"});
   assert.deepEqual(corePaintStrokeDasharray("4 2"),{strokeDasharray:"4 2"});
@@ -660,4 +660,50 @@ test("CORE 0.60 adds advanced typography and SVG paint controls",()=>{
 test("CORE 0.60 adds ruby parentheses and inline quotation builders",()=>{
   assert.equal(htmlRender(coreWebRubyParenthesis("(")),"<rp>(</rp>");
   assert.equal(htmlRender(coreWebQuotation("quoted text")),"<q>quoted text</q>");
+});
+
+import { corePaintTransitionProperty, corePaintTransitionDuration, corePaintTransitionTimingFunction, corePaintTransitionDelay, corePaintTransitionBehavior, corePaintAnimationName, corePaintAnimationDuration, corePaintAnimationTimingFunction, corePaintAnimationDelay, corePaintAnimationIterationCount, corePaintAnimationDirection, corePaintAnimationFillMode, corePaintAnimationPlayState, corePaintAnimationComposition, corePaintTransformStyle, corePaintPerspective, corePaintPerspectiveOrigin, corePaintBackfaceVisibility, corePaintTranslate, corePaintRotate, corePaintScale, corePaintTransformBox, corePaintTextEmphasisStyle, corePaintTextEmphasisPosition, corePaintTextEmphasisColor, coreWebSearchRegion, coreWebDetails, coreWebRubyAnnotation, coreWebDescriptionList, coreWebDefinitionTerm, coreWebDefinitionDescription, coreWebInlineQuote, coreWebPreformattedText, coreWebCodeSpan, coreWebKeyboardInput, coreWebSampleOutput, coreWebVariableName, coreWebAbbreviationText, coreWebDeletedText, coreWebInsertedText, coreWebTimeElement } from "../src/web-authoring.js";
+
+test("CORE 0.61 adds transition, animation, transform, and emphasis APIs",()=>{
+  assert.deepEqual(corePaintTransitionProperty("opacity, transform"),{transitionProperty:"opacity, transform"});
+  assert.deepEqual(corePaintTransitionDuration("250ms"),{transitionDuration:"250ms"});
+  assert.deepEqual(corePaintTransitionTimingFunction("ease-in-out"),{transitionTimingFunction:"ease-in-out"});
+  assert.deepEqual(corePaintTransitionDelay("50ms"),{transitionDelay:"50ms"});
+  assert.deepEqual(corePaintTransitionBehavior("allow-discrete"),{transitionBehavior:"allow-discrete"});
+  assert.deepEqual(corePaintAnimationName("fade-in"),{animationName:"fade-in"});
+  assert.deepEqual(corePaintAnimationDuration("1.2s"),{animationDuration:"1.2s"});
+  assert.deepEqual(corePaintAnimationTimingFunction("linear"),{animationTimingFunction:"linear"});
+  assert.deepEqual(corePaintAnimationDelay("100ms"),{animationDelay:"100ms"});
+  assert.deepEqual(corePaintAnimationIterationCount("infinite"),{animationIterationCount:"infinite"});
+  assert.deepEqual(corePaintAnimationDirection("alternate"),{animationDirection:"alternate"});
+  assert.deepEqual(corePaintAnimationFillMode("forwards"),{animationFillMode:"forwards"});
+  assert.deepEqual(corePaintAnimationPlayState("paused"),{animationPlayState:"paused"});
+  assert.deepEqual(corePaintAnimationComposition("add"),{animationComposition:"add"});
+  assert.deepEqual(corePaintTransformStyle("preserve-3d"),{transformStyle:"preserve-3d"});
+  assert.deepEqual(corePaintPerspective("800px"),{perspective:"800px"});
+  assert.deepEqual(corePaintPerspectiveOrigin("center"),{perspectiveOrigin:"center"});
+  assert.deepEqual(corePaintBackfaceVisibility("hidden"),{backfaceVisibility:"hidden"});
+  assert.deepEqual(corePaintTranslate("10px 20px"),{translate:"10px 20px"});
+  assert.deepEqual(corePaintRotate("30deg"),{rotate:"30deg"});
+  assert.deepEqual(corePaintScale("1.2"),{scale:"1.2"});
+  assert.deepEqual(corePaintTransformBox("fill-box"),{transformBox:"fill-box"});
+  assert.deepEqual(corePaintTextEmphasisStyle("filled circle"),{textEmphasisStyle:"filled circle"});
+  assert.deepEqual(corePaintTextEmphasisPosition("under left"),{textEmphasisPosition:"under left"});
+  assert.deepEqual(corePaintTextEmphasisColor("red"),{textEmphasisColor:"red"});
+  assert.throws(()=>corePaintAnimationIterationCount(-1),e=>e.code==="CORE_WEB_INVALID_ANIMATION_ITERATIONS");
+  assert.throws(()=>corePaintBackfaceVisibility("sideways"),e=>e.code==="CORE_WEB_INVALID_BACKFACE_VISIBILITY");
+  assert.throws(()=>corePaintTextEmphasisPosition("over"),e=>e.code==="CORE_WEB_INVALID_TEXT_EMPHASIS_POSITION");
+});
+test("CORE 0.61 adds semantic search, ruby, definition, and inline-content builders",()=>{
+  const cases=[
+    [coreWebSearchRegion("Find"),"<search>Find</search>"],[coreWebDetails("More"),"<details>More</details>"],
+    [coreWebRubyAnnotation("reading"),"<rt>reading</rt>"],[coreWebDescriptionList("Terms"),"<dl>Terms</dl>"],
+    [coreWebDefinitionTerm("Term"),"<dt>Term</dt>"],[coreWebDefinitionDescription("Meaning"),"<dd>Meaning</dd>"],
+    [coreWebInlineQuote("Words"),"<q>Words</q>"],[coreWebPreformattedText(" a "),"<pre> a </pre>"],
+    [coreWebCodeSpan("x"),"<code>x</code>"],[coreWebKeyboardInput("Ctrl"),"<kbd>Ctrl</kbd>"],
+    [coreWebSampleOutput("OK"),"<samp>OK</samp>"],[coreWebVariableName("count"),"<var>count</var>"],
+    [coreWebAbbreviationText("HTML"),"<abbr>HTML</abbr>"],[coreWebDeletedText("old"),"<del>old</del>"],
+    [coreWebInsertedText("new"),"<ins>new</ins>"],[coreWebTimeElement("Today"),"<time>Today</time>"]
+  ];
+  for(const [node,expected] of cases) assert.equal(htmlRender(node),expected);
 });
