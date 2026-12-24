@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.10.0**
+- Current development version: **0.11.0**
 
 ## Embedded language blocks
 
@@ -79,7 +79,7 @@ const formatted = formatCore(source, { indent: 2 });
 
 ## Current runtime
 
-CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, functions, return values, conditions, `switch`/`case` selection, loops, and output collection. The runtime now also supports condition-controlled `<while test="{{ ... }}">` loops, `<break/>` and `<continue/>` loop control, a configurable function call-depth limit (default 100), validated execution budgets, and safe copying of host-provided variables/functions without invoking getters.
+CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, functions, return values, conditions, `switch`/`case` selection, loops, structured error handling, and output collection. The runtime now also supports condition-controlled `<while test="{{ ... }}">` loops, `<break/>` and `<continue/>` loop control, a configurable function call-depth limit (default 100), validated execution budgets, and safe copying of host-provided variables/functions without invoking getters.
 
 ```xml
 <core>
@@ -105,6 +105,21 @@ CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, funct
   </switch>
 </core>
 ```
+## Error handling (0.11.0)
+
+CORE supports structured error handling with `<try>`, `<catch name="error">`, and `<throw value="..."/>`. Put a `<catch>` directly inside its `<try>`. A thrown value becomes a `CoreRuntimeError` with code `CORE_USER_THROW` and is available as `error.value`; `error.message` and `error.code` are also available. Runtime errors and host-function errors can be caught too. The catch variable is immutable and scoped to the catch branch. If no catch branch exists, the error propagates to the host.
+
+```xml
+<core>
+  <try>
+    <throw value="Something went wrong"/>
+  </try>
+  <catch name="problem">
+    <emit value="{{ problem.message }}"/>
+  </catch>
+</core>
+```
+
 ## Multi-file modules (0.10.0)
 
 CORE supports asynchronous module loading through `runModules(source, options)`. Use `<import src="./math.core" as="math"/>` directly inside `<core>` to import a module namespace, and `<export name="sum"/>` to expose a declared variable. Access exported values with expressions such as `math.sum`. Module resolution is explicit and host-controlled through `resolveModule(specifier, importerId)`, which returns source text or `{ id, source }`; CORE does not read arbitrary files or access the network by itself. Canonical IDs are used for caching and circular-dependency detection. Import aliases must be unique, and imports/exports must be direct children of `<core>`.
