@@ -28,9 +28,12 @@ export function registerMciFormatter(language, formatter) {
   if (typeof language !== "string" || !language.trim()) throw new TypeError("A language name is required.");
   if (typeof formatter !== "function") throw new TypeError("The formatter must be a function.");
   const key = canonicalLanguage(language);
+  const previous = formatters.get(key);
   formatters.set(key, formatter);
   return () => {
-    if (formatters.get(key) === formatter) formatters.delete(key);
+    if (formatters.get(key) !== formatter) return;
+    if (previous) formatters.set(key, previous);
+    else formatters.delete(key);
   };
 }
 
