@@ -108,3 +108,41 @@ test("all expanded HTML and CSS helpers are registered as CORE built-ins", () =>
     assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
   }
 });
+
+import {
+  coreWebParagraph, coreWebSection, coreWebAnchor, coreWebSelect, coreWebDisclosure,
+  coreWebProgress, coreWebMedia, corePaintClamp, corePaintMin, corePaintShadow,
+  corePaintBorder, corePaintSpace, corePaintAnimation, corePaintColumns, corePaintRatio,
+  corePaintOutline, corePaintSize, CORE_WEB_AUTHORING_FUNCTIONS
+} from "../src/web-authoring.js";
+
+test("CORE semantic web vocabulary builds safe structures", () => {
+  assert.equal(htmlRender(coreWebParagraph("Hello")), "<p>Hello</p>");
+  assert.equal(htmlRender(coreWebSection([coreWebParagraph("Inside")])), "<section><p>Inside</p></section>");
+  assert.equal(htmlRender(coreWebAnchor("Home", "/home")), '<a href="/home">Home</a>');
+  assert.equal(htmlRender(coreWebSelect([{value:"a",label:"Alpha"},{value:"b",selected:true}])), '<select><option value="a">Alpha</option><option value="b" selected> b</option></select>'.replace("> b<", ">b<"));
+  assert.equal(htmlRender(coreWebDisclosure("More", "Details")), "<details><summary>More</summary>Details</details>");
+  assert.equal(htmlRender(coreWebProgress(25)), '<progress max="100" value="25"></progress>');
+  assert.match(htmlRender(coreWebMedia("video", "/clip.mp4")), /<video controls><source src="\/clip.mp4"><\/video>/);
+  assert.throws(() => coreWebMedia("video", "javascript:alert(1)"), e => e.code === "CORE_WEB_UNSAFE_URL");
+});
+
+test("CORE visual vocabulary validates and composes CSS values", () => {
+  assert.equal(corePaintClamp("1rem","3vw","4rem"), "clamp(1rem, 3vw, 4rem)");
+  assert.equal(corePaintMin("20rem","100%"), "min(20rem, 100%)");
+  assert.equal(corePaintShadow("0","2px","8px","#000"), "0 2px 8px 0 #000");
+  assert.equal(corePaintBorder("2px","dashed","teal"), "2px dashed teal");
+  assert.equal(corePaintSpace("1rem","2rem"), "1rem 2rem 1rem 2rem");
+  assert.equal(corePaintAnimation("enter","300ms","ease-out",2), "enter 300ms ease-out 2 normal");
+  assert.deepEqual(corePaintColumns(3), {columnCount:3,columnGap:"1rem",columnWidth:"auto"});
+  assert.equal(corePaintRatio(16,9), "16 / 9");
+  assert.deepEqual(corePaintOutline(), {outline:"2px solid currentColor",outlineOffset:"2px"});
+  assert.deepEqual(corePaintSize("100%","auto",{maxWidth:"70rem"}), {width:"100%",height:"auto",maxWidth:"70rem"});
+  assert.throws(() => corePaintRatio(0,9), e => e.code === "CORE_WEB_INVALID_RATIO");
+});
+
+test("CORE-native web and paint vocabulary is registered", () => {
+  for (const name of ["coreWebParagraph","coreWebSelect","coreWebMedia","corePaintClamp","corePaintAnimation","corePaintSize"]) {
+    assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
+  }
+});
