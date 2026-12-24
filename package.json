@@ -17,6 +17,7 @@
     "./modules": "./src/runtime.js",
     "./strings": "./src/strings.js",
     "./builtins": "./src/builtins.js",
+    "./python-stdlib": "./src/python-stdlib.js",
     "./types": "./src/types.js",
     "./namespaces": "./src/runtime.js",
     "./stdlib": "./src/builtins.js",
