@@ -1,9 +1,9 @@
-# CORE Language Specification 0.1.1 (Draft)
+# CORE Language Specification 0.1.2 (Draft)
 
 **Language:** AXT CORE  
 **Extension:** `.core`  
 **Syntax:** Tag-based, XML-like  
-**Implementation status:** Lexer, structural parser, root validator, and standalone safe expression parser/evaluator implemented.
+**Implementation status:** Lexer, structural parser, root validator, safe expression parser/evaluator, and template interpolation integration implemented.
 
 ## 1. Document structure
 
