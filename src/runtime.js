@@ -77,6 +77,11 @@ class Environment {
     if (binding.type) this.assertType(value, binding.type, "Variable '" + name + "'", null);
     binding.value = value;
   }
+  ownValues() {
+    const result = Object.create(null);
+    for (const [name, binding] of this.bindings) result[name] = binding.value;
+    return result;
+  }
   values() {
     const result = this.parent ? this.parent.values() : Object.create(null);
     for (const [name, binding] of this.bindings) result[name] = binding.value;
@@ -249,7 +254,7 @@ export class CoreRuntime {
       }
       const scope = new Environment(env);
       this.executeChildren(node.children, scope);
-      const namespace = scope.values();
+      const namespace = scope.ownValues();
       Object.defineProperty(namespace, "__coreNamespace", { value: true, enumerable: false });
       env.declare(key, namespace, true);
       return namespace;
