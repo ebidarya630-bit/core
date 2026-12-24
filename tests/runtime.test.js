@@ -80,6 +80,26 @@ test("rejects loop control outside loops and inside called functions", () => {
   assert.throws(() => run(source), error => error.code === "CORE_LOOP_CONTROL_OUTSIDE_LOOP");
 });
 
+
+test("switch selects the first strictly matching case", () => {
+  const result = run('<core><let name="grade" value="A"/><switch value="{{ grade }}"><case value="B"><emit value="Good"/></case><case value="A"><emit value="Excellent"/></case><default><emit value="Unknown"/></default></switch></core>');
+  assert.deepEqual(result.output, ["Excellent"]);
+});
+
+test("switch uses default when no case matches and does nothing without a default", () => {
+  const withDefault = run('<core><switch value="{{ 9 }}"><case value="{{ 8 }}"><emit value="Eight"/></case><default><emit value="Other"/></default></switch></core>');
+  const withoutDefault = run('<core><switch value="{{ 9 }}"><case value="{{ 8 }}"><emit value="Eight"/></case></switch></core>');
+  assert.deepEqual(withDefault.output, ["Other"]);
+  assert.deepEqual(withoutDefault.output, []);
+});
+
+test("switch compares values strictly and propagates loop control to its enclosing loop", () => {
+  const strict = run('<core><switch value="{{ 1 }}"><case value="{{ "1" }}"><emit value="Wrong"/></case><default><emit value="Strict"/></default></switch></core>');
+  const loop = run('<core><let name="count" value="{{ 0 }}"/><while test="{{ count < 10 }}"><set name="count" value="{{ count + 1 }}"/><switch value="{{ count }}"><case value="{{ 3 }}"><break/></case></switch></while></core>');
+  assert.deepEqual(strict.output, ["Strict"]);
+  assert.equal(loop.variables.count, 3);
+});
+
 test("supports bounded repeat with a local index", () => {
   const result = run('<core><let name="total" value="{{ 0 }}"/><repeat count="{{ 3 }}"><set name="total" value="{{ total + index + 1 }}"/></repeat></core>');
   assert.equal(result.variables.total, 6);
