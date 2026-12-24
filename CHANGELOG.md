@@ -271,6 +271,13 @@
 
 ## Unreleased
 
+## 0.54.0 - HTML component safety hardening
+
+- Fixed class merging for cards, skip links, and visually-hidden content.
+- Locked hidden-field, submit-button, reset-button, and required-marker semantic attributes against conflicting caller values.
+- Added regression tests for attribute precedence and class composition.
+
+
 ## 0.53.0 - Grid and flex layout completion pass
 
 - Added 11 CSS helpers for flex sizing/order, self-alignment, grid auto tracks, named template areas, and place-items/place-content.
