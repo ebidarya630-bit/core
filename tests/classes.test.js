@@ -103,3 +103,35 @@ test("rejects unsafe and colliding static method names", () => {
   assert.throws(() => run('<core><class name="Bad"><method name="__proto__" static="true"/></class></core>'),
     error => error.code === "CORE_INVALID_STATIC_METHOD");
 });
+
+test("supports static class fields and static method access to class data", () => {
+  const source = `<core>
+    <class name="Settings">
+      <field name="limit" static="true" value="{{ 12 }}"/>
+      <method name="doubleLimit" static="true">
+        <return value="{{ Settings.limit * 2 }}"/>
+      </method>
+    </class>
+    <emit value="{{ Settings.limit }}"/>
+    <emit value="{{ Settings.doubleLimit() }}"/>
+  </core>`;
+  assert.deepEqual(run(source).output, [12, 24]);
+});
+
+test("supports asynchronous static field initialization", async () => {
+  const source = `<core>
+    <class name="RemoteSettings">
+      <field name="token" static="true" value="{{ loadToken() }}"/>
+    </class>
+    <emit value="{{ RemoteSettings.token }}"/>
+  </core>`;
+  const result = await runAsync(source, {
+    functions: { async loadToken() { return "ready"; } }
+  });
+  assert.deepEqual(result.output, ["ready"]);
+});
+
+test("rejects unsafe static field names", () => {
+  assert.throws(() => run('<core><class name="Bad"><field name="constructor" static="true" value="x"/></class></core>'),
+    error => error.code === "CORE_INVALID_STATIC_FIELD");
+});
