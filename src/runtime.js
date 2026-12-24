@@ -390,6 +390,7 @@ export class CoreRuntime {
       if (typeof key !== "string" || key.length === 0 || key.length > 1024) {
         throw new CoreRuntimeError("<io> key must be a non-empty string of at most 1024 characters.", node, "CORE_INVALID_IO_KEY");
       }
+      if (capabilityName === "filesystem" && (key.includes("\\0") || key.startsWith("/") || key.includes("\\\\") || key.split("/").includes(".."))) throw new CoreRuntimeError("Filesystem paths must be relative and cannot escape the granted root.", node, "CORE_UNSAFE_IO_PATH");
       let result;
       try {
         if (operation === "write") {
