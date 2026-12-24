@@ -39,3 +39,5 @@ export { CoreWebPlatformError, CORE_WEB_FUNCTIONS, webUrlParse, webQueryGet, web
 export { CoreWebAuthoringError, htmlText, htmlElement, htmlRender, htmlDocument, cssRule, cssRender } from "./web-authoring.js";
 
 export { htmlFragment, htmlClass, htmlId, htmlMeta, htmlLink, htmlImage, htmlInput, htmlButton, htmlHeading, htmlList, htmlTable, cssImportant, cssVariable, cssCalc, cssMedia, cssSupports, cssContainer, cssKeyframes, cssFontFace, cssLayer, cssRuleGroup, cssRenderAdvanced, cssTransition, cssGradient, cssGrid, cssFlex } from "./web-authoring.js";
+
+export { coreWebParagraph, coreWebSection, coreWebArticle, coreWebNavigation, coreWebHeader, coreWebFooter, coreWebMain, coreWebAside, coreWebStrong, coreWebEmphasis, coreWebCode, coreWebPreformatted, coreWebQuote, coreWebAnchor, coreWebForm, coreWebLabel, coreWebSelect, coreWebTextarea, coreWebFigure, coreWebCaption, coreWebDisclosure, coreWebProgress, coreWebMedia, corePaintClamp, corePaintMin, corePaintMax, corePaintShadow, corePaintBorder, corePaintSpace, corePaintTransform, corePaintAnimation, corePaintColumns, corePaintRatio, corePaintFilter, corePaintOutline, corePaintSize } from "./web-authoring.js";
