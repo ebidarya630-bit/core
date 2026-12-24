@@ -79,7 +79,7 @@ const formatted = formatCore(source, { indent: 2 });
 
 ## Current runtime
 
-CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, functions, return values, conditions, loops, and output collection.
+CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, functions, return values, conditions, loops, and output collection. The runtime now also supports condition-controlled `<while test="{{ ... }}">` loops, a configurable function call-depth limit (default 100), validated execution budgets, and safe copying of host-provided variables/functions without invoking getters.
 
 ```xml
 <core>
@@ -101,7 +101,7 @@ CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, funct
 - `parseExpression(source)`, `evaluateExpression(ast, context)`
 - `parseTemplate(source)`, `evaluateTemplate(template, context)`
 - `formatCore(source, options)`, `formatMci(source, options)`, `registerMciFormatter(language, formatter)`, `getMciLanguages()`
-- `new CoreRuntime(options)`, `run(source, options)`
+- `new CoreRuntime(options)`, `run(source, options)` (options: `maxSteps` default 10,000, `maxCallDepth` default 100, `variables`, `functions`)
 
 Requires Node.js 20 or newer. Run `npm test` and `npm run check`.
 
