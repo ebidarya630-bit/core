@@ -119,6 +119,7 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   corePaintTextAlign, corePaintTextDecoration, corePaintLetterSpacing, corePaintWordSpacing,
   corePaintWhiteSpace, corePaintTextOverflow, corePaintTransformOrigin, corePaintMotion,
   coreWebAction, coreWebEvent, coreWebState, coreWebToggle, coreWebTabs, coreWebAccordion, coreWebToast, coreWebTooltip, coreWebMenu, coreWebPopover,
+  corePaintStateRule, corePaintPseudoRule, corePaintMediaQuery, corePaintContainerQuery, corePaintReducedMotion, corePaintKeyframes, corePaintAnimationPreset, corePaintTransitionPreset, corePaintScrollSnap, corePaintGridAutoFlow, corePaintTextWrap, corePaintColorScheme,
   coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation
 });
 
@@ -864,4 +865,73 @@ export function coreWebPopover(label, content, options = {}) {
     htmlElement("summary",{},[htmlText(label)]),
     htmlElement("div",{class:"core-popover-content"},coreWebChildren(content))
   ]);
+}
+
+
+export function corePaintStateRule(selector, state, declarations) {
+  const allowed=new Set(["hover","focus","focus-visible","active","disabled","checked","visited","first-child","last-child"]);
+  const key=String(state);
+  if(!allowed.has(key)) throw new CoreWebAuthoringError("Unsupported CSS state selector.","CORE_WEB_INVALID_STATE_SELECTOR");
+  return cssRule(String(selector)+":"+key,declarations);
+}
+export function corePaintPseudoRule(selector, pseudo, declarations) {
+  const allowed=new Set(["before","after","marker","placeholder","selection","backdrop","file-selector-button"]);
+  const key=String(pseudo);
+  if(!allowed.has(key)) throw new CoreWebAuthoringError("Unsupported CSS pseudo-element.","CORE_WEB_INVALID_PSEUDO");
+  return cssRule(String(selector)+"::"+key,declarations);
+}
+export function corePaintMediaQuery(condition, rules) {
+  if(!Array.isArray(rules)||rules.some(rule=>!rule||typeof rule.selector!=="string")) throw new TypeError("Media query requires CORE CSS rules.");
+  return cssMedia(condition,rules);
+}
+export function corePaintContainerQuery(condition, rules, name) {
+  if(!Array.isArray(rules)||rules.some(rule=>!rule||typeof rule.selector!=="string")) throw new TypeError("Container query requires CORE CSS rules.");
+  return cssContainer(condition,rules,name);
+}
+export function corePaintReducedMotion(rules) {
+  if(!Array.isArray(rules)||rules.some(rule=>!rule||typeof rule.selector!=="string")) throw new TypeError("Reduced-motion rules must be CORE CSS rules.");
+  return cssMedia("(prefers-reduced-motion: reduce)",rules);
+}
+export function corePaintKeyframes(name, frames) {
+  return cssKeyframes(name,frames);
+}
+export function corePaintAnimationPreset(name, duration="500ms", easing="ease") {
+  const presets={
+    "fade-in":{from:{opacity:0},to:{opacity:1}},
+    "slide-up":{from:{opacity:0,transform:"translateY(12px)"},to:{opacity:1,transform:"translateY(0)"}},
+    "pulse":{from:{opacity:1},to:{opacity:0.55}},
+    "spin":{from:{transform:"rotate(0deg)"},to:{transform:"rotate(360deg)"}}
+  };
+  const key=String(name);
+  if(!Object.hasOwn(presets,key)) throw new CoreWebAuthoringError("Unknown animation preset.","CORE_WEB_INVALID_ANIMATION_PRESET");
+  const frames=Object.entries(presets[key]).map(([at,declarations])=>({at,declarations}));
+  const timing=cssValue(duration,"animation-duration"),curve=cssValue(easing,"animation-timing-function");
+  return Object.freeze({name:"core-"+key,keyframes:cssKeyframes("core-"+key,frames),animation:"core-"+key+" "+timing+" "+curve+" both",reducedMotion:"none"});
+}
+export function corePaintTransitionPreset(name) {
+  const presets={
+    "interactive":["color","background-color","border-color","box-shadow","transform"],
+    "fade":["opacity"],
+    "transform":["transform"],
+    "all":["all"]
+  };
+  const key=String(name);
+  if(!Object.hasOwn(presets,key)) throw new CoreWebAuthoringError("Unknown transition preset.","CORE_WEB_INVALID_TRANSITION_PRESET");
+  return Object.freeze({transition:cssTransition(presets[key],"180ms","ease"),reducedMotion:"none"});
+}
+export function corePaintScrollSnap(axis="y",strictness="mandatory") {
+  if(!["x","y","both","block","inline"].includes(axis)||!["mandatory","proximity"].includes(strictness)) throw new CoreWebAuthoringError("Invalid scroll snap configuration.","CORE_WEB_INVALID_SCROLL_SNAP");
+  return Object.freeze({scrollSnapType:axis+" "+strictness,scrollBehavior:"smooth"});
+}
+export function corePaintGridAutoFlow(direction="row",dense=false) {
+  if(!["row","column","row dense","column dense"].includes(direction)||typeof dense!=="boolean") throw new CoreWebAuthoringError("Invalid grid auto-flow configuration.","CORE_WEB_INVALID_GRID_FLOW");
+  return Object.freeze({gridAutoFlow:dense&&!direction.includes("dense")?direction+" dense":direction});
+}
+export function corePaintTextWrap(mode="wrap") {
+  if(!["wrap","nowrap","balance","pretty"].includes(mode)) throw new CoreWebAuthoringError("Invalid text wrapping mode.","CORE_WEB_INVALID_TEXT_WRAP");
+  return Object.freeze({textWrap:mode});
+}
+export function corePaintColorScheme(scheme="light dark") {
+  if(!["normal","light","dark","light dark","dark light"].includes(scheme)) throw new CoreWebAuthoringError("Invalid color scheme.","CORE_WEB_INVALID_COLOR_SCHEME");
+  return Object.freeze({colorScheme:scheme});
 }
