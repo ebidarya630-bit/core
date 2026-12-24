@@ -26,7 +26,7 @@ test("supports exact, caret, tilde, minimum, and wildcard version ranges", () =>
   assert.equal(satisfiesCoreVersion("1.3.0", "~1.2.0"), false);
   assert.equal(satisfiesCoreVersion("2.0.0", ">=1.9.9"), true);
   assert.equal(satisfiesCoreVersion("0.0.1", "*"), true);
-  assert.throws(() => satisfiesCoreVersion("1.0.0", "latest"), /semantic version/);
+  assert.throws(() => satisfiesCoreVersion("1.0.0", "latest"), /MAJOR\\.MINOR\\.PATCH/);
 });
 
 test("resolves highest compatible transitive dependencies into deterministic lock data", () => {
