@@ -181,19 +181,11 @@ export class AsyncCoreRuntime extends CoreRuntime {
       if (node.type !== "Element") continue;
       if (node.name === "try") {
         const catcher = nodes[i + 1]?.type === "Element" && nodes[i + 1].name === "catch" ? nodes[i + 1] : null;
-        try { last = await this.executeChildrenAsync(node.children, this.child(env)); }
-        catch (error) {
-          if (!catcher) throw error;
-          const name = attr(catcher, "name") ?? "error";
-          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || forbidden.includes(name)) throw new CoreRuntimeError("<catch> requires a safe variable name.", catcher, "CORE_INVALID_CATCH");
-          const details = Object.create(null);
-          details.message = error?.code === "CORE_USER_THROW" && typeof error.value === "string" ? error.value : (error?.message ?? "A value was thrown.");
-          details.code = error?.code ?? "CORE_HOST_ERROR";
-          details.value = error?.value;
-          const scope = this.child(env); scope.declare(name, details, true);
-          last = await this.executeChildrenAsync(catcher.children, scope);
-        }
+        const finallyIndex = i + (catcher ? 2 : 1);
+        const finalizer = nodes[finallyIndex]?.type === "Element" && nodes[finallyIndex].name === "finally" ? nodes[finallyIndex] : null;
+        last = await this.executeTryAsync(node, env, catcher, finalizer);
         if (catcher) i++;
+        if (finalizer) i++;
       } else last = await this.executeAsync(node, env);
       if (last?.__coreReturn || last?.__coreBreak || last?.__coreContinue) return last;
     }
