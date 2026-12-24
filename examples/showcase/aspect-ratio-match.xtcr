@@ -1,0 +1,9 @@
+<core>
+<html><main class="panel"><h1>Aspect Ratio Match</h1><label>Width <input id="w" type="number" value="2560"></label><label>Height <input id="h" type="number" value="1440"></label><button id="go">Identify ratio</button><output id="out"></output><footer>AXT CORE · Aspect Ratio Match</footer></main></html>
+<css>
+:root{color-scheme:dark;font-family:system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#0d1718;color:#eaf7f4}.panel{width:min(100%,620px);padding:26px;border:1px solid #285d55;border-radius:20px;background:#111b1c}h1{color:#08ffc8}label{display:block;margin:12px 0;color:#b9d5ce}input,textarea,button,select{font:inherit;border:1px solid #37635c;border-radius:9px;padding:10px;background:#0b1415;color:#effffb;margin:4px;max-width:100%}input,textarea,select{width:100%}button{background:#08ffc8;color:#06231e;border:0;font-weight:700;cursor:pointer}output{display:block;color:#08ffc8;font-size:1.05rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
+</css>
+<javascript>
+go.onclick=()=>{let w=+ww.value,h=+hh.value;if(w<=0||h<=0){out.textContent="Enter positive dimensions.";return}let x=w,y=h;while(y)[x,y]=[y,x%y];let r=w/x+":"+h/x;let known={"16:9":"Widescreen","16:10":"Productivity display","21:9":"Ultrawide","4:3":"Classic display","3:2":"Photo / laptop format","1:1":"Square"};out.textContent=r+" · "+(known[r]||"Custom aspect ratio");};
+</javascript>
+</core>
