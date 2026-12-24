@@ -6,6 +6,14 @@ import { parse } from "../src/parser.js";
 test("parses the positional MCI selection syntax", () => {
   const ast = parse('<core><mci "all"/></core>');
   assert.equal(ast.children[0].children[0].attributes.target, "all");
+  const compact = parse('<core><mci "all"></core>');
+  assert.equal(compact.children[0].children[0].selfClosing, true);
+});
+
+test("accepts the compact <mci \"all\"> directive", () => {
+  const result = formatMci('<core><mci "all"><json>{"x":1}</json></core>');
+  assert.ok(result.code.includes('"x": 1'));
+  assert.deepEqual(result.formatted, ["json"]);
 });
 
 test("MCI all formats JSON blocks and preserves unsupported languages", () => {
@@ -46,7 +54,7 @@ test("reports invalid embedded JSON without destroying its source", () => {
 test("does not mistake MCI-looking text inside foreign code for a directive", () => {
   const source = '<core><python>print(\'<mci "all"/ >\')</python><json>{"a":1}</json></core>';
   const result = formatMci(source);
-  assert.ok(result.code.includes('<mci "all"/ >'));
+  assert.ok(result.code.includes('<mci "all"/>'));
   assert.ok(result.code.includes('"a": 1'));
   assert.deepEqual(result.formatted, ["json"]);
 });
