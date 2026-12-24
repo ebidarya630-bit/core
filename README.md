@@ -2,7 +2,7 @@
 
 **CORE** is a tag-based programming language designed by **AXT** for web pages, user interfaces, interactive widgets, and mixed-language projects.
 
-- Official extension: `.core`
+- Official extension: `.xtcr` (legacy `.core` files remain supported)
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
 - Current development version: **0.21.0**
@@ -251,15 +251,15 @@ CORE supports structured error handling with `<try>`, `<catch name="error">`, an
 
 ## Multi-file modules (0.10.0)
 
-CORE supports asynchronous module loading through `runModules(source, options)`. Use `<import src="./math.core" as="math"/>` directly inside `<core>` to import a module namespace, and `<export name="sum"/>` to expose a declared variable. Access exported values with expressions such as `math.sum`. Module resolution is explicit and host-controlled through `resolveModule(specifier, importerId)`, which returns source text or `{ id, source }`; CORE does not read arbitrary files or access the network by itself. Canonical IDs are used for caching and circular-dependency detection. Import aliases must be unique, and imports/exports must be direct children of `<core>`.
+CORE supports asynchronous module loading through `runModules(source, options)`. Use `<import src="./math.xtcr" as="math"/>` directly inside `<core>` to import a module namespace, and `<export name="sum"/>` to expose a declared variable. Access exported values with expressions such as `math.sum`. Module resolution is explicit and host-controlled through `resolveModule(specifier, importerId)`, which returns source text or `{ id, source }`; CORE does not read arbitrary files or access the network by itself. Canonical IDs are used for caching and circular-dependency detection. Import aliases must be unique, and imports/exports must be direct children of `<core>`.
 
 ```js
 import { runModules } from "@axt/core";
 
 const result = await runModules(entrySource, {
-  entryId: "app.core",
+  entryId: "app.xtcr",
   resolveModule: async (specifier, importerId) => ({
-    id: "math.core",
+    id: "math.xtcr",
     source: mathModuleSource
   })
 });
