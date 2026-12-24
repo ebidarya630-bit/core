@@ -1,3 +1,4 @@
+import { CORE_PYTHON_INSPIRED_FUNCTIONS } from "./python-stdlib.js";
 const forbidden = new Set(["__proto__", "prototype", "constructor"]);
 const ownEntries = (value, label) => {
   if (value === null || typeof value !== "object" || Array.isArray(value)) throw new TypeError(label + " expects an object.");
@@ -135,6 +136,7 @@ const thisPathExtname = value => {
   return base === "/" || index <= 0 ? "" : base.slice(index);
 };
 export const CORE_STANDARD_LIBRARY = Object.freeze({
+  ...CORE_PYTHON_INSPIRED_FUNCTIONS,
   mathComb(n, r) {
     n = safeInteger(n, "mathComb"); r = safeInteger(r, "mathComb");
     if (n < 0 || r < 0 || r > n || n > 170) throw new RangeError("mathComb requires 0 <= r <= n <= 170.");
