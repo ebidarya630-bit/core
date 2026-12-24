@@ -309,9 +309,11 @@ Completed milestones:
 
 9. **0.18.0** Package system and dependency management
 
+10. **0.19.0** CORE CLI and interactive REPL
+
 Next planned milestones:
 
-10. **0.19.0** CORE CLI and interactive REPL
+11. **0.20.0** Async runtime and asynchronous host capabilities
 
 Planned milestones are not considered complete until implemented, documented, and tested.
 
