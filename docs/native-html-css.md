@@ -62,3 +62,15 @@ This batch adds 25 CORE-native builders:
 - Layout and visual behavior: `corePaintPosition`, `corePaintDisplay`, `corePaintRadius`, `corePaintOpacity`, `corePaintDepth`, `corePaintOverflow`, `corePaintCursor`, `corePaintTypography`, `corePaintLineClamp`, `corePaintGridArea`, `corePaintFlexItem`, `corePaintBackdrop`, `corePaintResponsive`, `corePaintTransition`, and `corePaintLayer`.
 
 The builders validate domain-specific options and return immutable CORE nodes, CSS declaration sets, or responsive rule output. They are registered in the native authoring registry and exported through the package entry point.
+
+## 0.45 semantic controls and visual design
+
+The next authoring layer adds structured controls and layout presets:
+
+- Media and interaction structures: `coreWebVideo`, `coreWebAudio`, `coreWebDialog`, `coreWebSearch`, `coreWebDataList`, `coreWebOutput`, `coreWebFieldset`, `coreWebLegend`, and `coreWebOptionGroup`.
+- Data presentation: `coreWebTableRow`, `coreWebTableSection`, `coreWebTable`, and `coreWebColumnGroup`.
+- Safe vector graphics: `coreWebSvgShape` supports a restricted set of SVG geometry; `coreWebSvg` accepts only those shape nodes and does not permit scripts or foreign content.
+- Visual vocabulary: `corePaintColor`, `corePaintBackground`, `corePaintGap`, `corePaintGridTemplate`, `corePaintGridPlacement`, `corePaintFlexFlow`, `corePaintAlign`, `corePaintJustify`, `corePaintObjectFit`, `corePaintAspectRatio`, and text/transform presets.
+- Accessibility: `corePaintMotion` exposes a reduced-motion preference descriptor so renderers can honor the user's system preference.
+
+All builders return immutable CORE nodes or structured style descriptors. They remain registered as CORE runtime functions; a browser renderer is a separate runtime milestone.
