@@ -9,7 +9,7 @@
 
 ## Project status
 
-CORE 0.1.1 includes a source-located lexer, structural parser, AST, root validator, and a standalone safe expression parser/evaluator. Text nodes and attribute values now retain parsed interpolation templates in the AST; the browser rendering/runtime bridge is still not implemented. The project does **not** yet render UI or compile to HTML/CSS/JavaScript.
+CORE 0.1.2 includes a source-located lexer, structural parser, AST, root validator, and a standalone safe expression parser/evaluator. Text nodes and attribute values now retain parsed interpolation templates in the AST; the browser rendering/runtime bridge is still not implemented. The project does **not** yet render UI or compile to HTML/CSS/JavaScript.
 
 Implemented APIs:
 - `tokenize(source)`
@@ -19,7 +19,7 @@ Implemented APIs:
 - `parseExpression(source)`
 - `evaluateExpression(ast, context)`
 - `parseTemplate(source)`
-- `evaluateTemplate(template, context)
+- `evaluateTemplate(template, context)`
 
 The expression evaluator uses an explicit variable/function context and does not use JavaScript `eval()` or `Function()`.
 
@@ -32,6 +32,7 @@ The expression evaluator uses an explicit variable/function context and does not
 │   ├── parser.js
 │   ├── validator.js
 │   ├── expression.js
+│   ├── template.js
 │   └── index.js
 ├── tests/
 │   ├── core.test.js
