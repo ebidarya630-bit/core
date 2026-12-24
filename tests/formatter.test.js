@@ -24,7 +24,7 @@ test("keeps embedded language source byte-for-byte intact", () => {
 
 test("keeps meaningful mixed text inline", () => {
   const source = "<core><text>Hello <strong>world</strong>!</text></core>";
-  assert.equal(formatCore(source), source + "\n");
+  assert.equal(formatCore(source), "<core>\n  <text>Hello <strong>world</strong>!</text>\n</core>\n");
 });
 
 test("supports custom indentation and newline control", () => {
