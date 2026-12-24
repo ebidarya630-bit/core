@@ -459,3 +459,39 @@ test("CORE adds typed custom properties, scoped CSS, and starting-style rules", 
   assert.throws(() => corePaintStartingStyle([{selector:".x",declarations:[["color","red;} body { display:none"]]}]), e => e.code === "CORE_WEB_UNSAFE_CSS");
   for (const name of ["corePaintProperty", "corePaintScope", "corePaintStartingStyle"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
 });
+
+
+import { corePaintPage, corePaintCounterStyle, corePaintScrollTimeline, corePaintTimelineScope, corePaintViewTransition, corePaintAnchorName, corePaintPositionAnchor, corePaintPositionArea, corePaintPositionTry, coreWebSource, coreWebCanvas, coreWebMap, coreWebArea, coreWebData, coreWebSlot, coreWebTemplate } from "../src/web-authoring.js";
+
+test("CORE 0.55 scoped CSS uses valid scope boundary syntax", () => {
+  const r=cssRule(".item",{opacity:1});
+  assert.ok(corePaintScope(".root",".stop",[r]).includes("@scope (.root) to (.stop)"));
+});
+
+test("CORE 0.56 adds modern page, counter, timeline, anchor and transition CSS", () => {
+  assert.match(corePaintPage("chapter",{size:"A4",marginTop:"2cm"}),/@page chapter/);
+  assert.match(corePaintCounterStyle("stars",{system:"cyclic",symbols:"★ ☆"}),/@counter-style stars/);
+  assert.deepEqual(corePaintScrollTimeline("reading",{axis:"block"}),{"scroll-timeline-name":"reading","scroll-timeline-axis":"block"});
+  assert.deepEqual(corePaintTimelineScope(["reading","progress"]),{timelineScope:"reading progress"});
+  assert.deepEqual(corePaintViewTransition("route"),{viewTransitionName:"route"});
+  assert.deepEqual(corePaintAnchorName("tooltip"),{anchorName:"tooltip"});
+  assert.deepEqual(corePaintPositionAnchor("tooltip"),{positionAnchor:"tooltip"});
+  assert.deepEqual(corePaintPositionArea("top right"),{positionArea:"top right"});
+  assert.match(corePaintPositionTry("--flip",{position:"absolute",inset:"auto"}),/@position-try --flip/);
+  assert.throws(()=>corePaintPage(null,{unknown:"x"}),e=>e.code==="CORE_WEB_INVALID_PAGE_DESCRIPTOR");
+  assert.throws(()=>corePaintCounterStyle("bad",{}),e=>e.code==="CORE_WEB_MISSING_COUNTER_SYSTEM");
+  assert.throws(()=>corePaintPositionArea("somewhere"),e=>e.code==="CORE_WEB_INVALID_POSITION_AREA");
+});
+
+test("CORE 0.56 adds validated modern HTML media, map, data and web-component builders", () => {
+  assert.equal(htmlRender(coreWebSource({src:"/movie.webm",type:"video/webm"})),'<source src="/movie.webm" type="video/webm">');
+  assert.match(htmlRender(coreWebCanvas(640,480,"Fallback")),/canvas width="640" height="480"/);
+  const area=coreWebArea("rect",[0,0,100,100],"/details","Details");
+  assert.match(htmlRender(coreWebMap("hotspots",[area])),/<map name="hotspots">/);
+  assert.match(htmlRender(coreWebData("42","Answer")),'<data value="42">Answer</data>');
+  assert.match(htmlRender(coreWebSlot("title","Fallback")),'<slot name="title">Fallback</slot>');
+  assert.match(htmlRender(coreWebTemplate("Blueprint")),'<template>Blueprint</template>');
+  assert.throws(()=>coreWebCanvas(0,100),e=>e.code==="CORE_WEB_INVALID_CANVAS_SIZE");
+  assert.throws(()=>coreWebArea("circle",[1,2],"/x","x"),e=>e.code==="CORE_WEB_INVALID_AREA_COORDS");
+  assert.throws(()=>coreWebSource({src:"javascript:alert(1)"}),e=>e.code==="CORE_WEB_UNSAFE_URL");
+});
