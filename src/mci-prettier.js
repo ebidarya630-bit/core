@@ -11,7 +11,6 @@ import * as php from "@prettier/plugin-php";
 import * as xml from "@prettier/plugin-xml";
 import * as java from "prettier-plugin-java";
 import * as shell from "prettier-plugin-sh";
-import * as solidity from "prettier-plugin-solidity";
 import * as sql from "prettier-plugin-sql";
 import * as svelte from "prettier-plugin-svelte";
 import * as toml from "prettier-plugin-toml";
@@ -20,7 +19,7 @@ import * as toml from "prettier-plugin-toml";
 const unwrapPlugin = plugin => plugin.default ?? plugin;
 const plugins = [
   babel, estree, html, postcss, typescript, yaml, markdown, graphql,
-  php, xml, java, shell, solidity, sql, svelte, toml
+  php, xml, java, shell, sql, svelte, toml
 ].map(unwrapPlugin);
 
 const parserByLanguage = Object.freeze({
@@ -47,7 +46,6 @@ const parserByLanguage = Object.freeze({
   java: "java",
   bash: "sh",
   dockerfile: "dockerfile",
-  solidity: "solidity",
   sql: "sql",
   svelte: "svelte",
   toml: "toml"
