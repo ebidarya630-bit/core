@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.12.0**
+- Current development version: **0.13.0**
 
 ## Embedded language blocks
 
@@ -105,6 +105,29 @@ CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, funct
   </switch>
 </core>
 ```
+## Built-in function library (0.13.0)
+
+CORE expressions now include a safe built-in library for numeric calculations, arrays, type checks, conversions, and objects. Numeric helpers include `numAbs`, `numCeil`, `numFloor`, `numRound`, `numTrunc`, `numSqrt`, `numPow`, `numMin`, `numMax`, `numClamp`, and `numIsFinite`.
+
+Array helpers include `arrayLength`, `arrayIncludes`, `arrayIndexOf`, `arraySlice`, `arrayConcat`, `arrayReverse`, `arrayUnique`, and `arrayAt`. They return new arrays where applicable and do not mutate the input.
+
+Type and conversion helpers include `typeOf`, `isArray`, `isString`, `isNumber`, `isBoolean`, `isNull`, `isObject`, `toNumber`, `toInteger`, and `toBoolean`. Object helpers include `objectKeys`, `objectValues`, `objectHas`, `objectSize`, and `objectMerge`.
+
+Functions validate argument types, reject non-finite numeric inputs, avoid accessor properties, and block prototype-sensitive object keys. Host-provided functions may explicitly override a built-in with the same name. The library is exported as `CORE_BUILTIN_FUNCTIONS` from the package entry point and `@axt/core/builtins`.
+
+```xml
+<core>
+  <let name="price" value="{{ numClamp(125, 0, 100) }}"/>
+  <array name="scores">
+    <item value="{{ 10 }}"/>
+    <item value="{{ 20 }}"/>
+    <item value="{{ 20 }}"/>
+  </array>
+  <emit value="{{ arrayUnique(scores) }}"/>
+  <emit value="{{ typeOf(price) }}"/>
+</core>
+```
+
 ## String system (0.12.0)
 
 CORE now provides a small, explicit standard string library inside expressions. Built-ins include `str`, `strLength`, `strUpper`, `strLower`, `strTrim`, `strIncludes`, `strStartsWith`, `strEndsWith`, `strReplace`, `strReplaceAll`, `strSlice`, `strSplit`, and `strJoin`. String length, slicing, and splitting by an empty delimiter operate on Unicode code points. Search and replacement are literal, not regular-expression based. Invalid argument types are rejected rather than silently coerced.
