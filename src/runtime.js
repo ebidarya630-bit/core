@@ -74,6 +74,7 @@ export class CoreRuntime {
     this.steps = 0;
     this.output = [];
     this.callDepth = 0;
+    this.loopDepth = 0;
   }
   evaluate(sourceOrAst, initialVariables = {}) {
     const ast = typeof sourceOrAst === "string" ? parse(sourceOrAst) : sourceOrAst;
@@ -86,6 +87,7 @@ export class CoreRuntime {
     this.steps = 0;
     this.output = [];
     this.callDepth = 0;
+    this.loopDepth = 0;
     this.executeChildren(root.children, env);
     return { variables: env.values(), output: [...this.output], foreignBlocks: this.collectForeignBlocks(root), steps: this.steps };
   }
@@ -118,6 +120,14 @@ export class CoreRuntime {
     if (source === undefined) throw new CoreRuntimeError("Missing required value attribute.", node);
     try { return evaluateTemplate(parseTemplate(source), this.context(env)); }
     catch (error) { throw new CoreRuntimeError(error.message, node); }
+  }
+  executeLoopChildren(nodes, env) {
+    this.loopDepth++;
+    try {
+      return this.executeChildren(nodes, env);
+    } finally {
+      this.loopDepth--;
+    }
   }
   executeChildren(nodes, env) {
     let last;
@@ -172,6 +182,14 @@ export class CoreRuntime {
       const branch = children(node).find(child => child.name === branchName);
       return branch ? this.executeChildren(branch.children, new Environment(env)) : undefined;
     }
+    if (name === "switch") {
+      const target = this.value(attr(node, "value"), env, node);
+      const branches = children(node);
+      let selected = branches.find(child => child.name === "case" &&
+        this.value(attr(child, "value"), env, child) === target);
+      if (!selected) selected = branches.find(child => child.name === "default");
+      return selected ? this.executeChildren(selected.children, new Environment(env)) : undefined;
+    }
     if (name === "for") {
       const key = attr(node, "each");
       const list = this.value(attr(node, "in"), env, node);
@@ -181,8 +199,10 @@ export class CoreRuntime {
         this.tick(node);
         const scope = new Environment(env);
         scope.declare(key, item, true);
-        last = this.executeChildren(node.children, scope);
+        last = this.executeLoopChildren(node.children, scope);
         if (last?.__coreReturn === true) return last;
+        if (last?.__coreBreak === true) break;
+        if (last?.__coreContinue === true) { last = undefined; continue; }
       }
       return last;
     }
@@ -190,8 +210,10 @@ export class CoreRuntime {
       let last;
       while (this.value(attr(node, "test"), env, node)) {
         this.tick(node);
-        last = this.executeChildren(node.children, new Environment(env));
+        last = this.executeLoopChildren(node.children, new Environment(env));
         if (last?.__coreReturn === true) return last;
+        if (last?.__coreBreak === true) break;
+        if (last?.__coreContinue === true) { last = undefined; continue; }
       }
       return last;
     }
@@ -204,10 +226,18 @@ export class CoreRuntime {
         this.tick(node);
         const scope = new Environment(env);
         scope.declare("index", index, true);
-        last = this.executeChildren(node.children, scope);
+        last = this.executeLoopChildren(node.children, scope);
         if (last?.__coreReturn === true) return last;
+        if (last?.__coreBreak === true) break;
+        if (last?.__coreContinue === true) { last = undefined; continue; }
       }
       return last;
+    }
+    if (name === "break" || name === "continue") {
+      if (this.loopDepth === 0) {
+        throw new CoreRuntimeError("<" + name + "> can only be used inside a loop.", node, "CORE_LOOP_CONTROL_OUTSIDE_LOOP");
+      }
+      return name === "break" ? { __coreBreak: true } : { __coreContinue: true };
     }
     if (name === "return") {
       if (this.callDepth === 0) throw new CoreRuntimeError("<return> can only be used inside a function.", node);
@@ -239,10 +269,13 @@ export class CoreRuntime {
     const scope = new Environment(fn.closure);
     fn.params.forEach((key, index) => scope.declare(key, args[index], true));
     this.callDepth++;
+    const previousLoopDepth = this.loopDepth;
+    this.loopDepth = 0;
     try {
       const result = this.executeChildren(fn.body, scope);
       return result?.__coreReturn === true ? result.value : undefined;
     } finally {
+      this.loopDepth = previousLoopDepth;
       this.callDepth--;
     }
   }
