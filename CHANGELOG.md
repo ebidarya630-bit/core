@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 - CORE formatter foundation
+
+- Added `formatCore(source, options)` for consistent CORE tag indentation and layout.
+- Added configurable indentation and final-newline behavior.
+- Preserved embedded foreign-language code verbatim during CORE formatting.
+- Added formatter tests and public package exports.
+- This formatter does not reformat the internal syntax of embedded languages.
+
 ## 0.3.0 - Embedded language blocks
 
 - Added opaque embedded-language blocks for common languages and aliases.
