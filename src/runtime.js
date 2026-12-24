@@ -124,7 +124,7 @@ export class CoreRuntime {
     for (const node of nodes) {
       if (node.type !== "Element") continue;
       last = this.execute(node, env);
-      if (last?.__coreReturn === true) return last;
+      if (last?.__coreReturn === true || last?.__coreBreak === true || last?.__coreContinue === true) return last;
     }
     return last;
   }
