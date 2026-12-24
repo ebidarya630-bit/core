@@ -572,3 +572,50 @@ test("CORE 0.58 adds structural HTML containers and line-control elements", () =
   assert.equal(htmlRender(coreWebBreak()),"<br>");
   assert.equal(htmlRender(coreWebWordBreakOpportunity()),"<wbr>");
 });
+
+import { corePaintTextDecorationColor, corePaintTextDecorationStyle, corePaintTextDecorationSkipInk, corePaintTextUnderlinePosition, corePaintTextAlignLast, corePaintTextJustify, corePaintWordBreakMode, corePaintOverflowWrap, corePaintDirection, corePaintUnicodeBidi, corePaintFontKerning, corePaintFontOpticalSizing, corePaintFontSynthesis, corePaintFontVariantLigatures, corePaintFontVariantCaps, corePaintFontVariantNumeric, corePaintFontVariantEastAsian, corePaintTextCombineUpright, corePaintColumnSpan, corePaintColumnWidth, corePaintColumnCount, corePaintColumnGap, corePaintBoxDecorationBreak, corePaintHyphenateCharacter, corePaintHyphenateLimitChars, corePaintInitialLetter, coreWebDataTerm, coreWebDataDescription, coreWebFigureCaption, coreWebIframe, coreWebEmbed, coreWebObject, coreWebParameter, coreWebH1, coreWebH2, coreWebH3, coreWebH4, coreWebH5, coreWebH6 } from "../src/web-authoring.js";
+
+test("CORE 0.59 adds advanced text shaping and typography controls",()=>{
+  assert.deepEqual(corePaintTextDecorationColor("#08ffc8"),{textDecorationColor:"#08ffc8"});
+  assert.deepEqual(corePaintTextDecorationStyle("wavy"),{textDecorationStyle:"wavy"});
+  assert.deepEqual(corePaintTextDecorationSkipInk("none"),{textDecorationSkipInk:"none"});
+  assert.deepEqual(corePaintTextUnderlinePosition("under"),{textUnderlinePosition:"under"});
+  assert.deepEqual(corePaintTextAlignLast("justify"),{textAlignLast:"justify"});
+  assert.deepEqual(corePaintTextJustify("inter-character"),{textJustify:"inter-character"});
+  assert.deepEqual(corePaintWordBreakMode("keep-all"),{wordBreak:"keep-all"});
+  assert.deepEqual(corePaintOverflowWrap("anywhere"),{overflowWrap:"anywhere"});
+  assert.deepEqual(corePaintDirection("rtl"),{direction:"rtl"});
+  assert.deepEqual(corePaintUnicodeBidi("isolate"),{unicodeBidi:"isolate"});
+  assert.deepEqual(corePaintFontKerning("normal"),{fontKerning:"normal"});
+  assert.deepEqual(corePaintFontOpticalSizing("none"),{fontOpticalSizing:"none"});
+  assert.deepEqual(corePaintFontSynthesis("weight style"),{fontSynthesis:"weight style"});
+  assert.deepEqual(corePaintFontVariantLigatures("common-ligatures"),{fontVariantLigatures:"common-ligatures"});
+  assert.deepEqual(corePaintFontVariantCaps("small-caps"),{fontVariantCaps:"small-caps"});
+  assert.deepEqual(corePaintFontVariantNumeric("tabular-nums lining-nums"),{fontVariantNumeric:"tabular-nums lining-nums"});
+  assert.deepEqual(corePaintFontVariantEastAsian("jis04 ruby"),{fontVariantEastAsian:"jis04 ruby"});
+  assert.deepEqual(corePaintTextCombineUpright("digits 3"),{textCombineUpright:"digits 3"});
+  assert.deepEqual(corePaintColumnSpan("all"),{columnSpan:"all"});
+  assert.deepEqual(corePaintColumnWidth("18rem"),{columnWidth:"18rem"});
+  assert.deepEqual(corePaintColumnCount(3),{columnCount:3});
+  assert.deepEqual(corePaintColumnGap("2rem"),{columnGap:"2rem"});
+  assert.deepEqual(corePaintBoxDecorationBreak("clone"),{boxDecorationBreak:"clone"});
+  assert.deepEqual(corePaintHyphenateCharacter("•"),{hyphenateCharacter:"•"});
+  assert.deepEqual(corePaintHyphenateLimitChars("6 3 3"),{hyphenateLimitChars:"6 3 3"});
+  assert.deepEqual(corePaintInitialLetter(3),{initialLetter:3});
+  assert.throws(()=>corePaintFontSynthesis("none weight"),e=>e.code==="CORE_WEB_INVALID_FONT_SYNTHESIS");
+  assert.throws(()=>corePaintColumnCount(0),e=>e.code==="CORE_WEB_INVALID_COLUMN_COUNT");
+  assert.throws(()=>corePaintTextCombineUpright("digits 8"),e=>e.code==="CORE_WEB_INVALID_TEXT_COMBINE");
+});
+test("CORE 0.59 adds semantic definition, figure, heading, and embedded-content HTML",()=>{
+  assert.equal(htmlRender(coreWebDataTerm("Term")),"<dt>Term</dt>");
+  assert.equal(htmlRender(coreWebDataDescription("Definition")),"<dd>Definition</dd>");
+  assert.equal(htmlRender(coreWebFigureCaption("Caption")),"<figcaption>Caption</figcaption>");
+  assert.equal(htmlRender(coreWebH1("Heading")),"<h1>Heading</h1>");
+  assert.equal(htmlRender(coreWebH6("Smallest")),"<h6>Smallest</h6>");
+  assert.ok(htmlRender(coreWebIframe("https://example.com","Example")).includes('title="Example"'));
+  assert.equal(htmlRender(coreWebEmbed("https://example.com/embed","text/html")),'<embed src="https://example.com/embed" type="text/html">');
+  assert.ok(htmlRender(coreWebObject("https://example.com/file","Fallback")).includes("<object"));
+  assert.equal(htmlRender(coreWebParameter("mode","compact")),'<param name="mode" value="compact">');
+  assert.throws(()=>coreWebIframe("https://example.com",""),e=>e.code==="CORE_WEB_MISSING_IFRAME_TITLE");
+  assert.throws(()=>coreWebEmbed("javascript:alert(1)","text/html"),e=>e.code==="CORE_WEB_UNSAFE_URL");
+});
