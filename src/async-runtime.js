@@ -96,6 +96,7 @@ export class AsyncCoreRuntime extends CoreRuntime {
     for (let scope = env; scope; scope = scope.parent) {
       for (const [key, binding] of scope.bindings) {
         const value = binding.value;
+        if (!Object.hasOwn(context.functions, key) && typeof value === "function") context.functions[key] = value;
         const fm = value && typeof value === "object" ? Object.getOwnPropertyDescriptor(value, "__coreFunction") : null;
         if (fm && Object.hasOwn(fm, "value") && fm.value === true) context.functions[key] = (...args) => this.invokeAsync(value, args);
         visit(value, key);
