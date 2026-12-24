@@ -63,8 +63,8 @@ test("does not resolve inherited function names", () => {
 
 
 test("supports common control and Unicode string escapes", () => {
-  assert.equal(run("'line\\nnext'"), "line\\nnext");
-  assert.equal(run("'tab\\tstop'"), "tab\\tstop");
+  assert.equal(run("'line\\nnext'"), "line\nnext");
+  assert.equal(run("'tab\\tstop'"), "tab\tstop");
   assert.equal(run("'\\u0043ORE'"), "CORE");
   assert.equal(run("'\\\\'"), "\\\\");
 });
