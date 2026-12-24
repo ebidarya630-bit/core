@@ -347,6 +347,7 @@ export class AsyncCoreRuntime extends CoreRuntime {
       if (typeof handler !== "function") throw new CoreRuntimeError("Capability '" + capability + "' does not grant '" + operation + "'.", node, "CORE_CAPABILITY_DENIED");
       const key = await this.valueAsync(attr(node, "key"), env, node);
       if (typeof key !== "string" || !key || key.length > 1024) throw new CoreRuntimeError("<io> key must be a non-empty string of at most 1024 characters.", node, "CORE_INVALID_IO_KEY");
+      if (capability === "filesystem" && (key.includes("\\0") || key.startsWith("/") || key.includes("\\\\") || key.split("/").includes(".."))) throw new CoreRuntimeError("Filesystem paths must be relative and cannot escape the granted root.", node, "CORE_UNSAFE_IO_PATH");
       try {
         let result;
         if (operation === "write") {
