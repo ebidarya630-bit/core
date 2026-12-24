@@ -1,0 +1,16 @@
+<core>
+  <html>
+    <main class="panel">
+      <h1>Random Team Splitter</h1>
+      <p> A focused utility built with AXT CORE.</p>
+      <label>Names, one per line <textarea id="names" rows="6">Alex\nSam\nJordan\nTaylor\nMorgan\nCasey</textarea></label><label>Number of teams <input id="teams" type="number" min="2" value="2"></label><button id="go">Split teams</button><output id="out"></output>
+      <footer>AXT CORE · Random Team Splitter</footer>
+    </main>
+  </html>
+  <css>
+:root{color-scheme:dark;font-family:system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at top,#163c38,#0d1114 70%);color:#eaf7f4}.panel{width:min(100%,620px);padding:26px;border:1px solid #285d55;border-radius:20px;background:#111b1c;box-shadow:0 20px 60px #0008}h1{color:#08ffc8;margin-top:0}label{display:block;margin:12px 0;color:#b9d5ce}input,textarea,button{font:inherit;border:1px solid #37635c;border-radius:9px;padding:10px;background:#0b1415;color:#effffb;margin:4px;max-width:100%}input:not([type=checkbox]){width:100%}button{background:#08ffc8;color:#06231e;border:0;font-weight:700;cursor:pointer}output{display:block;color:#08ffc8;font-size:1.15rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0;line-height:1.6}li{padding:8px;border-bottom:1px solid #29413e}.track{height:12px;background:#263a37;border-radius:20px;overflow:hidden;margin:16px 0}.track div{height:100%;width:0;background:#08ffc8;transition:width .2s}footer{color:#8eaaa3;font-size:.8rem;margin-top:20px}
+  </css>
+  <javascript>
+document.querySelector("#go").onclick=()=>{let a=names.value.split(/\n/).map(x=>x.trim()).filter(Boolean),n=Math.max(2,Math.min(a.length,+teams.value|0));for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}let g=Array.from({length:n},()=>[]);a.forEach((x,i)=>g[i%n].push(x));out.textContent=g.map((x,i)=>"Team "+(i+1)+": "+x.join(", ")).join("\n");};
+  </javascript>
+</core>
