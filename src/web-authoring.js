@@ -73,7 +73,7 @@ function cssValue(value, property) {
   return result;
 }
 export function cssRule(selector, declarations) {
-  if (typeof selector !== "string" || !selector.trim() || /[{}<>]/.test(selector)) throw new CoreWebAuthoringError("Invalid CSS selector.", "CORE_WEB_INVALID_SELECTOR");
+  if (typeof selector !== "string" || !selector.trim() || /[{}<>;]/.test(selector)) throw new CoreWebAuthoringError("Invalid CSS selector.", "CORE_WEB_INVALID_SELECTOR");
   const entries = ownEntries(declarations, "CSS declarations");
   if (!entries.length) throw new CoreWebAuthoringError("A CSS rule needs at least one declaration.", "CORE_WEB_EMPTY_RULE");
   const normalized = entries.map(([rawName, value]) => {
