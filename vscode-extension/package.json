@@ -1,10 +1,10 @@
 {
   "name": "axt-core-language",
   "displayName": "AXT CORE",
-  "description": "Language support for AXT CORE: syntax highlighting, snippets, bracket matching and .core files.",
+  "description": "Language support for AXT CORE: syntax highlighting, snippets, bracket matching and .xtcr files.",
   "version": "0.1.0",
   "publisher": "axt",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -28,6 +28,7 @@
           "core"
         ],
         "extensions": [
+          ".xtcr",
           ".core"
         ],
         "configuration": "./language-configuration.json"
