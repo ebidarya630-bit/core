@@ -38,6 +38,17 @@ export function parse(source) {
       continue;
     }
 
+    if (token.type === "foreignBlock") {
+      currentChildren().push({
+        type: "ForeignBlock",
+        language: token.value.toLowerCase(),
+        attributes: Object.fromEntries(token.attributes.map(({ name, value }) => [name, value])),
+        code: token.content,
+        loc: { offset: token.start }
+      });
+      continue;
+    }
+
     if (token.type === "comment") {
       currentChildren().push({
         type: "Comment",
