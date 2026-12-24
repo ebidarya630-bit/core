@@ -1,0 +1,9 @@
+<core>
+<html><main class="panel"><h1>Median & Mode Finder</h1><label>Numbers <input id="src" value="2,4,4,5,7,9"></label><button id="go">Analyze</button><output id="out"></output><footer>AXT CORE · Median & Mode Finder</footer></main></html>
+<css>
+:root{color-scheme:dark;font-family:system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#0d1718;color:#eaf7f4}.panel{width:min(100%,620px);padding:26px;border:1px solid #285d55;border-radius:20px;background:#111b1c}h1{color:#08ffc8}label{display:block;margin:12px 0;color:#b9d5ce}input,textarea,button,select{font:inherit;border:1px solid #37635c;border-radius:9px;padding:10px;background:#0b1415;color:#effffb;margin:4px;max-width:100%}input,textarea,select{width:100%}button{background:#08ffc8;color:#06231e;border:0;font-weight:700;cursor:pointer}output{display:block;color:#08ffc8;font-size:1.05rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
+</css>
+<javascript>
+go.onclick=()=>{let a=src.value.split(/[,\s]+/).filter(Boolean).map(Number);if(!a.length||a.some(x=>!Number.isFinite(x))){out.textContent="Enter valid numbers.";return}a.sort((x,y)=>x-y);let m=a.length>>1,med=a.length%2?a[m]:(a[m-1]+a[m])/2,c={};a.forEach(x=>c[x]=(c[x]||0)+1);let max=Math.max(...Object.values(c)),mode=Object.keys(c).filter(k=>c[k]===max);out.textContent="Median: "+med+" · Mode: "+(max===1?"No repeated mode":mode.join(", "));};
+</javascript>
+</core>
