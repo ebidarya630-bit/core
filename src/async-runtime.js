@@ -509,6 +509,47 @@ export class AsyncCoreRuntime extends CoreRuntime {
     }
     if (name === "unpack") {
       const value = await this.valueAsync(attr(node, "value"), env, node);
+      if (attr(node, "pattern") !== undefined) {
+        let pattern;
+        try { pattern = JSON.parse(attr(node, "pattern")); }
+        catch { throw new CoreRuntimeError("<unpack pattern> must be valid JSON.", node, "CORE_INVALID_PATTERN"); }
+        const bindings = [];
+        const safeName = name => typeof name === "string" && /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) &&
+          !["__proto__", "prototype", "constructor"].includes(name);
+        const visit = (shape, current) => {
+          if (typeof shape === "string") {
+            if (!safeName(shape)) throw new CoreRuntimeError("Pattern binding names must be safe identifiers.", node, "CORE_INVALID_PATTERN");
+            bindings.push([shape, current]); return;
+          }
+          if (Array.isArray(shape)) {
+            if (!Array.isArray(current) || shape.length > current.length) throw new CoreRuntimeError("Array pattern does not match the supplied value.", node, "CORE_PATTERN_MISMATCH");
+            for (let i = 0; i < shape.length; i++) {
+              const d = Object.getOwnPropertyDescriptor(current, String(i));
+              if (!d || !Object.hasOwn(d, "value")) throw new CoreRuntimeError("Patterns reject sparse arrays and accessors.", node, "CORE_UNSAFE_PATTERN");
+              visit(shape[i], d.value);
+            }
+            return;
+          }
+          if (shape && typeof shape === "object" && !Array.isArray(shape)) {
+            if (!current || typeof current !== "object" || Array.isArray(current)) throw new CoreRuntimeError("Object pattern does not match the supplied value.", node, "CORE_PATTERN_MISMATCH");
+            for (const key of Object.keys(shape)) {
+              if (["__proto__", "prototype", "constructor"].includes(key)) throw new CoreRuntimeError("Object patterns reject unsafe keys.", node, "CORE_UNSAFE_PATTERN");
+              const d = Object.getOwnPropertyDescriptor(current, key);
+              if (!d || !Object.hasOwn(d, "value")) throw new CoreRuntimeError("Object pattern key '" + key + "' is missing or unsafe.", node, "CORE_PATTERN_MISMATCH");
+              visit(shape[key], d.value);
+            }
+            return;
+          }
+          throw new CoreRuntimeError("Pattern nodes must be binding names, arrays, or objects.", node, "CORE_INVALID_PATTERN");
+        };
+        visit(pattern, value);
+        const names = bindings.map(([name]) => name);
+        if (new Set(names).size !== names.length || names.some(name => env.bindings.has(name))) {
+          throw new CoreRuntimeError("Pattern bindings must be unique and cannot redeclare variables.", node, "CORE_DUPLICATE_VARIABLE");
+        }
+        for (const [name, item] of bindings) env.declare(name, item, attr(node, "constant") === "true");
+        return bindings.map(([, item]) => item);
+      }
       const names = (attr(node, "names") ?? "").split(",").map(item => item.trim());
       const keys = (attr(node, "keys") ?? names.join(",")).split(",").map(item => item.trim());
       const rest = attr(node, "rest"), constant = attr(node, "constant") === "true";
