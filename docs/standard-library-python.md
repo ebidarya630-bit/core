@@ -180,12 +180,12 @@ Potentially explosive combinatorial operations enforce a 10,000-result cap. Seed
 
 ## Python concepts not yet equivalent in CORE
 
-These remain separate language/runtime projects and are not claimed as implemented by the helper library:
+The following deeper concepts still need dedicated language/runtime work:
 
 1. Advanced object model: static methods, properties/descriptors, multiple inheritance, super-constructor dispatch, interfaces/protocols, and richer polymorphism checks.
-2. First-class CORE function values, lambdas, closures as values, and higher-order callbacks with consistent sync/async semantics.
+2. Anonymous lambda syntax, function composition/partial application, and advanced closure introspection.
 3. Lazy iterators and generators with yield/resume state.
-4. Decorators and function wrappers/metadata.
+4. Decorator stacking, metadata preservation, annotation syntax, and automatic argument forwarding.
 5. Advanced context management: async generator-based managers, multiple resource declarations, and built-in file/lock managers.
 6. Rich exception classes, chained causes, traceback frames, and custom exception declarations.
 7. File/path APIs backed by opt-in host capabilities, plus safe binary streams.
