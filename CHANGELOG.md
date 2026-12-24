@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0
+
+- Added MCI multi-language formatting coordinator.
+- Added positional directive syntax: `<mci "all"/>` and language-specific selections.
+- Added formatter registration API for language integrations.
+- Added built-in JSON formatter.
+- Reports unsupported languages and formatter errors without modifying their source.
+- Retains the CORE structural formatter and embedded-language source preservation.
+
+# Changelog
+
 ## 0.4.0 - CORE formatter foundation
 
 - Added `formatCore(source, options)` for consistent CORE tag indentation and layout.
