@@ -1,0 +1,99 @@
+{
+  "comments": {
+    "lineComment": "<!--",
+    "blockComment": [
+      "<!--",
+      "-->"
+    ]
+  },
+  "brackets": [
+    [
+      "<",
+      ">"
+    ],
+    [
+      "(",
+      ")"
+    ],
+    [
+      "[",
+      "]"
+    ],
+    [
+      "{",
+      "}"
+    ]
+  ],
+  "autoClosingPairs": [
+    {
+      "open": "(",
+      "close": ")"
+    },
+    {
+      "open": "[",
+      "close": "]"
+    },
+    {
+      "open": "{",
+      "close": "}"
+    },
+    {
+      "open": "\"",
+      "close": "\""
+    },
+    {
+      "open": "'",
+      "close": "'"
+    },
+    {
+      "open": "<core>",
+      "close": "</core>",
+      "notIn": [
+        "string",
+        "comment"
+      ]
+    },
+    {
+      "open": "<css>",
+      "close": "</css>",
+      "notIn": [
+        "string",
+        "comment"
+      ]
+    },
+    {
+      "open": "<javascript>",
+      "close": "</javascript>",
+      "notIn": [
+        "string",
+        "comment"
+      ]
+    }
+  ],
+  "surroundingPairs": [
+    [
+      "(",
+      ")"
+    ],
+    [
+      "[",
+      "]"
+    ],
+    [
+      "{",
+      "}"
+    ],
+    [
+      "\"",
+      "\""
+    ],
+    [
+      "'",
+      "'"
+    ]
+  ],
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*<(?!/|!)([A-Za-z][\\w-]*)(?:\\s[^>]*)?>\\s*$",
+    "decreaseIndentPattern": "^\\s*</[A-Za-z][\\w-]*\\s*>\\s*$"
+  }
+}
