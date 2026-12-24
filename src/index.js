@@ -7,6 +7,7 @@ export { validate } from "./validator.js";
 export { parseExpression, evaluateExpression, CoreExpressionError } from "./expression.js";
 export { parseTemplate, evaluateTemplate } from "./template.js";
 export { CoreRuntime, CoreRuntimeError, run } from "./runtime.js";
+export { formatCore } from "./formatter.js";
 
 /**
  * Parse and structurally validate CORE source.
