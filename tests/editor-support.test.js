@@ -39,5 +39,5 @@ test("published language documentation identifies .xtcr as primary", async () =>
   const migration = await readFile(new URL("../docs/file-extension-migration.md", import.meta.url), "utf8");
   assert.match(spec, /Primary extension:\*\* `\.xtcr`/);
   assert.match(spec, /Legacy extension:\*\* `\.core`/);
-  assert.match(migration, /official file extension is \*\*\`\.xtcr\`\*\*/);
+  assert.ok(migration.includes("official file extension is **`.xtcr`**"));
 });
