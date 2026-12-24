@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.22.0 - Native Output Statements
+
+- Added the native `<print>` and `<println>` output statements.
+- Added the `print(...values)` CORE expression built-in.
+- Kept `<emit>` fully compatible as the existing output statement.
+- Expanded runtime documentation and tests for output behavior.
+
+
 ## 0.21.0 - Browser Web Runtime
 
 - Added `compileWeb()` to combine embedded HTML, CSS, and JavaScript into a browser document.
