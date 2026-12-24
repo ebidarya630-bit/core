@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { parse } from "../src/index.js";
 
 const readJson = async path => JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
 
@@ -24,4 +25,11 @@ test("CORE Mint theme uses the official mint accent", async () => {
   assert.equal(theme.name, "CORE Mint");
   assert.equal(theme.colors["editorCursor.foreground"], "#08FFC8");
   assert.equal(theme.colors["statusBar.background"], "#08FFC8");
+});
+
+test("official .xtcr example files parse as CORE documents", async () => {
+  for (const path of ["../examples/hello.xtcr", "../examples/expressions.xtcr", "../examples/hello-web.xtcr"]) {
+    const source = await readFile(new URL(path, import.meta.url), "utf8");
+    assert.doesNotThrow(() => parse(source), path);
+  }
 });
