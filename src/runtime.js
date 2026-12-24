@@ -75,6 +75,7 @@ export class CoreRuntime {
     this.output = [];
     this.callDepth = 0;
     this.loopDepth = 0;
+    this.exportNames = new Set();
   }
   evaluate(sourceOrAst, initialVariables = {}) {
     const ast = typeof sourceOrAst === "string" ? parse(sourceOrAst) : sourceOrAst;
@@ -88,8 +89,11 @@ export class CoreRuntime {
     this.output = [];
     this.callDepth = 0;
     this.loopDepth = 0;
+    this.exportNames = new Set();
     this.executeChildren(root.children, env);
-    return { variables: env.values(), output: [...this.output], foreignBlocks: this.collectForeignBlocks(root), steps: this.steps };
+    const exported = Object.create(null);
+    for (const name of this.exportNames) exported[name] = env.get(name);
+    return { variables: env.values(), output: [...this.output], exports: exported, foreignBlocks: this.collectForeignBlocks(root), steps: this.steps };
   }
   collectForeignBlocks(node) {
     const blocks = [];
@@ -252,6 +256,18 @@ export class CoreRuntime {
       if (attr(node, "result")) env.declare(attr(node, "result"), result);
       return result;
     }
+    if (name === "export") {
+      const key = attr(node, "name");
+      if (!key || ["__proto__", "prototype", "constructor"].includes(key)) {
+        throw new CoreRuntimeError("<export> requires a safe variable name.", node, "CORE_INVALID_EXPORT");
+      }
+      const value = env.get(key);
+      if (this.exportNames.has(key)) {
+        throw new CoreRuntimeError("Duplicate export '" + key + "'.", node, "CORE_DUPLICATE_EXPORT");
+      }
+      this.exportNames.add(key);
+      return value;
+    }
     if (name === "emit") {
       const result = this.value(attr(node, "value"), env, node);
       this.output.push(result);
@@ -284,4 +300,104 @@ export class CoreRuntime {
 
 export function run(source, options = {}) {
   return new CoreRuntime(options).evaluate(source, options.variables ?? {});
+}
+
+
+/**
+ * Resolve and execute a CORE module graph.
+ *
+ * resolveModule(specifier, importerId) must return source text or
+ * { id: canonicalModuleId, source: sourceText }.
+ */
+export async function runModules(entrySource, options = {}) {
+  if (typeof entrySource !== "string") {
+    throw new CoreRuntimeError("Entry module source must be a string.", null, "CORE_INVALID_MODULE_SOURCE");
+  }
+  if (typeof options.resolveModule !== "function") {
+    throw new CoreRuntimeError("runModules requires a resolveModule callback.", null, "CORE_MODULE_RESOLVER_REQUIRED");
+  }
+  const entryId = options.entryId ?? "<entry>";
+  if (typeof entryId !== "string" || !entryId) {
+    throw new CoreRuntimeError("entryId must be a non-empty string.", null, "CORE_INVALID_MODULE_ID");
+  }
+  const cache = new Map();
+  const active = [];
+
+  const executeModule = async (source, id) => {
+    if (active.includes(id)) {
+      const cycle = [...active.slice(active.indexOf(id)), id].join(" -> ");
+      throw new CoreRuntimeError("Circular module dependency: " + cycle, null, "CORE_MODULE_CYCLE");
+    }
+    if (cache.has(id)) return cache.get(id);
+
+    const ast = parse(source);
+    const validation = validate(ast);
+    if (!validation.valid) {
+      throw new CoreRuntimeError(validation.errors.map(error => error.message).join(" "), null, "CORE_INVALID_MODULE");
+    }
+    const root = ast.children.find(node => node.type === "Element" && node.name === "core");
+    if (!root) throw new CoreRuntimeError("A <core> root element is required.", null, "CORE_INVALID_MODULE");
+
+    const imports = root.children.filter(node => node.type === "Element" && node.name === "import");
+    const directImportSet = new Set(imports);
+    const directExportSet = new Set(root.children.filter(node => node.type === "Element" && node.name === "export"));
+    const inspect = nodes => {
+      for (const node of nodes) {
+        if (node.type !== "Element") continue;
+        if ((node.name === "import" && !directImportSet.has(node)) ||
+            (node.name === "export" && !directExportSet.has(node))) {
+          throw new CoreRuntimeError("<import> and <export> are only allowed directly inside <core>.", node, "CORE_MODULE_TAG_POSITION");
+        }
+        inspect(node.children);
+      }
+    };
+    inspect(root.children);
+
+    active.push(id);
+    try {
+      const variables = Object.create(null);
+      for (const [key, value] of readDataEntries(options.variables ?? {}, "Initial module variables")) {
+        variables[key] = value;
+      }
+      const aliases = new Set();
+      for (const importNode of imports) {
+        const specifier = attr(importNode, "src");
+        const alias = attr(importNode, "as");
+        if (!specifier || !alias || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(alias) ||
+            ["__proto__", "prototype", "constructor"].includes(alias)) {
+          throw new CoreRuntimeError("<import> requires a src and a safe as alias.", importNode, "CORE_INVALID_IMPORT");
+        }
+        if (aliases.has(alias) || Object.hasOwn(variables, alias)) {
+          throw new CoreRuntimeError("Duplicate module import alias '" + alias + "'.", importNode, "CORE_DUPLICATE_IMPORT");
+        }
+        aliases.add(alias);
+        let resolved;
+        try {
+          resolved = await options.resolveModule(specifier, id);
+        } catch (error) {
+          throw new CoreRuntimeError("Could not resolve module '" + specifier + "': " + error.message, importNode, "CORE_MODULE_RESOLUTION_FAILED");
+        }
+        const moduleId = typeof resolved === "string" ? specifier : resolved?.id;
+        const moduleSource = typeof resolved === "string" ? resolved : resolved?.source;
+        if (typeof moduleId !== "string" || !moduleId || typeof moduleSource !== "string") {
+          throw new CoreRuntimeError("Module resolver must return source text or { id, source }.", importNode, "CORE_INVALID_MODULE_RESOLUTION");
+        }
+        const moduleResult = await executeModule(moduleSource, moduleId);
+        variables[alias] = moduleResult.exports;
+      }
+
+      const runtimeOptions = { ...options };
+      delete runtimeOptions.resolveModule;
+      delete runtimeOptions.entryId;
+      delete runtimeOptions.variables;
+      const result = new CoreRuntime({ ...runtimeOptions }).evaluate(source, variables);
+      cache.set(id, result);
+      return result;
+    } finally {
+      active.pop();
+    }
+  };
+
+  const result = await executeModule(entrySource, entryId);
+  return { ...result, modules: [...cache.keys()] };
 }
