@@ -146,3 +146,10 @@ HTML additions: `coreWebSource`, `coreWebCanvas`, `coreWebMap`, `coreWebArea`, `
 ## CORE 0.57: typography, containment, and semantic HTML
 
 Added CSS helpers for containment, content visibility, overscroll, scroll spacing, multicolumn rules, hyphenation, OpenType features, variable-font axes, text emphasis, masks, and clip paths. Added HTML builders for hgroup, bidirectional isolation/override, citations, revision semantics, disclosure summaries, option groups, and ruby annotations. Each helper validates its input and returns structured CORE data or HTML nodes.
+
+
+## CORE 0.58: layout, scrolling, text flow, and structural HTML
+
+CSS additions: corePaintCaretColor, corePaintAccentColor, corePaintAppearance, corePaintResize, corePaintScrollSnapType, corePaintScrollSnapAlign, corePaintScrollSnapStop, corePaintTextDecorationThickness, corePaintTextUnderlineOffset, corePaintShapeOutside, corePaintMaskMode, corePaintMaskComposite, corePaintColumnFill, corePaintBreakInside, corePaintBreakBefore, corePaintBreakAfter, corePaintScrollbarGutter, corePaintScrollbarWidth, corePaintScrollbarColor, corePaintWritingMode, corePaintTextOrientation, corePaintTabSize, corePaintLineBreak, corePaintTextRendering. These cover scroll snapping, decoration, masks, columns, fragmentation, scrollbars, writing modes, and text rendering. Keyword-driven properties use explicit allowlists; free-form CSS values pass through the shared CSS safety validator.
+
+HTML additions: coreWebSpan, coreWebDfn, coreWebNoScript, coreWebHorizontalRule, coreWebBreak, coreWebWordBreakOpportunity. These create validated semantic containers, no-script fallback content, and safe void elements with no child content.
