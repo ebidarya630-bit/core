@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.19.0**
+- Current development version: **0.20.0**
 
 ## Embedded language blocks
 
@@ -84,6 +84,22 @@ CORE programs can request only capabilities explicitly supplied by the host. COR
 The host configures these handlers in JavaScript, for example: `run(source, { capabilities: { settings: { read: key => store.get(key) ?? null, write: (key, value) => store.set(key, value), delete: key => store.delete(key) } } })`.
 
 Every operation is denied unless the host registered that exact handler. Capability names and keys are validated, accessor-backed registries are rejected without invoking getters, and host errors receive stable CORE error codes. The synchronous runtime rejects Promise-returning handlers with `CORE_ASYNC_CAPABILITY`; asynchronous I/O will require a future async execution API. This is a host-controlled bridge, not built-in filesystem or internet access.
+## Asynchronous runtime (0.20.0)
+
+Use `runAsync(source, options)` when a CORE program needs asynchronous host work. The async runtime supports Promise-returning host functions in expressions, async `read`/`write`/`delete` capability handlers, CORE functions that await nested calls, and an explicit `<await value="{{ loadData() }}" result="data"/>` tag. `run()` remains synchronous and continues to reject Promise-returning I/O handlers. Async operations are awaited in source order, errors can be handled with the existing `<try>` / `<catch>` structure, and the same execution-step and call-depth limits remain active.
+
+```js
+import { runAsync } from "@axt/core";
+
+const result = await runAsync(
+  '<core><await value="{{ fetchProfile(7) }}" result="profile"/><emit value="{{ profile.name }}"/></core>',
+  { functions: { async fetchProfile(id) { return { id, name: "CORE user" }; } } }
+);
+console.log(result.output);
+```
+
+Async capabilities remain explicitly granted by the host; CORE does not gain ambient filesystem, network, or process access. The CLI `core run` command now awaits async programs as well.
+
 ## Current runtime
 
 CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, functions, return values, conditions, `switch`/`case` selection, loops, structured error handling, and output collection. The runtime now also supports condition-controlled `<while test="{{ ... }}">` loops, `<break/>` and `<continue/>` loop control, a configurable function call-depth limit (default 100), validated execution budgets, and safe copying of host-provided variables/functions without invoking getters.
