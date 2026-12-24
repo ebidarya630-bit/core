@@ -1,6 +1,8 @@
 # MCI: Multi-language Code Improver
 
-MCI is CORE's formatter coordinator. Put one of these directives inside a CORE document:
+MCI is CORE's asynchronous formatter coordinator. It formats CORE structure and then delegates each selected embedded block to a real language formatter.
+
+## Quick start
 
 ```xml
 <core>
@@ -8,7 +10,9 @@ MCI is CORE's formatter coordinator. Put one of these directives inside a CORE d
   <html><main><h1>Hello</h1></main></html>
   <css>.card{padding:16px;color:#222}</css>
   <javascript>const card={title:"CORE",active:true}</javascript>
-  <json>{"project":"CORE","version":6}</json>
+  <php><?php $user=["name"=>"CORE"]; echo $user["name"]; ?></php>
+  <sql>select id,name from users where active=true</sql>
+  <toml>name="CORE"</toml>
 </core>
 ```
 
@@ -17,44 +21,45 @@ MCI is CORE's formatter coordinator. Put one of these directives inside a CORE d
 - `<mci "all"/>` is accepted too.
 - Selection is case-insensitive.
 - CORE structure is formatted on every run.
-- MCI directives are removed from the formatted output.
+- MCI directives are removed from formatted output.
 
 ## Built-in formatter coverage
 
-MCI uses Prettier 3 for these embedded languages:
+MCI 0.7.0 includes 29 canonical formatter entries:
 
-| Language | CORE tags / aliases |
+| Family | Languages / CORE tags |
 |---|---|
-| HTML | `html` |
-| CSS | `css` |
-| JavaScript | `javascript`, `js`, `mjs`, `cjs` |
-| JSX | `jsx` |
-| TypeScript | `typescript`, `ts` |
-| TSX | `tsx` |
-| JSON | `json` |
-| YAML | `yaml`, `yml` |
-| Markdown | `markdown`, `md` |
-| GraphQL | `graphql` |
+| Web markup and frameworks | HTML, Angular, Vue, Svelte |
+| Stylesheets | CSS, Less, SCSS |
+| JavaScript ecosystem | JavaScript, JSX, Flow, TypeScript, TSX |
+| Data and documentation | JSON, JSON5, JSONC, YAML, Markdown, MDX, GraphQL, TOML, Properties |
+| Backend and systems | PHP, Java, Rust, Bash/Shell, Dockerfile |
+| Other | XML, Solidity, SQL |
 
-Python, Rust, Java, SQL, XML, and the other recognized CORE foreign blocks are preserved unchanged unless a formatter is registered for them. This is deliberate: MCI never guesses at a language's syntax or risks corrupting source code.
+Common aliases include `js`, `mjs`, `cjs`, `ts`, `mts`, `cts`, `yml`, `md`, `gql`, `rs`, `sh`, `zsh`, `ps1`, `psm1`, `sol`, `svg`, and `xhtml`.
+
+The CORE lexer also recognizes Python, Ruby, Kotlin, Swift, Go, C, C++, C#, Lua, Perl, R, Scala, Dart, Elixir, Haskell, Objective-C, and Assembly blocks. These are preserved unchanged, but they do not have bundled formatters in this release. Register a formatter for them through the API below. We do not label a language as formatter-connected until an actual formatter is installed and wired.
+
+Some community plugins describe themselves as still under development. MCI catches formatter errors and leaves the affected source block unchanged, reporting the reason in `skipped`.
 
 ## JavaScript API
 
 ```js
-import { formatMci, registerMciFormatter } from "@axt/core";
+import { formatMci, getMciLanguages, registerMciFormatter } from "@axt/core";
 
 const result = await formatMci(source);
 console.log(result.code);
 console.log(result.formatted);
 console.log(result.skipped);
+console.log(getMciLanguages());
 ```
 
-MCI is asynchronous because formatters can be asynchronous. It returns:
+MCI is asynchronous because formatter engines may be asynchronous. It returns:
 
 ```js
 {
   code: "formatted CORE source",
-  formatted: ["html", "css", "javascript", "json"],
+  formatted: ["html", "css", "javascript", "json", "sql"],
   skipped: [
     {
       language: "python",
@@ -70,7 +75,6 @@ A formatter can be synchronous or asynchronous. It receives the exact embedded s
 
 ```js
 const unregister = registerMciFormatter("python", async source => {
-  // Call a Python formatter in your own environment.
   return await runPythonFormatter(source);
 });
 
@@ -92,11 +96,11 @@ MCI passes compatible options through to Prettier:
 - `trailingComma`
 - `endOfLine`
 
-You can also select languages through the API:
+You can select languages through the API:
 
 ```js
 const result = await formatMci(source, {
-  languages: ["json", "css"],
+  languages: ["json", "css", "sql"],
   printWidth: 80,
   tabWidth: 2
 });
