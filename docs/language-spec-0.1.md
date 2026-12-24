@@ -44,7 +44,11 @@ Parentheses may group expressions. Function calls are permitted only by name and
 
 The evaluator is an interpreter over a CORE expression AST. It does not use JavaScript `eval()` or `Function()`.
 
-## 5. Public API
+## 5. Template interpolation 0.1.2
+
+Text nodes and attribute values may contain interpolation segments written as `{{ expression }}`. Literal interpolation openers can be escaped as `\\{{`. The template parser produces text and expression segments. A template containing exactly one expression preserves the evaluated value type; mixed templates produce strings. Interpolation is now represented in the document AST for text nodes and attributes. DOM rendering and context/state lifecycle are still not implemented.
+
+## 6. Public API
 
 - `tokenize(source)`: produces source-located lexical tokens.
 - `parse(source)`: produces the structural Program AST.
@@ -53,7 +57,7 @@ The evaluator is an interpreter over a CORE expression AST. It does not use Java
 - `parseExpression(source)`: parses a standalone expression.
 - `evaluateExpression(ast, context)`: safely evaluates a parsed expression with explicit variables and functions.
 
-## 6. Not implemented yet
+## 7. Not implemented yet
 
 The following remain planned and are not represented as implemented features:
 
