@@ -141,3 +141,8 @@ The registered-property grammar is allowlisted, property names are validated, an
 CSS additions: `corePaintPage`, `corePaintCounterStyle`, `corePaintScrollTimeline`, `corePaintTimelineScope`, `corePaintViewTransition`, `corePaintAnchorName`, `corePaintPositionAnchor`, `corePaintPositionArea`, and `corePaintPositionTry`. These produce validated at-rules or immutable CSS declaration objects for modern pagination, counters, scroll-driven animation, view transitions, and anchor positioning.
 
 HTML additions: `coreWebSource`, `coreWebCanvas`, `coreWebMap`, `coreWebArea`, `coreWebData`, `coreWebSlot`, and `coreWebTemplate`. Canvas dimensions, image-map geometry, slot names, and media URLs are validated before HTML nodes are created.
+
+
+## CORE 0.57: typography, containment, and semantic HTML
+
+Added CSS helpers for containment, content visibility, overscroll, scroll spacing, multicolumn rules, hyphenation, OpenType features, variable-font axes, text emphasis, masks, and clip paths. Added HTML builders for hgroup, bidirectional isolation/override, citations, revision semantics, disclosure summaries, option groups, and ruby annotations. Each helper validates its input and returns structured CORE data or HTML nodes.
