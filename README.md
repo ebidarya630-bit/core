@@ -459,3 +459,8 @@ CORE 0.53 adds validated flex sizing/order/alignment, grid auto tracks and named
 ### CORE 0.54 component safety hardening
 
 This maintenance release fixes class-token composition for cards, skip links, and visually-hidden content, and ensures hidden, submit, and reset controls retain their semantic input/button types even when caller attributes include conflicting values.
+
+
+### CORE-native modern CSS authoring (0.55.0)
+
+CORE 0.55 adds typed CSS custom-property registration, scoped style blocks, and starting-style rules. These are generated from validated CORE inputs and structured CSS rules, not raw CSS source fragments.
