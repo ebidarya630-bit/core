@@ -171,7 +171,7 @@ test("provides common Python-style string and sequence helpers", () => {
   assert.equal(std.strStartsWith("calculator.xtcr", "calc"), true);
   assert.equal(std.strEndsWith("calculator.xtcr", ".xtcr"), true);
   assert.equal(std.strContains("AXT CORE", "CORE"), true);
-  assert.deepEqual(std.strSplit("one two\\nthree"), ["one", "two", "three"]);
+  assert.deepEqual(std.strSplit("one two\nthree"), ["one", "two", "three"]);
   assert.deepEqual(std.strSplit("a,b,c", ","), ["a", "b", "c"]);
   assert.equal(std.strJoin("-", ["a", "b", "c"]), "a-b-c");
   assert.equal(std.strReplace("one fish, two fish", "fish", "bird"), "one bird, two bird");
