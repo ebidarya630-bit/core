@@ -139,11 +139,10 @@ export class CoreRuntime {
       const node = nodes[index];
       if (node.type !== "Element") continue;
       if (node.name === "try") {
-        const nestedCatch = children(node).find(child => child.name === "catch");
         const siblingCatch = nodes[index + 1]?.type === "Element" && nodes[index + 1].name === "catch"
           ? nodes[index + 1] : null;
-        last = this.executeTry(node, env, nestedCatch ?? siblingCatch);
-        if (!nestedCatch && siblingCatch) index++;
+        last = this.executeTry(node, env, siblingCatch);
+        if (siblingCatch) index++;
       } else {
         last = this.execute(node, env);
       }
@@ -152,7 +151,7 @@ export class CoreRuntime {
     return last;
   }
   executeTry(node, env, catchNode) {
-    const body = node.children.filter(child => !(child.type === "Element" && child.name === "catch"));
+    const body = node.children;
     try {
       return this.executeChildren(body, new Environment(env));
     } catch (error) {
@@ -164,8 +163,11 @@ export class CoreRuntime {
         ? Object.getOwnPropertyDescriptor(error, "code") : null;
       const valueDescriptor = error && (typeof error === "object" || typeof error === "function")
         ? Object.getOwnPropertyDescriptor(error, "value") : null;
-      details.message = messageDescriptor && Object.hasOwn(messageDescriptor, "value")
-        ? String(messageDescriptor.value) : (error instanceof Error ? error.name : "A value was thrown.");
+      details.message = codeDescriptor && Object.hasOwn(codeDescriptor, "value") && codeDescriptor.value === "CORE_USER_THROW" &&
+        valueDescriptor && Object.hasOwn(valueDescriptor, "value") && typeof valueDescriptor.value === "string"
+        ? valueDescriptor.value
+        : (messageDescriptor && Object.hasOwn(messageDescriptor, "value")
+          ? String(messageDescriptor.value) : (error instanceof Error ? error.name : "A value was thrown."));
       details.code = codeDescriptor && Object.hasOwn(codeDescriptor, "value")
         ? String(codeDescriptor.value) : (error instanceof ReferenceError ? "CORE_RUNTIME_ERROR" : "CORE_HOST_ERROR");
       details.value = valueDescriptor && Object.hasOwn(valueDescriptor, "value")
