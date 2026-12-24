@@ -1,7 +1,7 @@
 {
   "name": "@axt/core",
-  "version": "0.39.0",
-  "description": "The AXT CORE tag-based programming language, runtime, formatter, and web compiler.",
+  "version": "0.40.0",
+  "description": "The AXT CORE tag-based programming language, runtime, formatter, and native web platform.",
   "type": "module",
   "main": "./src/index.js",
   "exports": {
@@ -25,11 +25,12 @@
     "./capabilities": "./src/runtime.js",
     "./packages": "./src/packages.js",
     "./async-runtime": "./src/async-runtime.js",
-    "./web-runtime": "./src/web-runtime.js"
+    "./web-runtime": "./src/web-runtime.js",
+    "./web-platform": "./src/web-platform.js"
   },
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node --check src/index.js && node --check src/web-runtime.js && node --check src/lexer.js && node --check src/parser.js && node --check src/validator.js && node --check src/expression.js && node --check src/template.js && node --check src/strings.js && node --check src/builtins.js && node --check src/python-stdlib.js && node --check src/standard-library.js && node --check src/types.js && node --check src/runtime.js && node --check src/async-runtime.js && node --check src/formatter.js && node --check src/mci.js && node --check src/mci-prettier.js && node --check src/mci-wasm.js && node --check bin/core.js && node linguist-grammar/test/validate.mjs",
+    "check": "node --check src/index.js && node --check src/web-runtime.js && node --check src/web-platform.js && node --check src/lexer.js && node --check src/parser.js && node --check src/validator.js && node --check src/expression.js && node --check src/template.js && node --check src/strings.js && node --check src/builtins.js && node --check src/python-stdlib.js && node --check src/standard-library.js && node --check src/types.js && node --check src/runtime.js && node --check src/async-runtime.js && node --check src/formatter.js && node --check src/mci.js && node --check src/mci-prettier.js && node --check src/mci-wasm.js && node --check bin/core.js && node linguist-grammar/test/validate.mjs",
     "build:pages": "node scripts/build-pages.js"
   },
   "engines": {
