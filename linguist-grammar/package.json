@@ -28,5 +28,8 @@
         "path": "./syntaxes/core.tmLanguage.json"
       }
     ]
+  },
+  "scripts": {
+    "test": "node test/validate.mjs"
   }
 }
