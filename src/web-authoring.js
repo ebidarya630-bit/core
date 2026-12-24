@@ -1588,3 +1588,83 @@ export function coreWebH3(content,attributes={}) { return coreWebElement("h3",co
 export function coreWebH4(content,attributes={}) { return coreWebElement("h4",content,attributes); }
 export function coreWebH5(content,attributes={}) { return coreWebElement("h5",content,attributes); }
 export function coreWebH6(content,attributes={}) { return coreWebElement("h6",content,attributes); }
+
+
+// CORE 0.60: advanced typography and SVG presentation controls.
+export function corePaintTextStroke(value) { return Object.freeze({textStroke:cssValue(value,"text-stroke")}); }
+export function corePaintTextStrokeColor(value="currentColor") { return Object.freeze({textStrokeColor:cssValue(value,"text-stroke-color")}); }
+export function corePaintTextStrokeWidth(value="1px") { return Object.freeze({textStrokeWidth:cssValue(value,"text-stroke-width")}); }
+export function corePaintFontStretch(value="normal") { return Object.freeze({fontStretch:cssValue(value,"font-stretch")}); }
+export function corePaintFontSizeAdjust(value="none") { return Object.freeze({fontSizeAdjust:cssValue(value,"font-size-adjust")}); }
+export function corePaintFontVariantPosition(value="normal") {
+  return Object.freeze({fontVariantPosition:coreEnum(value,new Set(["normal","sub","super"]),"font variant position","CORE_WEB_INVALID_FONT_VARIANT_POSITION")});
+}
+export function corePaintFontVariantAlternates(value="normal") { return Object.freeze({fontVariantAlternates:cssValue(value,"font-variant-alternates")}); }
+export function corePaintFontPalette(value="normal") {
+  const v=String(value);
+  if(!["normal","light","dark"].includes(v)&&!/^--[A-Za-z_][A-Za-z0-9_-]*$/.test(v)) throw new CoreWebAuthoringError("Font palette must be normal, light, dark, or a named palette.","CORE_WEB_INVALID_FONT_PALETTE");
+  return Object.freeze({fontPalette:v});
+}
+export function corePaintFontLanguageOverride(value="normal") {
+  const v=String(value);
+  if(v!=="normal"&&!/^"[A-Za-z]{3}"$/.test(v)) throw new CoreWebAuthoringError("Font language override must be normal or a quoted three-letter language tag.","CORE_WEB_INVALID_FONT_LANGUAGE");
+  return Object.freeze({fontLanguageOverride:v});
+}
+export function corePaintWhiteSpaceCollapse(value="collapse") {
+  return Object.freeze({whiteSpaceCollapse:coreEnum(value,new Set(["collapse","preserve","preserve-breaks","preserve-spaces","break-spaces"]),"white-space collapse","CORE_WEB_INVALID_WHITE_SPACE_COLLAPSE")});
+}
+export function corePaintTextWrapMode(value="wrap") {
+  return Object.freeze({textWrapMode:coreEnum(value,new Set(["wrap","nowrap"]),"text wrap mode","CORE_WEB_INVALID_TEXT_WRAP_MODE")});
+}
+export function corePaintTextWrapStyle(value="auto") {
+  return Object.freeze({textWrapStyle:coreEnum(value,new Set(["auto","balance","stable","pretty"]),"text wrap style","CORE_WEB_INVALID_TEXT_WRAP_STYLE")});
+}
+export function corePaintVerticalAlign(value="baseline") { return Object.freeze({verticalAlign:cssValue(value,"vertical-align")}); }
+export function corePaintFillRule(value="nonzero") {
+  return Object.freeze({fillRule:coreEnum(value,new Set(["nonzero","evenodd"]),"SVG fill rule","CORE_WEB_INVALID_FILL_RULE")});
+}
+function coreOpacity(value,label,code) {
+  const n=Number(value);
+  if(!Number.isFinite(n)||n<0||n>1) throw new CoreWebAuthoringError(label+" must be between 0 and 1.",code);
+  return n;
+}
+export function corePaintFillOpacity(value=1) { return Object.freeze({fillOpacity:coreOpacity(value,"Fill opacity","CORE_WEB_INVALID_FILL_OPACITY")}); }
+export function corePaintStroke(value="none") { return Object.freeze({stroke:cssValue(value,"stroke")}); }
+export function corePaintStrokeWidth(value=1) { return Object.freeze({strokeWidth:cssValue(value,"stroke-width")}); }
+export function corePaintStrokeLinecap(value="butt") {
+  return Object.freeze({strokeLinecap:coreEnum(value,new Set(["butt","round","square"]),"stroke line cap","CORE_WEB_INVALID_STROKE_LINECAP")});
+}
+export function corePaintStrokeLinejoin(value="miter") {
+  return Object.freeze({strokeLinejoin:coreEnum(value,new Set(["arcs","bevel","miter","miter-clip","round"]),"stroke line join","CORE_WEB_INVALID_STROKE_LINEJOIN")});
+}
+export function corePaintStrokeDasharray(value="none") { return Object.freeze({strokeDasharray:cssValue(value,"stroke-dasharray")}); }
+export function corePaintStrokeDashoffset(value=0) { return Object.freeze({strokeDashoffset:cssValue(value,"stroke-dashoffset")}); }
+export function corePaintStrokeOpacity(value=1) { return Object.freeze({strokeOpacity:coreOpacity(value,"Stroke opacity","CORE_WEB_INVALID_STROKE_OPACITY")}); }
+export function corePaintVectorEffect(value="none") {
+  return Object.freeze({vectorEffect:coreEnum(value,new Set(["none","non-scaling-stroke","non-scaling-size","non-rotation"]),"vector effect","CORE_WEB_INVALID_VECTOR_EFFECT")});
+}
+export function corePaintShapeRendering(value="auto") {
+  return Object.freeze({shapeRendering:coreEnum(value,new Set(["auto","optimizeSpeed","crispEdges","geometricPrecision"]),"shape rendering","CORE_WEB_INVALID_SHAPE_RENDERING")});
+}
+export function corePaintDominantBaseline(value="auto") {
+  return Object.freeze({dominantBaseline:coreEnum(value,new Set(["auto","text-bottom","alphabetic","ideographic","middle","central","mathematical","hanging","text-top"]),"dominant baseline","CORE_WEB_INVALID_DOMINANT_BASELINE")});
+}
+export function corePaintAlignmentBaseline(value="baseline") {
+  return Object.freeze({alignmentBaseline:coreEnum(value,new Set(["auto","baseline","before-edge","text-before-edge","middle","central","after-edge","text-after-edge","ideographic","alphabetic","hanging","mathematical"]),"alignment baseline","CORE_WEB_INVALID_ALIGNMENT_BASELINE")});
+}
+export function corePaintPaintOrder(value="normal") {
+  const tokens=String(value).trim().split(/\s+/), allowed=new Set(["normal","fill","stroke","markers"]);
+  if(tokens.length===0||tokens.some(x=>!allowed.has(x))||new Set(tokens).size!==tokens.length||(tokens.includes("normal")&&tokens.length>1)) throw new CoreWebAuthoringError("Invalid SVG paint order.","CORE_WEB_INVALID_PAINT_ORDER");
+  return Object.freeze({paintOrder:tokens.join(" ")});
+}
+export function corePaintStopColor(value="black") { return Object.freeze({stopColor:cssValue(value,"stop-color")}); }
+export function corePaintStopOpacity(value=1) { return Object.freeze({stopOpacity:coreOpacity(value,"Stop opacity","CORE_WEB_INVALID_STOP_OPACITY")}); }
+export function corePaintStrokeMiterlimit(value=4) {
+  const n=Number(value);
+  if(!Number.isFinite(n)||n<1) throw new CoreWebAuthoringError("Stroke miter limit must be at least 1.","CORE_WEB_INVALID_STROKE_MITERLIMIT");
+  return Object.freeze({strokeMiterlimit:n});
+}
+
+// Additional semantic ruby and quotation elements.
+export function coreWebRubyParenthesis(content,attributes={}) { return coreWebElement("rp",content,attributes); }
+export function coreWebQuotation(content,attributes={}) { return coreWebElement("q",content,attributes); }
