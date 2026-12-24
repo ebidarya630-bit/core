@@ -243,3 +243,64 @@ export function evaluateExpression(ast, context = {}) {
   };
   return evaluate(ast);
 }
+
+/**
+ * Asynchronous counterpart to evaluateExpression. Named calls are awaited,
+ * while operators retain the same short-circuit and safety semantics.
+ */
+export async function evaluateExpressionAsync(ast, context = {}) {
+  const variables = context.variables ?? context;
+  const functions = context.functions ?? {};
+  const evaluate = async node => {
+    switch (node.type) {
+      case "Literal": return node.value;
+      case "Identifier": return readOwnDataProperty(variables, node.name, "variable");
+      case "MemberExpression": {
+        const object = await evaluate(node.object);
+        if (object == null) throw new TypeError(`Cannot read '${node.property}' from null or undefined.`);
+        if (FORBIDDEN_PROPERTIES.has(node.property)) throw new TypeError("Forbidden property access.");
+        if (!Object.hasOwn(Object(object), node.property)) return undefined;
+        const descriptor = Object.getOwnPropertyDescriptor(Object(object), node.property);
+        if (!descriptor || !Object.hasOwn(descriptor, "value")) throw new TypeError("CORE does not evaluate accessor properties.");
+        return descriptor.value;
+      }
+      case "CallExpression": {
+        const fn = readOwnDataProperty(functions, node.name, "function");
+        if (typeof fn !== "function") throw new TypeError(`CORE function '${node.name}' is not callable.`);
+        const args = [];
+        for (const argument of node.arguments) args.push(await evaluate(argument));
+        return await fn(...args);
+      }
+      case "UnaryExpression": {
+        const value = await evaluate(node.argument);
+        if (node.operator === "!") return !value;
+        if (node.operator === "+") return +value;
+        if (node.operator === "-") return -value;
+        break;
+      }
+      case "BinaryExpression": {
+        const left = await evaluate(node.left);
+        if (node.operator === "&&") return left && await evaluate(node.right);
+        if (node.operator === "||") return left || await evaluate(node.right);
+        const right = await evaluate(node.right);
+        switch (node.operator) {
+          case "+": return left + right;
+          case "-": return left - right;
+          case "*": return left * right;
+          case "/": return left / right;
+          case "%": return left % right;
+          case "==": case "===": return left === right;
+          case "!=": case "!==": return left !== right;
+          case ">": return left > right;
+          case ">=": return left >= right;
+          case "<": return left < right;
+          case "<=": return left <= right;
+        }
+        break;
+      }
+      default: throw new TypeError(`Unknown CORE expression node '${node.type}'.`);
+    }
+    throw new TypeError("Invalid CORE expression.");
+  };
+  return evaluate(ast);
+}
