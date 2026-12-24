@@ -122,6 +122,7 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   corePaintStateRule, corePaintPseudoRule, corePaintMediaQuery, corePaintContainerQuery, corePaintReducedMotion, corePaintKeyframes, corePaintAnimationPreset, corePaintTransitionPreset, corePaintScrollSnap, corePaintGridAutoFlow, corePaintTextWrap, corePaintColorScheme,
   coreWebHeading, coreWebButton, coreWebImage, coreWebOrderedList, coreWebUnorderedList, coreWebBreadcrumbs, coreWebCard, coreWebBadge, coreWebCallout, coreWebDivider, coreWebSkipLink, coreWebVisuallyHidden, coreWebBlockquote,
   coreWebInputField, coreWebPasswordField, coreWebSearchField, coreWebTelephoneField, coreWebUrlField, coreWebColorField, coreWebTimeField, coreWebMonthField, coreWebWeekField, coreWebDateTimeField, coreWebHiddenField, coreWebSubmitButton, coreWebResetButton, coreWebRequiredMark,
+  corePaintFontFamily, corePaintFontWeight, corePaintLineHeight, corePaintTextTransform, corePaintTextIndent, corePaintListStyle, corePaintBorderStyle, corePaintBoxSizing, corePaintObjectPosition, corePaintScrollBehavior, corePaintPointerEvents, corePaintUserSelect, corePaintVisibility, corePaintZIndex, corePaintOutlineOffset,
   coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation
 });
 
@@ -1027,4 +1028,67 @@ export function coreWebResetButton(label="Reset", attributes = {}) {
 }
 export function coreWebRequiredMark(label="Required", attributes = {}) {
   return htmlElement("abbr",{title:String(label),...attributes},[htmlText("*")]);
+}
+
+
+export function corePaintFontFamily(family) {
+  const value=cssValue(family,"font-family");
+  if(/[<>]/.test(value)) throw new CoreWebAuthoringError("Invalid font family.","CORE_WEB_INVALID_FONT_FAMILY");
+  return Object.freeze({fontFamily:value});
+}
+export function corePaintFontWeight(weight="400") {
+  const value=String(weight);
+  if(!["normal","bold","bolder","lighter"].includes(value)&&!(Number.isInteger(Number(value))&&Number(value)>=100&&Number(value)<=900&&Number(value)%100===0)) throw new CoreWebAuthoringError("Font weight must be normal, bold, bolder, lighter, or 100-900.","CORE_WEB_INVALID_FONT_WEIGHT");
+  return Object.freeze({fontWeight:value});
+}
+export function corePaintLineHeight(value=1.5) {
+  const n=Number(value);
+  const result=typeof value==="number"||/^\d+(?:\.\d+)?$/.test(String(value))?n:cssValue(value,"line-height");
+  if(typeof result==="number"&&(!Number.isFinite(result)||result<=0)) throw new CoreWebAuthoringError("Line height must be positive.","CORE_WEB_INVALID_LINE_HEIGHT");
+  return Object.freeze({lineHeight:result});
+}
+export function corePaintTextTransform(mode="none") {
+  if(!["none","capitalize","uppercase","lowercase","full-width","full-size-kana"].includes(mode)) throw new CoreWebAuthoringError("Invalid text transform.","CORE_WEB_INVALID_TEXT_TRANSFORM");
+  return Object.freeze({textTransform:mode});
+}
+export function corePaintTextIndent(value) { return Object.freeze({textIndent:cssValue(value,"text-indent")}); }
+export function corePaintListStyle(type="disc",position="outside") {
+  const types=["none","disc","circle","square","decimal","decimal-leading-zero","lower-roman","upper-roman","lower-alpha","upper-alpha"];
+  if(!types.includes(type)||!["inside","outside"].includes(position)) throw new CoreWebAuthoringError("Invalid list style.","CORE_WEB_INVALID_LIST_STYLE");
+  return Object.freeze({listStyleType:type,listStylePosition:position});
+}
+export function corePaintBorderStyle(style="solid") {
+  if(!["none","hidden","dotted","dashed","solid","double","groove","ridge","inset","outset"].includes(style)) throw new CoreWebAuthoringError("Invalid border style.","CORE_WEB_INVALID_BORDER_STYLE");
+  return Object.freeze({borderStyle:style});
+}
+export function corePaintBoxSizing(mode="border-box") {
+  if(!["content-box","border-box"].includes(mode)) throw new CoreWebAuthoringError("Invalid box sizing mode.","CORE_WEB_INVALID_BOX_SIZING");
+  return Object.freeze({boxSizing:mode});
+}
+export function corePaintObjectPosition(x="50%",y="50%") {
+  return Object.freeze({objectPosition:cssValue(x,"object-position")+" "+cssValue(y,"object-position")});
+}
+export function corePaintScrollBehavior(mode="smooth") {
+  if(!["auto","smooth"].includes(mode)) throw new CoreWebAuthoringError("Invalid scroll behavior.","CORE_WEB_INVALID_SCROLL_BEHAVIOR");
+  return Object.freeze({scrollBehavior:mode});
+}
+export function corePaintPointerEvents(mode="auto") {
+  if(!["auto","none"].includes(mode)) throw new CoreWebAuthoringError("Invalid pointer events mode.","CORE_WEB_INVALID_POINTER_EVENTS");
+  return Object.freeze({pointerEvents:mode});
+}
+export function corePaintUserSelect(mode="none") {
+  if(!["auto","text","none","contain","all"].includes(mode)) throw new CoreWebAuthoringError("Invalid user selection mode.","CORE_WEB_INVALID_USER_SELECT");
+  return Object.freeze({userSelect:mode});
+}
+export function corePaintVisibility(mode="visible") {
+  if(!["visible","hidden","collapse"].includes(mode)) throw new CoreWebAuthoringError("Invalid visibility mode.","CORE_WEB_INVALID_VISIBILITY");
+  return Object.freeze({visibility:mode});
+}
+export function corePaintZIndex(value) {
+  const n=Number(value);
+  if(value!=="auto"&&(!Number.isInteger(n)||!Number.isSafeInteger(n))) throw new CoreWebAuthoringError("Z-index must be auto or a safe integer.","CORE_WEB_INVALID_Z_INDEX");
+  return Object.freeze({zIndex:value==="auto"?"auto":n});
+}
+export function corePaintOutlineOffset(value="2px") {
+  return Object.freeze({outlineOffset:cssValue(value,"outline-offset")});
 }
