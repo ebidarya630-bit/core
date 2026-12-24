@@ -113,7 +113,7 @@ import {
   coreWebParagraph, coreWebSection, coreWebAnchor, coreWebSelect, coreWebDisclosure,
   coreWebProgress, coreWebMedia, corePaintClamp, corePaintMin, corePaintShadow,
   corePaintBorder, corePaintSpace, corePaintAnimation, corePaintColumns, corePaintRatio,
-  corePaintOutline, corePaintSize, CORE_WEB_AUTHORING_FUNCTIONS
+  corePaintOutline, corePaintSize
 } from "../src/web-authoring.js";
 
 test("CORE semantic web vocabulary builds safe structures", () => {
