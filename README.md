@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.15.0**
+- Current development version: **0.16.0**
 
 ## Embedded language blocks
 
@@ -105,15 +105,15 @@ CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, funct
   </switch>
 </core>
 ```
-## Built-in function library (0.13.0)
+## Built-in function library (0.13.0, expanded in 0.16.0)
 
 CORE expressions now include a safe built-in library for numeric calculations, arrays, type checks, conversions, and objects. Numeric helpers include `numAbs`, `numCeil`, `numFloor`, `numRound`, `numTrunc`, `numSqrt`, `numPow`, `numMin`, `numMax`, `numClamp`, and `numIsFinite`.
 
-Array helpers include `arrayLength`, `arrayIncludes`, `arrayIndexOf`, `arraySlice`, `arrayConcat`, `arrayReverse`, `arrayUnique`, and `arrayAt`. They return new arrays where applicable and do not mutate the input.
+Array helpers include `arrayLength`, `arrayIncludes`, `arrayIndexOf`, `arraySlice`, `arrayConcat`, `arrayReverse`, `arrayUnique`, and `arrayAt`. The 0.16.0 expansion adds `range(start, end, step)`, `arrayChunk`, `arrayFlatten`, and `arrayCount`. Ranges are end-exclusive and limited to 10,000 generated items; flattening is bounded and all collection helpers avoid mutating their inputs.
 
-Type and conversion helpers include `typeOf`, `isArray`, `isString`, `isNumber`, `isBoolean`, `isNull`, `isObject`, `toNumber`, `toInteger`, and `toBoolean`. Object helpers include `objectKeys`, `objectValues`, `objectHas`, `objectSize`, and `objectMerge`.
+Type and conversion helpers include `typeOf`, `isArray`, `isString`, `isNumber`, `isBoolean`, `isNull`, `isObject`, `toNumber`, `toInteger`, and `toBoolean`. Object helpers include `objectKeys`, `objectValues`, `objectHas`, `objectSize`, and `objectMerge`. Version 0.16.0 adds `objectEntries`, `objectPick`, and `objectOmit`. Numeric helpers now also include `numSign`, `numMod`, `numLog`, `numSin`, `numCos`, and `numTan`.
 
-Functions validate argument types, reject non-finite numeric inputs, avoid accessor properties, and block prototype-sensitive object keys. Host-provided functions may explicitly override a built-in with the same name. The library is exported as `CORE_BUILTIN_FUNCTIONS` from the package entry point and `@axt/core/builtins`.
+Date helpers added in 0.16.0 are `dateIsValid`, `dateToISO`, `dateAdd`, `dateDiff`, and `dateParts`. They use UTC semantics for predictable results and accept explicit units (`milliseconds`, `seconds`, `minutes`, `hours`, `days`). No implicit current-time or local-time dependency is introduced. Functions validate argument types, reject non-finite numeric inputs, avoid accessor properties, and block prototype-sensitive object keys. Host-provided functions may explicitly override a built-in with the same name. The library is exported as `CORE_BUILTIN_FUNCTIONS` from the package entry point and the `@axt/core/builtins` and `@axt/core/stdlib` subpaths.
 
 ```xml
 <core>
