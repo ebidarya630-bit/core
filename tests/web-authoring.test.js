@@ -146,3 +146,48 @@ test("CORE-native web and paint vocabulary is registered", () => {
     assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
   }
 });
+
+import {
+  coreWebPicture, coreWebTrack, coreWebMeter, coreWebTime, coreWebMark,
+  coreWebDefinitionList, corePaintPosition, corePaintDisplay, corePaintRadius,
+  corePaintOpacity, corePaintDepth, corePaintOverflow, corePaintCursor,
+  corePaintTypography, corePaintLineClamp, corePaintGridArea, corePaintFlexItem,
+  corePaintBackdrop, corePaintResponsive, corePaintTransition, corePaintLayer
+} from "../src/web-authoring.js";
+
+test("CORE semantic media, time, meter, and definition content work", () => {
+  const picture=coreWebPicture([{srcset:"/wide.webp",media:"(min-width: 700px)"}],htmlImage("/small.webp","sample"));
+  assert.equal(htmlRender(picture), '<picture><source srcset="/wide.webp" media="(min-width: 700px)"><img src="/small.webp" alt="sample"></picture>');
+  assert.equal(htmlRender(coreWebTrack("/captions.vtt")), '<track src="/captions.vtt" kind="captions" srclang="en" label="">');
+  assert.equal(htmlRender(coreWebMeter(0.7)), '<meter min="0" max="1" value="0.7"></meter>');
+  assert.equal(htmlRender(coreWebTime("2026-12-25","Today")), '<time datetime="2026-12-25">Today</time>');
+  assert.equal(htmlRender(coreWebMark("important")), "<mark>important</mark>");
+  assert.equal(htmlRender(coreWebDefinitionList([{term:"CORE",definition:"A language"}])), "<dl><dt>CORE</dt><dd>A language</dd></dl>");
+  assert.throws(() => coreWebMeter(2), e => e.code === "CORE_WEB_INVALID_METER");
+});
+
+test("CORE layout and typography presets validate their own domains", () => {
+  assert.deepEqual(corePaintPosition("absolute",{top:"0",left:"1rem"}), {position:"absolute",top:"0",left:"1rem"});
+  assert.deepEqual(corePaintDisplay("grid"), {display:"grid"});
+  assert.deepEqual(corePaintRadius("12px"), {borderRadius:"12px"});
+  assert.deepEqual(corePaintOpacity(0.5), {opacity:"0.5"});
+  assert.deepEqual(corePaintDepth(4), {zIndex:"4"});
+  assert.deepEqual(corePaintOverflow("hidden","auto"), {overflowX:"hidden",overflowY:"auto"});
+  assert.deepEqual(corePaintCursor("grab"), {cursor:"grab"});
+  assert.deepEqual(corePaintTypography("1.2rem",600,1.4,"Core Sans"), {fontSize:"1.2rem",fontWeight:"600",lineHeight:"1.4",fontFamily:"Core Sans"});
+  assert.equal(corePaintLineClamp(2).WebkitLineClamp,"2");
+  assert.deepEqual(corePaintGridArea("hero"), {gridArea:"hero"});
+  assert.deepEqual(corePaintFlexItem(1,0,"12rem",2), {flexGrow:"1",flexShrink:"0",flexBasis:"12rem",order:"2"});
+  assert.deepEqual(corePaintBackdrop("blur(12px)"), {backdropFilter:"blur(12px)",WebkitBackdropFilter:"blur(12px)"});
+  assert.match(corePaintResponsive("(min-width: 40rem)",".card",{display:"grid"}), /@media/);
+  assert.deepEqual(corePaintTransition("opacity"), {transition:"opacity 200ms ease 0ms"});
+  assert.equal(corePaintLayer("overlay").isolation,"isolate");
+  assert.throws(() => corePaintOpacity(2), e => e.code === "CORE_WEB_INVALID_OPACITY");
+  assert.throws(() => corePaintPosition("diagonal"), e => e.code === "CORE_WEB_INVALID_POSITION");
+});
+
+test("new CORE web and paint capabilities are in the native registry", () => {
+  for (const name of ["coreWebPicture","coreWebMeter","coreWebDefinitionList","corePaintPosition","corePaintTypography","corePaintResponsive","corePaintLayer"]) {
+    assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
+  }
+});
