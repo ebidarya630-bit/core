@@ -145,10 +145,34 @@ export class CoreRuntime {
   }
   context(env) {
     const functions = Object.assign(Object.create(null), CORE_BUILTIN_FUNCTIONS, CORE_STRING_FUNCTIONS, this.hostFunctions);
+    const addNamespaceFunctions = (value, prefix, depth = 0) => {
+      if (depth > 32 || !value || typeof value !== "object") return;
+      const marker = Object.getOwnPropertyDescriptor(value, "__coreNamespace");
+      if (!marker || !Object.hasOwn(marker, "value") || marker.value !== true) return;
+      for (const key of Object.keys(value)) {
+        if (["__proto__", "prototype", "constructor"].includes(key)) continue;
+        const descriptor = Object.getOwnPropertyDescriptor(value, key);
+        if (!descriptor || !Object.hasOwn(descriptor, "value")) continue;
+        const qualified = prefix + "." + key;
+        const member = descriptor.value;
+        const functionMarker = member && typeof member === "object"
+          ? Object.getOwnPropertyDescriptor(member, "__coreFunction") : null;
+        if (functionMarker && Object.hasOwn(functionMarker, "value") && functionMarker.value === true) {
+          functions[qualified] = (...args) => this.invoke(member, args);
+        } else if (member && typeof member === "object") {
+          addNamespaceFunctions(member, qualified, depth + 1);
+        }
+      }
+    };
     for (let scope = env; scope; scope = scope.parent) {
       for (const [key, binding] of scope.bindings) {
         if (!Object.hasOwn(functions, key) && typeof binding.value === "function") functions[key] = binding.value;
-        if (!Object.hasOwn(functions, key) && binding.value?.__coreFunction === true) functions[key] = (...args) => this.invoke(binding.value, args);
+        const functionMarker = binding.value && typeof binding.value === "object"
+          ? Object.getOwnPropertyDescriptor(binding.value, "__coreFunction") : null;
+        if (!Object.hasOwn(functions, key) && functionMarker && Object.hasOwn(functionMarker, "value") && functionMarker.value === true) {
+          functions[key] = (...args) => this.invoke(binding.value, args);
+        }
+        addNamespaceFunctions(binding.value, key);
       }
     }
     return { variables: env.values(), functions };
