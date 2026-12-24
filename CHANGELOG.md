@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.31.1 - Iterator export syntax fix
+
+- Corrected the standard-library export closure detected by CI before the test stage.
+
+
 ## 0.31.0 - Native data, byte, and lazy iterator expansion
 
 - Added runtime value inspection and strict primitive conversions.
