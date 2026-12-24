@@ -1,4 +1,4 @@
-# AXT CORE
+# <img src="brand/core-mint.svg" width="34" alt="CORE Mint"> AXT CORE
 
 **CORE** is a tag-based programming language designed by **AXT** for web pages, user interfaces, interactive widgets, and mixed-language projects.
 
