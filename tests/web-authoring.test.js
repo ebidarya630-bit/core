@@ -489,8 +489,8 @@ test("CORE 0.56 adds validated modern HTML media, map, data and web-component bu
   const area=coreWebArea("rect",[0,0,100,100],"/details","Details");
   assert.match(htmlRender(coreWebMap("hotspots",[area])),/<map name="hotspots">/);
   assert.ok(htmlRender(coreWebData("42","Answer")).includes('<data value="42">Answer</data>'));
-  assert.match(htmlRender(coreWebSlot("title","Fallback")),'<slot name="title">Fallback</slot>');
-  assert.match(htmlRender(coreWebTemplate("Blueprint")),'<template>Blueprint</template>');
+  assert.ok(htmlRender(coreWebSlot("title","Fallback")).includes('<slot name="title">Fallback</slot>'));
+  assert.ok(htmlRender(coreWebTemplate("Blueprint")).includes('<template>Blueprint</template>'));
   assert.throws(()=>coreWebCanvas(0,100),e=>e.code==="CORE_WEB_INVALID_CANVAS_SIZE");
   assert.throws(()=>coreWebArea("circle",[1,2],"/x","x"),e=>e.code==="CORE_WEB_INVALID_AREA_COORDS");
   assert.throws(()=>coreWebSource({src:"javascript:alert(1)"}),e=>e.code==="CORE_WEB_UNSAFE_URL");
