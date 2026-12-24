@@ -44,11 +44,11 @@ The parser stores each block as a `ForeignBlock` AST node with its language, exa
 
 ## MCI multi-language formatter
 
-MCI is CORE's formatter coordinator. Add `<mci "all"/>` inside a CORE document to request formatting of every embedded language that has a registered formatter. Select one language with `<mci "json"/>`. MCI always formats CORE structure too.
+MCI is CORE's formatter coordinator. Add `<mci "all">` inside a CORE document to request formatting of every embedded language that has a registered formatter. Select one language with `<mci "json">`. MCI always formats CORE structure too.
 
 ```xml
 <core>
-  <mci "all"/>
+  <mci "all">
   <json>{"name":"CORE","version":5}</json>
   <python>
 def hello():
