@@ -19,3 +19,4 @@ export function analyze(source) {
   const validation = validate(ast);
   return { ast, valid: validation.valid, diagnostics: validation.errors };
 }
+export { CORE_STRING_FUNCTIONS } from "./strings.js";
