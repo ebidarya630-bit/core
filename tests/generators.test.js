@@ -13,7 +13,7 @@ test("supports lazy synchronous generators and resumable yield", () => {
     <let name="stream" value="{{ values() }}"/>
     <emit value="{{ iterNext(stream) }}"/>
     <emit value="{{ iterNext(stream) }}"/>
-    <emit value="{{ iterCollect(stream) }}"/>
+    <emit value="{{ iterCollect(iterTake(stream, 3)) }}"/>
     <emit value="{{ iterNext(stream) }}"/>
   </core>`;
   const result = run(source);
@@ -36,7 +36,7 @@ test("supports lazy asynchronous generators with awaited work", async () => {
       <return value="complete"/>
     </generator>
     <let name="stream" value="{{ values() }}"/>
-    <await value="{{ asyncIterCollect(stream) }}" result="collected"/>
+    <await value="{{ asyncIterCollect(asyncIterTake(stream, 3)) }}" result="collected"/>
     <emit value="{{ collected }}"/>
     <await value="{{ asyncIterNext(stream) }}" result="finished"/>
     <emit value="{{ finished }}"/>
