@@ -1,0 +1,94 @@
+<core>
+  <html>
+    <main class="audit">
+      <header>
+        <p class="eyebrow">AXT CORE · SHOWCASE 05</p>
+        <h1>Web Accessibility Quick Audit</h1>
+        <p>Paste an HTML fragment to check for common accessibility issues. Analysis runs locally in this page.</p>
+      </header>
+      <label for="source">HTML to inspect</label>
+      <textarea id="source" spellcheck="false" placeholder='<img src="photo.jpg"><button></button>'></textarea>
+      <button id="analyze" type="button">Analyze HTML</button>
+      <section aria-labelledby="results-title">
+        <h2 id="results-title">Audit results</h2>
+        <p id="summary" role="status" aria-live="polite">No audit has been run yet.</p>
+        <ul id="results"></ul>
+      </section>
+      <p class="note">This is a quick static check, not a complete WCAG conformance test. It does not upload or transmit your HTML.</p>
+    </main>
+  </html>
+  <css>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px; background: #10191a; color: #effff9; font-family: system-ui, sans-serif; }
+    .audit { max-width: 760px; margin: auto; padding: 28px; border: 1px solid #28534a; border-radius: 20px; background: #172625; }
+    .eyebrow { color: #08ffc8; font-size: 11px; font-weight: 800; letter-spacing: .15em; }
+    header p:last-child, .note { color: #b2c7c0; line-height: 1.6; }
+    label { display: block; margin: 20px 0 8px; font-weight: 700; }
+    textarea { width: 100%; min-height: 210px; padding: 14px; resize: vertical; border: 1px solid #41635a; border-radius: 12px; background: #0c1514; color: #effff9; font: 13px/1.6 ui-monospace, monospace; }
+    button { margin-top: 12px; padding: 12px 18px; border: 0; border-radius: 10px; background: #08ffc8; color: #06221b; font: inherit; font-weight: 800; cursor: pointer; }
+    button:focus-visible, textarea:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+    #summary { color: #08ffc8; font-weight: 700; }
+    li { margin: 9px 0; padding: 11px 13px; border: 1px solid #31534b; border-radius: 9px; line-height: 1.5; overflow-wrap: anywhere; }
+    .note { margin-top: 22px; font-size: 12px; }
+  </css>
+  <javascript>
+    const input = document.getElementById("source");
+    const results = document.getElementById("results");
+    const summary = document.getElementById("summary");
+
+    function audit(html) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const issues = [];
+      const add = (message, count) => {
+        if (count) issues.push({ message, count });
+      };
+
+      add("Images missing an alt attribute", doc.querySelectorAll("img:not([alt])").length);
+      add("Form controls without an accessible name or associated label", [...doc.querySelectorAll("input:not([type=hidden]),select,textarea")].filter(control => {
+        const id = control.id;
+        const linked = id && doc.querySelector('label[for="' + CSS.escape(id) + '"]');
+        const wrapped = control.closest("label");
+        const named = control.hasAttribute("aria-label") || control.hasAttribute("aria-labelledby");
+        return !linked && !wrapped && !named;
+      }).length);
+      add("Buttons without text or an accessible name", [...doc.querySelectorAll("button")].filter(node =>
+        !node.textContent.trim() && !node.hasAttribute("aria-label") && !node.hasAttribute("aria-labelledby")
+      ).length);
+      add("Links without text or an accessible name", [...doc.querySelectorAll("a[href]")].filter(node =>
+        !node.textContent.trim() && !node.querySelector("img[alt]:not([alt=''])") && !node.hasAttribute("aria-label") && !node.hasAttribute("aria-labelledby")
+      ).length);
+      add("Documents missing a page title", doc.title.trim() ? 0 : 1);
+      add("HTML elements missing a language declaration", doc.documentElement.hasAttribute("lang") ? 0 : 1);
+      add("More than one level-one heading", Math.max(0, doc.querySelectorAll("h1").length - 1));
+      add("Links opening a new tab without rel='noopener'", [...doc.querySelectorAll('a[target="_blank"]')].filter(node =>
+        !node.rel.split(/\s+/).includes("noopener")
+      ).length);
+
+      return issues;
+    }
+
+    document.getElementById("analyze").addEventListener("click", () => {
+      results.replaceChildren();
+      const html = input.value.trim();
+      if (!html) {
+        summary.textContent = "Paste some HTML first.";
+        return;
+      }
+      const issues = audit(html);
+      if (!issues.length) {
+        summary.textContent = "No issues from this quick-check rule set were found.";
+        const item = document.createElement("li");
+        item.textContent = "Great start. Manual testing is still necessary.";
+        results.append(item);
+        return;
+      }
+      const total = issues.reduce((sum, issue) => sum + issue.count, 0);
+      summary.textContent = total + " potential issue(s) across " + issues.length + " rule(s).";
+      issues.forEach(issue => {
+        const item = document.createElement("li");
+        item.textContent = issue.message + ": " + issue.count;
+        results.append(item);
+      });
+    });
+  </javascript>
+</core>
