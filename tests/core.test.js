@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tokenize, parse, validate, compile } from "../src/index.js";
+import { tokenize, parse, validate, analyze } from "../src/index.js";
 
 test("tokenizes tags, attributes and text", () => {
   const tokens = tokenize('<core><text color="blue">Hello</text></core>');
@@ -34,7 +34,15 @@ test("validates the required root element", () => {
   assert.equal(validate(parse("<page></page>")).valid, false);
 });
 
-test("compile returns an AST for a valid document", () => {
-  const result = compile("<core><text>Hello</text></core>");
+test("analyze returns an AST and validation status", () => {
+  const result = analyze("<core><text>Hello</text></core>");
   assert.equal(result.ast.type, "Program");
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.diagnostics, []);
+});
+
+test("analyze reports invalid document roots", () => {
+  const result = analyze("<page></page>");
+  assert.equal(result.valid, false);
+  assert.equal(result.diagnostics[0].code, "CORE001");
 });
