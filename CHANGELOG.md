@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0 - Multi-file modules
+
+- Added asynchronous `runModules()` with explicit host-provided module resolution.
+- Added `<import src="..." as="...">` module namespaces and `<export name="...">` declarations.
+- Added module caching, duplicate-alias checks, safe module IDs, and circular dependency detection.
+- Fixed `break` propagation so it exits only the nearest `repeat` loop.
+
 ## Unreleased
 
 - Added `<switch value="{{ ... }}">` with strict `case` matching and an optional `default` branch.
