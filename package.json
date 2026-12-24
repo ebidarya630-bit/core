@@ -1,6 +1,6 @@
 {
   "name": "@axt/core",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "The AXT CORE tag-based language for building web interfaces.",
   "type": "module",
   "main": "./src/index.js",
@@ -24,6 +24,15 @@
   },
   "license": "UNLICENSED",
   "dependencies": {
-    "prettier": "^3.5.3"
+    "@prettier/plugin-php": "^0.26.0",
+    "@prettier/plugin-xml": "^3.4.2",
+    "prettier": "^3.5.3",
+    "prettier-plugin-java": "^2.12.0",
+    "prettier-plugin-rust": "^0.1.9",
+    "prettier-plugin-sh": "^0.20.2",
+    "prettier-plugin-solidity": "^2.3.1",
+    "prettier-plugin-sql": "^0.20.0",
+    "prettier-plugin-svelte": "^4.1.1",
+    "prettier-plugin-toml": "^4.1.0"
   }
 }
