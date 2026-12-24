@@ -43,3 +43,13 @@ export { htmlFragment, htmlClass, htmlId, htmlMeta, htmlLink, htmlImage, htmlInp
 export { coreWebParagraph, coreWebSection, coreWebArticle, coreWebNavigation, coreWebHeader, coreWebFooter, coreWebMain, coreWebAside, coreWebStrong, coreWebEmphasis, coreWebCode, coreWebPreformatted, coreWebQuote, coreWebAnchor, coreWebForm, coreWebLabel, coreWebSelect, coreWebTextarea, coreWebFigure, coreWebCaption, coreWebDisclosure, coreWebProgress, coreWebMedia, corePaintClamp, corePaintMin, corePaintMax, corePaintShadow, corePaintBorder, corePaintSpace, corePaintTransform, corePaintAnimation, corePaintColumns, corePaintRatio, corePaintFilter, corePaintOutline, corePaintSize } from "./web-authoring.js";
 
 export { coreWebPicture, coreWebTrack, coreWebMeter, coreWebTime, coreWebMark, coreWebSmall, coreWebSubscript, coreWebSuperscript, coreWebListItem, coreWebDefinitionList, coreWebAddress, corePaintPosition, corePaintDisplay, corePaintRadius, corePaintOpacity, corePaintDepth, corePaintOverflow, corePaintCursor, corePaintTypography, corePaintLineClamp, corePaintGridArea, corePaintFlexItem, corePaintBackdrop, corePaintResponsive, corePaintTransition, corePaintLayer } from "./web-authoring.js";
+
+export {
+  coreWebVideo, coreWebAudio, coreWebDialog, coreWebSearch, coreWebDataList, coreWebOutput,
+  coreWebFieldset, coreWebLegend, coreWebOptionGroup, coreWebTableRow, coreWebTableSection,
+  coreWebTable, coreWebColumnGroup, coreWebSvgShape, coreWebSvg,
+  corePaintColor, corePaintBackground, corePaintGap, corePaintGridTemplate, corePaintGridPlacement,
+  corePaintFlexFlow, corePaintAlign, corePaintJustify, corePaintObjectFit, corePaintAspectRatio,
+  corePaintTextAlign, corePaintTextDecoration, corePaintLetterSpacing, corePaintWordSpacing,
+  corePaintWhiteSpace, corePaintTextOverflow, corePaintTransformOrigin, corePaintMotion
+} from "./web-authoring.js";
