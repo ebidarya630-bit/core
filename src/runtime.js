@@ -79,6 +79,12 @@ class Environment {
     if (binding.type) this.assertType(value, binding.type, "Variable '" + name + "'", null);
     binding.value = value;
   }
+  unset(name) {
+    const scope = this.resolve(name), binding = scope.bindings.get(name);
+    if (binding.constant) throw new CoreRuntimeError("Cannot unset constant '" + name + "'.", null, "CORE_CONSTANT_UNSET");
+    scope.bindings.delete(name);
+    return binding.value;
+  }
   ownValues() {
     const result = Object.create(null);
     for (const [name, binding] of this.bindings) result[name] = binding.value;
@@ -376,15 +382,45 @@ export class CoreRuntime {
       if (attr(node, "result")) env.declare(attr(node, "result"), result);
       return result;
     }
-    if (name === "let" || name === "const") {
-      const key = attr(node, "name");
-      env.declare(key, this.value(attr(node, "value"), env, node), name === "const", attr(node, "type") ?? null, node);
+    if (name === "let" || name === "var" || name === "const") {
+      const key = attr(node, "name"), initializer = attr(node, "value");
+      if (name === "const" && initializer === undefined) throw new CoreRuntimeError("<const> requires an initial value.", node, "CORE_CONST_REQUIRES_VALUE");
+      env.declare(key, initializer === undefined ? undefined : this.value(initializer, env, node), name === "const", attr(node, "type") ?? null, node);
       return env.get(key);
     }
     if (name === "set") {
       const key = attr(node, "name");
       env.set(key, this.value(attr(node, "value"), env, node));
       return env.get(key);
+    }
+    if (name === "unset") {
+      const key = attr(node, "name");
+      if (!key) throw new CoreRuntimeError("<unset> requires a variable name.", node, "CORE_INVALID_VARIABLE");
+      return env.unset(key);
+    }
+    if (name === "update" || name === "increment" || name === "decrement") {
+      const key = attr(node, "name");
+      if (!key) throw new CoreRuntimeError("<" + name + "> requires a variable name.", node, "CORE_INVALID_VARIABLE");
+      const current = env.get(key);
+      const operand = attr(node, "value") !== undefined ? this.value(attr(node, "value"), env, node) : (attr(node, "by") !== undefined ? this.value(attr(node, "by"), env, node) : 1);
+      const operation = name === "increment" ? "add" : name === "decrement" ? "subtract" : attr(node, "operation");
+      let next;
+      switch (operation) {
+        case "add": next = current + operand; break;
+        case "subtract": next = current - operand; break;
+        case "multiply": next = current * operand; break;
+        case "divide": if (operand === 0) throw new CoreRuntimeError("Cannot divide a variable by zero.", node, "CORE_DIVISION_BY_ZERO"); next = current / operand; break;
+        case "modulo": if (operand === 0) throw new CoreRuntimeError("Cannot take modulo by zero.", node, "CORE_DIVISION_BY_ZERO"); next = current % operand; break;
+        case "append":
+          if (Array.isArray(current) && Array.isArray(operand)) next = [...current, ...operand];
+          else if (typeof current === "string" && typeof operand === "string") next = current + operand;
+          else throw new CoreRuntimeError("append requires two strings or two arrays.", node, "CORE_INVALID_UPDATE");
+          break;
+        default: throw new CoreRuntimeError("Unknown variable update operation '" + operation + "'.", node, "CORE_INVALID_UPDATE");
+      }
+      if (typeof next === "number" && !Number.isFinite(next)) throw new CoreRuntimeError("Variable update must produce a finite number.", node, "CORE_INVALID_UPDATE");
+      env.set(key, next);
+      return next;
     }
     if (name === "array") {
       const values = children(node).filter(child => child.name === "item")
