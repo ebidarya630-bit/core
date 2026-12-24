@@ -122,7 +122,7 @@ test("MCI formats PHP, XML, SQL, TOML, and Java through installed plugins", asyn
   for (const [language, code, expected] of cases) {
     const result = await formatMci("<core><" + language + ">" + code + "</" + language + "></core>");
     assert.ok(result.code.includes(expected), language + " should be formatted");
-    assert.deepEqual(result.formatted, [language]);
+    assert.deepEqual(result.formatted, [language], language + " formatter skipped: " + JSON.stringify(result.skipped));
     assert.deepEqual(result.skipped, []);
   }
 });
