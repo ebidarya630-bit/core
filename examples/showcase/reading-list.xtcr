@@ -1,0 +1,14 @@
+<core>
+  <html>
+    <main class="panel">
+      <h1>Reading List</h1><form id="form"><input id="title" placeholder="Book or article title" required><button>Add</button></form><ul id="list"></ul><p id="count" class="muted"></p>
+      <footer class="muted">Built with AXT CORE · Reading List</footer>
+    </main>
+  </html>
+  <css>
+:root{color-scheme:dark;font-family:system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at top,#163c38,#0d1114 65%);color:#eaf7f4}.panel{width:min(100%,620px);padding:26px;border:1px solid #285d55;border-radius:20px;background:#111b1c;box-shadow:0 20px 60px #0008}h1{color:#08ffc8;margin-top:0}button,input,select,textarea{font:inherit;border:1px solid #37635c;border-radius:9px;padding:10px;background:#0b1415;color:#effffb;margin:4px}button{background:#08ffc8;color:#06231e;border:0;font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:default}input,textarea{max-width:100%}output{display:block;color:#08ffc8;font-size:1.8rem;margin:14px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}li{padding:8px;border-bottom:1px solid #29413e}small,.muted{color:#9bbab2}.card{padding:12px;border-radius:12px;background:#0a2521;margin:10px 0}label{display:block;margin:10px 0}
+  </css>
+  <javascript>
+let entries=[];const list=document.querySelector("#list");function draw(){list.innerHTML="";entries.forEach((x,i)=>{const li=document.createElement("li"),s=document.createElement("span"),b=document.createElement("button");s.textContent=x.title+(x.done?" ✓":"");s.style.textDecoration=x.done?"line-through":"none";s.onclick=()=>{x.done=!x.done;draw()};b.textContent="Remove";b.onclick=()=>{entries.splice(i,1);draw()};li.append(s,b);list.append(li)});document.querySelector("#count").textContent=entries.filter(x=>!x.done).length+" unread · "+entries.length+" total"}document.querySelector("#form").onsubmit=e=>{e.preventDefault();entries.push({title:document.querySelector("#title").value.trim(),done:false});e.target.reset();draw()};draw();
+  </javascript>
+</core>
