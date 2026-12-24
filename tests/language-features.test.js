@@ -17,13 +17,13 @@ test("unpacks arrays and objects with optional rest bindings", () => {
   const source = `<core>
     <unpack value="{{ pair }}" names="first,second" rest="tail"/>
     <unpack value="{{ person }}" names="name,age" keys="displayName,years" rest="extra"/>
-    <emit value="{{ [first, second, tail, name, age, extra.city] }}"/>
+    <emit value="{{ first }}"/><emit value="{{ second }}"/><emit value="{{ tail }}"/><emit value="{{ name }}"/><emit value="{{ age }}"/><emit value="{{ extra.city }}"/>
   </core>`;
   const result = run(source, { variables: {
     pair: [10, 20, 30, 40],
     person: { displayName: "Ada", years: 12, city: "London" }
   }});
-  assert.deepEqual(result.output, [[10, 20, [30, 40], "Ada", 12, "London"]]);
+  assert.deepEqual(result.output, [10, 20, [30, 40], "Ada", 12, "London"]);
 });
 
 test("rejects unsafe or incomplete destructuring without partial bindings", () => {
