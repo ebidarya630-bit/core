@@ -40,3 +40,16 @@ test("rejects CSS injection and malformed selectors", () => {
   assert.throws(() => cssRule("h1", { color: "red; } body { display:none" }), e => e.code === "CORE_WEB_UNSAFE_CSS");
   assert.throws(() => cssRule("h1{body", { color: "red" }), e => e.code === "CORE_WEB_INVALID_SELECTOR");
 });
+
+import { CoreRuntime } from "../src/runtime.js";
+import { parseExpression, evaluateExpression } from "../src/expression.js";
+
+test("HTML and CSS authoring functions are available to CORE expressions", () => {
+  const runtime = new CoreRuntime();
+  const context = runtime.context({ values: () => ({}), bindings: new Map(), parent: null });
+  const result = evaluateExpression(
+    parseExpression('htmlRender(htmlElement("p", {}, [htmlText("CORE")]))'),
+    { variables: {}, functions: context.functions }
+  );
+  assert.equal(result, "<p>CORE</p>");
+});
