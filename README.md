@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.3.0**
+- Current development version: **0.4.0**
 
 ## Embedded language blocks
 
@@ -42,6 +42,16 @@ The parser stores each block as a `ForeignBlock` AST node with its language, exa
 
 **Important:** this milestone preserves embedded source; it does not execute every language. Python, Java, Rust, and the other blocks need their own runtimes or compiler bridges. HTML/CSS/JavaScript are not mounted into a browser page yet either.
 
+## CORE formatter
+
+CORE now includes `formatCore(source, options)`, a source formatter that normalizes tag indentation and layout. The default indentation is two spaces; use `{ indent: 4 }` for four spaces or `{ finalNewline: false }` to omit the final newline. Embedded foreign-language blocks are preserved verbatim so formatting CORE does not accidentally rewrite Python, HTML, CSS, or other embedded source. This release does not claim to format the internal syntax of every embedded language.
+
+```js
+import { formatCore } from "@axt/core";
+
+const formatted = formatCore(source, { indent: 2 });
+```
+
 ## Current runtime
 
 CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, functions, return values, conditions, loops, and output collection.
@@ -65,6 +75,7 @@ CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, funct
 - `tokenize(source)`, `parse(source)`, `validate(ast)`, `analyze(source)`
 - `parseExpression(source)`, `evaluateExpression(ast, context)`
 - `parseTemplate(source)`, `evaluateTemplate(template, context)`
+- `formatCore(source, options)`
 - `new CoreRuntime(options)`, `run(source, options)`
 
 Requires Node.js 20 or newer. Run `npm test` and `npm run check`.
@@ -74,11 +85,11 @@ Requires Node.js 20 or newer. Run `npm test` and `npm run check`.
 1. **0.1.x** Lexer, parser, AST, validation, expressions, templates
 2. **0.2** Initial interpreter for logic tags
 3. **0.3** Embedded-language source blocks and interoperability foundation
-4. **0.4** Design schema, DOM rendering, and CSS generation
-5. **0.5** Events, state, and browser bridges
-6. **0.6** Multi-file projects and module resolution
-7. **0.7** Package format, dependency management, and animation
-8. **0.8** CLI, diagnostics, and developer tooling
+4. **0.5** Design schema, DOM rendering, and CSS generation
+5. **0.6** Events, state, and browser bridges
+6. **0.7** Multi-file projects and module resolution
+7. **0.8** Package format, dependency management, and animation
+8. **0.9** CLI, diagnostics, and developer tooling
 9. **1.0** Stable public release
 
 Roadmap items are planned until implemented and tested.
