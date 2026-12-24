@@ -76,3 +76,46 @@ test("enforces execution step limits in async loops", async () => {
     error => /step limit/i.test(error.message)
   );
 });
+
+
+test("supports lazy asynchronous iterators with map, filter, take, and collect", async () => {
+  const source = `<core>
+    <lambda name="double"><param name="value"/><return value="{{ value * 2 }}"/></lambda>
+    <lambda name="keepEven"><param name="value"/><return value="{{ value % 2 === 0 }}"/></lambda>
+    <await value="{{ asyncIterCollect(asyncIterTake(asyncIterFilter(asyncIterMap(asyncIterCreate([1, 2, 3, 4]), double), keepEven), 2)) }}" result="values"/>
+    <emit value="{{ values }}"/>
+  </core>`;
+  const result = await runAsync(source);
+  assert.deepEqual(result.output, [[2, 4]]);
+});
+
+test("runs async task groups concurrently and returns results in declaration order", async () => {
+  const source = `<core>
+    <lambda name="first"><param name="signal"/><return value="{{ work(1, signal) }}"/></lambda>
+    <lambda name="second"><param name="signal"/><return value="{{ work(2, signal) }}"/></lambda>
+    <await value="{{ asyncTaskGroup([first, second]) }}" result="results"/>
+    <emit value="{{ results }}"/>
+  </core>`;
+  const result = await runAsync(source, {
+    functions: { async work(value, signal) { await Promise.resolve(); return value + (signal.aborted ? 100 : 10); } }
+  });
+  assert.deepEqual(result.output, [[11, 12]]);
+});
+
+test("aborts sibling tasks when an async task group fails", async () => {
+  let siblingObservedAbort = false;
+  const source = `<core>
+    <lambda name="fails"><param name="signal"/><return value="{{ work(1, signal) }}"/></lambda>
+    <lambda name="sibling"><param name="signal"/><return value="{{ work(2, signal) }}"/></lambda>
+    <await value="{{ asyncTaskGroup([fails, sibling]) }}" result="results"/>
+  </core>`;
+  await assert.rejects(runAsync(source, {
+    functions: { async work(value, signal) {
+      if (value === 1) { await Promise.resolve(); throw new Error("task failed"); }
+      await new Promise(resolve => signal.addEventListener("abort", resolve, { once: true }));
+      siblingObservedAbort = signal.aborted;
+      return "cancelled";
+    } }
+  }), /task failed/);
+  assert.equal(siblingObservedAbort, true);
+});
