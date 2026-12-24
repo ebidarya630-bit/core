@@ -121,6 +121,17 @@ test("MCI formats PHP, XML, SQL, TOML, and Java through installed plugins", asyn
     ["bash", "if true;then echo hello;fi", "echo"],
     ["dockerfile", "FROM node:20\nRUN npm install", "FROM"],
     ["svelte", "<script>let count=0</script><button>{count}</button>", "<button>"],
+    ["python", "def add(a,b):\n return a+b", "def add"],
+    ["rust", "pub fn add(a:i32,b:i32)->i32{a+b}", "pub fn add"],
+    ["go", "package main\nfunc main(){println(\"CORE\")}", "func main"],
+    ["cpp", "int main(){int x=1;return x;}", "int main"],
+    ["dart", "void main(){print('CORE');}", "void main"],
+    ["ruby", "class A\ndef run\n@x=1\nend\nend", "class A"],
+    ["kotlin", "fun main(){println(\"CORE\")}", "fun main"],
+    ["swift", "func greet(){print(\"CORE\")}", "func greet"],
+    ["csharp", "class A{void Run(){Console.WriteLine(\"CORE\");}}", "class A"],
+    ["c", "int main(){return 0;}", "int main"],
+    ["objectivec", "@interface A @end", "@interface A"],
   ];
   for (const [language, code, expected, options = {}] of cases) {
     const result = await formatMci("<core><" + language + ">" + code + "</" + language + "></core>", options);
