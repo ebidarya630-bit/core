@@ -90,6 +90,10 @@ price * quantity
 {{ price * quantity }}
 ```
 
-## 4. Reserved future syntax
+## 4. Template interpolation
+
+Text and attribute values may contain `{{ expression }}` segments. A literal opener can be escaped as `\\{{`. The parser attaches a `template` field to interpolated text nodes and an `attributeTemplates` map to elements with interpolated attributes. The original source strings remain available in `value` and `attributes`.
+
+## 5. Reserved future syntax
 
 The following are planned CORE constructs, but are not part of the executable grammar yet: `let`, `const`, `array`, `object`, `function`, `param`, `return`, `call`, `if`, `then`, `else-if`, `else`, `for`, `repeat`, `on`, `import`, and `component`.
