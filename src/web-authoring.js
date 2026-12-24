@@ -125,7 +125,7 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   corePaintFontFamily, corePaintFontWeight, corePaintLineHeight, corePaintTextTransform, corePaintTextIndent, corePaintListStyle, corePaintBorderStyle, corePaintBoxSizing, corePaintObjectPosition, corePaintScrollBehavior, corePaintPointerEvents, corePaintUserSelect, corePaintVisibility, corePaintZIndex, corePaintOutlineOffset,
   coreWebTableCell, coreWebTableHeaderCell, coreWebTableCaption, coreWebTableHead, coreWebTableBody, coreWebTableFoot, coreWebDataTable, coreWebAbbreviation, coreWebKeyboard, coreWebSample, coreWebVariable, coreWebRuby, coreWebWordBreak, coreWebLineBreak,
   corePaintFlexBasis, corePaintFlexGrow, corePaintFlexShrink, corePaintFlexOrder, corePaintAlignSelf, corePaintJustifySelf, corePaintPlaceItems, corePaintGridAutoRows, corePaintGridAutoColumns, corePaintGridTemplateAreas, corePaintPlaceContent,
-  coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation, corePaintProperty, corePaintScope, corePaintStartingStyle, corePaintPage, corePaintCounterStyle, corePaintScrollTimeline, corePaintTimelineScope, corePaintViewTransition, corePaintAnchorName, corePaintPositionAnchor, corePaintPositionArea, corePaintPositionTry, coreWebHgroup, coreWebBdi, coreWebBdo, coreWebCite, coreWebDeleted, coreWebInserted, coreWebSummary, coreWebOption, coreWebOptGroup, coreWebRubyText, corePaintContain, corePaintContentVisibility, corePaintOverscroll, corePaintScrollMargin, corePaintScrollPadding, corePaintColumnRule, corePaintHyphens, corePaintFontFeatureSettings, corePaintFontVariationSettings, corePaintTextEmphasis, corePaintMask, corePaintClipPath
+  coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation, corePaintProperty, corePaintScope, corePaintStartingStyle, corePaintPage, corePaintCounterStyle, corePaintScrollTimeline, corePaintTimelineScope, corePaintViewTransition, corePaintAnchorName, corePaintPositionAnchor, corePaintPositionArea, corePaintPositionTry, coreWebHgroup, coreWebBdi, coreWebBdo, coreWebCite, coreWebDeleted, coreWebInserted, coreWebSummary, coreWebOption, coreWebOptGroup, coreWebRubyText, corePaintContain, corePaintContentVisibility, corePaintOverscroll, corePaintScrollMargin, corePaintScrollPadding, corePaintColumnRule, corePaintHyphens, corePaintFontFeatureSettings, corePaintFontVariationSettings, corePaintTextEmphasis, corePaintMask, corePaintClipPath, corePaintCaretColor, corePaintAccentColor, corePaintAppearance, corePaintResize, corePaintScrollSnapType, corePaintScrollSnapAlign, corePaintScrollSnapStop, corePaintTextDecorationThickness, corePaintTextUnderlineOffset, corePaintShapeOutside, corePaintMaskMode, corePaintMaskComposite, corePaintColumnFill, corePaintBreakInside, corePaintBreakBefore, corePaintBreakAfter, corePaintScrollbarGutter, corePaintScrollbarWidth, corePaintScrollbarColor, corePaintWritingMode, corePaintTextOrientation, corePaintTabSize, corePaintLineBreak, corePaintTextRendering, coreWebSpan, coreWebDfn, coreWebNoScript, coreWebHorizontalRule, coreWebBreak, coreWebWordBreakOpportunity
 });
 
 
@@ -1388,3 +1388,85 @@ export function coreWebOptGroup(label,options,attributes={}) {
   return htmlElement("optgroup",{...attributes,label:String(label)},options);
 }
 export function coreWebRubyText(content,attributes={}) { return coreWebElement("rt",content,attributes); }
+
+
+
+const CORE_RESIZE_VALUES = new Set(["none","both","horizontal","vertical","block","inline"]);
+const CORE_APPEARANCE_VALUES = new Set(["none","auto","textfield","menulist","menulist-button","button","checkbox","radio","searchfield","textarea","listbox","meter","progress-bar","slider-horizontal"]);
+const CORE_SNAP_AXES = new Set(["none","x","y","block","inline","both"]);
+const CORE_SNAP_ALIGN = new Set(["none","start","end","center"]);
+const CORE_BREAK_VALUES = new Set(["auto","avoid","always","avoid-page","page","left","right","recto","verso","column","avoid-column"]);
+function coreEnum(value, allowed, label, code) {
+  const result=String(value);
+  if(!allowed.has(result)) throw new CoreWebAuthoringError("Invalid "+label+".",code);
+  return result;
+}
+export function corePaintCaretColor(value="auto") { return Object.freeze({caretColor:cssValue(value,"caret-color")}); }
+export function corePaintAccentColor(value="auto") { return Object.freeze({accentColor:cssValue(value,"accent-color")}); }
+export function corePaintAppearance(value="auto") { return Object.freeze({appearance:coreEnum(value,CORE_APPEARANCE_VALUES,"appearance","CORE_WEB_INVALID_APPEARANCE")}); }
+export function corePaintResize(value="both") { return Object.freeze({resize:coreEnum(value,CORE_RESIZE_VALUES,"resize","CORE_WEB_INVALID_RESIZE")}); }
+export function corePaintScrollSnapType(axis="both",strictness="mandatory") {
+  const a=coreEnum(axis,CORE_SNAP_AXES,"scroll snap axis","CORE_WEB_INVALID_SCROLL_SNAP");
+  if(a==="none") return Object.freeze({scrollSnapType:"none"});
+  const s=coreEnum(strictness,new Set(["mandatory","proximity"]),"scroll snap strictness","CORE_WEB_INVALID_SCROLL_SNAP");
+  return Object.freeze({scrollSnapType:a+" "+s});
+}
+export function corePaintScrollSnapAlign(block="start",inline=block) {
+  const b=coreEnum(block,CORE_SNAP_ALIGN,"scroll snap alignment","CORE_WEB_INVALID_SCROLL_SNAP_ALIGN");
+  const i=coreEnum(inline,CORE_SNAP_ALIGN,"scroll snap alignment","CORE_WEB_INVALID_SCROLL_SNAP_ALIGN");
+  return Object.freeze({scrollSnapAlign:b+(i===b?"":" "+i)});
+}
+export function corePaintScrollSnapStop(value="normal") {
+  return Object.freeze({scrollSnapStop:coreEnum(value,new Set(["normal","always"]),"scroll snap stop","CORE_WEB_INVALID_SCROLL_SNAP_STOP")});
+}
+export function corePaintTextDecorationThickness(value="auto") { return Object.freeze({textDecorationThickness:cssValue(value,"text-decoration-thickness")}); }
+export function corePaintTextUnderlineOffset(value="auto") { return Object.freeze({textUnderlineOffset:cssValue(value,"text-underline-offset")}); }
+export function corePaintShapeOutside(value="none") {
+  const v=cssValue(value,"shape-outside");
+  if(!/^(?:none|margin-box|border-box|padding-box|content-box|circle\(|ellipse\(|inset\(|polygon\(|url\()/i.test(v)) throw new CoreWebAuthoringError("Unsupported shape-outside value.","CORE_WEB_INVALID_SHAPE_OUTSIDE");
+  return Object.freeze({shapeOutside:v});
+}
+export function corePaintMaskMode(value="match-source") {
+  return Object.freeze({maskMode:coreEnum(value,new Set(["match-source","alpha","luminance"]),"mask mode","CORE_WEB_INVALID_MASK_MODE")});
+}
+export function corePaintMaskComposite(value="add") {
+  return Object.freeze({maskComposite:coreEnum(value,new Set(["add","subtract","intersect","exclude"]),"mask composite","CORE_WEB_INVALID_MASK_COMPOSITE")});
+}
+export function corePaintColumnFill(value="balance") {
+  return Object.freeze({columnFill:coreEnum(value,new Set(["auto","balance","balance-all"]),"column fill","CORE_WEB_INVALID_COLUMN_FILL")});
+}
+export function corePaintBreakInside(value="auto") { return Object.freeze({breakInside:coreEnum(value,CORE_BREAK_VALUES,"break-inside","CORE_WEB_INVALID_BREAK_VALUE")}); }
+export function corePaintBreakBefore(value="auto") { return Object.freeze({breakBefore:coreEnum(value,CORE_BREAK_VALUES,"break-before","CORE_WEB_INVALID_BREAK_VALUE")}); }
+export function corePaintBreakAfter(value="auto") { return Object.freeze({breakAfter:coreEnum(value,CORE_BREAK_VALUES,"break-after","CORE_WEB_INVALID_BREAK_VALUE")}); }
+export function corePaintScrollbarGutter(value="auto") {
+  return Object.freeze({scrollbarGutter:coreEnum(value,new Set(["auto","stable","stable both-edges"]),"scrollbar gutter","CORE_WEB_INVALID_SCROLLBAR_GUTTER")});
+}
+export function corePaintScrollbarWidth(value="auto") {
+  return Object.freeze({scrollbarWidth:coreEnum(value,new Set(["auto","thin","none"]),"scrollbar width","CORE_WEB_INVALID_SCROLLBAR_WIDTH")});
+}
+export function corePaintScrollbarColor(thumb="auto",track="auto") {
+  return Object.freeze({scrollbarColor:cssValue(thumb,"scrollbar-color")+" "+cssValue(track,"scrollbar-color")});
+}
+export function corePaintWritingMode(value="horizontal-tb") {
+  return Object.freeze({writingMode:coreEnum(value,new Set(["horizontal-tb","vertical-rl","vertical-lr","sideways-rl","sideways-lr"]),"writing mode","CORE_WEB_INVALID_WRITING_MODE")});
+}
+export function corePaintTextOrientation(value="mixed") {
+  return Object.freeze({textOrientation:coreEnum(value,new Set(["mixed","upright","sideways"]),"text orientation","CORE_WEB_INVALID_TEXT_ORIENTATION")});
+}
+export function corePaintTabSize(value=4) {
+  const n=Number(value);
+  if(!Number.isFinite(n)||n<0) throw new CoreWebAuthoringError("Tab size must be a non-negative number.","CORE_WEB_INVALID_TAB_SIZE");
+  return Object.freeze({tabSize:n});
+}
+export function corePaintLineBreak(value="auto") {
+  return Object.freeze({lineBreak:coreEnum(value,new Set(["auto","loose","normal","strict","anywhere"]),"line break","CORE_WEB_INVALID_LINE_BREAK")});
+}
+export function corePaintTextRendering(value="auto") {
+  return Object.freeze({textRendering:coreEnum(value,new Set(["auto","optimizeSpeed","optimizeLegibility","geometricPrecision"]),"text rendering","CORE_WEB_INVALID_TEXT_RENDERING")});
+}
+export function coreWebSpan(content="",attributes={}) { return coreWebElement("span",content,attributes); }
+export function coreWebDfn(content,attributes={}) { return coreWebElement("dfn",content,attributes); }
+export function coreWebNoScript(content,attributes={}) { return coreWebElement("noscript",content,attributes); }
+export function coreWebHorizontalRule(attributes={}) { return htmlElement("hr",attributes); }
+export function coreWebBreak(attributes={}) { return htmlElement("br",attributes); }
+export function coreWebWordBreakOpportunity(attributes={}) { return htmlElement("wbr",attributes); }
