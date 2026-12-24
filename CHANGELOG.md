@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.24.0 - Native object-oriented programming
+
+- Added native class declarations, per-instance fields, constructors, instance methods, and single inheritance.
+- Added instance creation with constructor arguments, method calls through object namespaces, and safe mutation of existing fields.
+- Added matching synchronous and asynchronous runtime support, including awaited async constructor work.
+- Added tests for class instances, inherited methods, per-instance state, constructors, method dispatch, and async behavior.
+
 ## 0.23.0 - General-purpose standard library expansion
 
 - Added native mathematics, combinatorics, descriptive statistics, string, encoding, set, sequence, and dictionary utilities.
