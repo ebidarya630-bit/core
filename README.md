@@ -7,7 +7,7 @@
 - Official extension: `.xtcr` (legacy `.core` files remain supported)
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.31.3**
+- Current development version: **0.32.0**
 
 ## GitHub Linguist recognition
 
@@ -142,6 +142,10 @@ console.log(result.output);
 ```
 
 Async capabilities remain explicitly granted by the host; CORE does not gain ambient filesystem, network, or process access. The CLI `core run` command now awaits async programs as well.
+
+## Native language feature expansion (0.32.0)
+
+CORE now supports named `<lambda>` declarations, array/object destructuring through `<unpack>`, filtered array comprehensions, object comprehensions, and value/type pattern matching through `<match>`. These constructs run in both synchronous and asynchronous runtimes. See the [language feature guide](docs/language-features-0.32.md) for syntax, safety rules, and the remaining boundaries of this release.
 
 ## Current runtime
 
