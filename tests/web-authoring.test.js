@@ -514,7 +514,7 @@ test("CORE 0.57 adds advanced containment, scrolling, typography, and visual CSS
   assert.deepEqual(corePaintClipPath("circle(50%)"),{clipPath:"circle(50%)"});
   assert.throws(()=>corePaintContain("strict layout"),e=>e.code==="CORE_WEB_INVALID_CONTAIN");
   assert.throws(()=>corePaintFontVariationSettings([["bad",1]]),e=>e.code==="CORE_WEB_INVALID_FONT_VARIATIONS");
-  assert.throws(()=>corePaintClipPath("expression(alert(1))"),e=>e.code==="CORE_WEB_INVALID_CLIP_PATH");
+  assert.throws(()=>corePaintClipPath("expression(alert(1))"),e=>e.code==="CORE_WEB_UNSAFE_CSS");
 });
 
 test("CORE 0.57 adds international text, revision, disclosure, and select builders", () => {
