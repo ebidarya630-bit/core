@@ -125,3 +125,12 @@ This release adds 11 helpers: `corePaintFlexBasis`, `corePaintFlexGrow`, `corePa
 ## CORE 0.54: HTML component safety hardening
 
 This maintenance release corrects class composition for reusable components and enforces semantic type/title attributes for hidden fields, submit/reset buttons, and required markers. Regression tests cover conflicting caller attributes.
+
+
+## CORE 0.55: modern CSS authoring
+
+- `corePaintProperty(name, syntax, inherits, initialValue)` emits a validated typed `@property` registration.
+- `corePaintScope(startSelector, endSelector, rules)` creates a scoped CSS block from validated CORE CSS rules.
+- `corePaintStartingStyle(rules)` creates an `@starting-style` block for entry transitions.
+
+The registered-property grammar is allowlisted, property names are validated, and initial values pass through CORE's CSS value checks. Scoped and starting-style blocks accept structured `cssRule` results rather than raw CSS strings.
