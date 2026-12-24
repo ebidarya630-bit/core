@@ -26,3 +26,7 @@ export { CORE_BUILTIN_FUNCTIONS } from "./builtins.js";
 export { CORE_TYPES, parseCoreType, coreTypeOf, matchesCoreType, assertCoreType } from "./types.js";
 
 export { parseCorePackage, satisfiesCoreVersion, resolveCorePackages } from "./packages.js";
+
+export { evaluateExpressionAsync } from "./expression.js";
+export { evaluateTemplateAsync } from "./template.js";
+export { AsyncCoreRuntime, runAsync } from "./async-runtime.js";
