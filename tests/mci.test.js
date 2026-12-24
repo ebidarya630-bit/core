@@ -131,6 +131,10 @@ test("MCI formats PHP, XML, SQL, TOML, and Java through installed plugins", asyn
     ["csharp", "class A{void Run(){Console.WriteLine(\"CORE\");}}", "class A"],
     ["c", "int main(){return 0;}", "int main"],
     ["objectivec", "@interface A @end", "@interface A"],
+    ["lua", "local x={a=1,b=2}", "local x"],
+    ["astro", "---\nconst name='CORE'\n---\n<h1>{name}</h1>", "<h1>"],
+    ["jinja", "<ul>{% for item in items %}<li>{{item}}</li>{% endfor %}</ul>", "<ul>"],
+    ["twig", "<ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>", "<ul>"],
   ];
   for (const [language, code, expected, options = {}] of cases) {
     const result = await formatMci("<core><" + language + ">" + code + "</" + language + "></core>", options);
