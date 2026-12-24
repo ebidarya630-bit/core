@@ -1,4 +1,4 @@
-## 0.42.0 - Expanded native HTML and CSS authoring
+## 0.43.0 - CORE-native semantic web and visual vocabulary\n\n- Added 23 semantic web structure, text, form, disclosure, progress, and media built-ins under the `coreWeb` vocabulary.\n- Added 13 visual composition built-ins under the `corePaint` vocabulary for sizing, spacing, borders, motion, filters, columns, ratios, and shadows.\n- Registered the new capabilities in the CORE runtime and exported them from the package entry point.\n- Added regression tests for safe composition, URL validation, CSS value validation, and built-in registration.\n- Fixed a duplicate renderer declaration that prevented the previous web-authoring syntax check from passing.\n\n## 0.42.0 - Expanded native HTML and CSS authoring
 
 - Added HTML fragments, semantic element helpers, safe class and ID utilities, list and table builders.
 - Added CSS variables, calculations, important values, media/supports/container queries, layers, keyframes, font-face, nested rule groups, transitions, gradients, grid and flex presets.
