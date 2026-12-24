@@ -120,6 +120,7 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   corePaintWhiteSpace, corePaintTextOverflow, corePaintTransformOrigin, corePaintMotion,
   coreWebAction, coreWebEvent, coreWebState, coreWebToggle, coreWebTabs, coreWebAccordion, coreWebToast, coreWebTooltip, coreWebMenu, coreWebPopover,
   corePaintStateRule, corePaintPseudoRule, corePaintMediaQuery, corePaintContainerQuery, corePaintReducedMotion, corePaintKeyframes, corePaintAnimationPreset, corePaintTransitionPreset, corePaintScrollSnap, corePaintGridAutoFlow, corePaintTextWrap, corePaintColorScheme,
+  coreWebHeading, coreWebButton, coreWebImage, coreWebOrderedList, coreWebUnorderedList, coreWebBreadcrumbs, coreWebCard, coreWebBadge, coreWebCallout, coreWebDivider, coreWebSkipLink, coreWebVisuallyHidden, coreWebBlockquote,
   coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation
 });
 
@@ -934,4 +935,61 @@ export function corePaintTextWrap(mode="wrap") {
 export function corePaintColorScheme(scheme="light dark") {
   if(!["normal","light","dark","light dark","dark light"].includes(scheme)) throw new CoreWebAuthoringError("Invalid color scheme.","CORE_WEB_INVALID_COLOR_SCHEME");
   return Object.freeze({colorScheme:scheme});
+}
+
+
+export function coreWebHeading(level, content, attributes = {}) {
+  return htmlHeading(level, content, attributes);
+}
+export function coreWebButton(label, attributes = {}) {
+  return htmlElement("button",{type:"button",...attributes},[htmlText(label)]);
+}
+export function coreWebImage(src, alt, attributes = {}) {
+  return htmlImage(src,alt,attributes);
+}
+export function coreWebOrderedList(items, attributes = {}) {
+  if(!Array.isArray(items)) throw new TypeError("Ordered-list items must be an array.");
+  return htmlElement("ol",attributes,items.map(item=>coreWebListItem(item)));
+}
+export function coreWebUnorderedList(items, attributes = {}) {
+  if(!Array.isArray(items)) throw new TypeError("Unordered-list items must be an array.");
+  return htmlElement("ul",attributes,items.map(item=>coreWebListItem(item)));
+}
+export function coreWebBreadcrumbs(items, attributes = {}) {
+  if(!Array.isArray(items)||!items.length) throw new CoreWebAuthoringError("Breadcrumbs require at least one item.","CORE_WEB_EMPTY_BREADCRUMBS");
+  const nodes=items.map((item,index)=>{
+    if(!item||item.label==null) throw new TypeError("Breadcrumb items need a label.");
+    const current=index===items.length-1;
+    const node=current
+      ? htmlElement("span",{"aria-current":"page"},[htmlText(item.label)])
+      : coreWebAnchor(item.label,item.href==null?"#":item.href);
+    return htmlElement("li",{},[node]);
+  });
+  return htmlElement("nav",{"aria-label":"Breadcrumb",...attributes},[htmlElement("ol",{},nodes)]);
+}
+export function coreWebCard(content, attributes = {}) {
+  return htmlElement("article",{class:htmlClass("core-card",attributes.class),...attributes},coreWebChildren(content));
+}
+export function coreWebBadge(label, options = {}) {
+  const tone=options.tone||"neutral";
+  if(!["neutral","info","success","warning","error"].includes(tone)) throw new CoreWebAuthoringError("Invalid badge tone.","CORE_WEB_INVALID_BADGE_TONE");
+  return htmlElement("span",{class:htmlClass("core-badge",options.class),"data-tone":tone},[htmlText(label)]);
+}
+export function coreWebCallout(content, options = {}) {
+  const tone=options.tone||"info";
+  if(!["info","success","warning","error"].includes(tone)) throw new CoreWebAuthoringError("Invalid callout tone.","CORE_WEB_INVALID_CALLOUT_TONE");
+  return htmlElement("aside",{class:htmlClass("core-callout",options.class),"data-tone":tone,role:tone==="error"?"alert":"note"},coreWebChildren(content));
+}
+export function coreWebDivider(attributes = {}) {
+  return htmlElement("hr",{"aria-hidden":"true",...attributes});
+}
+export function coreWebSkipLink(label="Skip to main content", href="#main-content", attributes = {}) {
+  return htmlElement("a",{class:htmlClass("core-skip-link",attributes.class),href:validateUrl(href,"href"),...attributes},[htmlText(label)]);
+}
+export function coreWebVisuallyHidden(content, attributes = {}) {
+  return htmlElement("span",{class:htmlClass("core-visually-hidden",attributes.class),...attributes},coreWebChildren(content));
+}
+export function coreWebBlockquote(content, citation, attributes = {}) {
+  const attrs=citation==null?attributes:{...attributes,cite:validateUrl(citation,"cite")};
+  return htmlElement("blockquote",attrs,coreWebChildren(content));
 }
