@@ -79,7 +79,7 @@ const formatted = formatCore(source, { indent: 2 });
 
 ## Current runtime
 
-CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, functions, return values, conditions, loops, and output collection. The runtime now also supports condition-controlled `<while test="{{ ... }}">` loops, a configurable function call-depth limit (default 100), validated execution budgets, and safe copying of host-provided variables/functions without invoking getters.
+CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, functions, return values, conditions, loops, and output collection. The runtime now also supports condition-controlled `<while test="{{ ... }}">` loops, `<break/>` and `<continue/>` loop control, a configurable function call-depth limit (default 100), validated execution budgets, and safe copying of host-provided variables/functions without invoking getters.
 
 ```xml
 <core>
