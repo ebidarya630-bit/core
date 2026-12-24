@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.17.0 - Controlled host I/O
+
+- Added an explicit host-provided capability registry for CORE runtime I/O.
+- Added `<io>` read, write, and delete operations with host-granted per-operation permissions.
+- Added key validation, stable error codes, accessor-safe registry ingestion, and host-error wrapping.
+- Rejected Promise-returning handlers in the synchronous runtime rather than silently accepting incomplete operations.
+- Added capability integration, denial, validation, and safety tests.
+
+
 ## 0.15.0 - Namespace system
 
 - Added isolated `<namespace>` scopes with safe identifier validation.
