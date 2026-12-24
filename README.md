@@ -409,3 +409,8 @@ The main repository now includes a maintained collection of practical, runnable 
 ### CORE-native web and visual vocabulary (0.43.0)
 
 The native web authoring runtime now includes semantic `coreWeb...` builders for page structure, text, forms, disclosures, progress, and media, plus `corePaint...` builders for responsive sizing, spacing, borders, shadows, motion, columns, ratios, filters, and outlines. These are CORE built-ins with validated inputs. Direct XTCR declarative syntax and the `imp(...)` header are still being developed separately.
+
+
+### CORE-native web and visual vocabulary (0.44.0)
+
+The web foundation now includes semantic picture/media, time, meter, definition-list, and address builders, alongside dedicated CORE layout presets for positioning, display, typography, overflow, responsive rules, transitions, grid areas, and flex items. See [native HTML and CSS capabilities](docs/native-html-css.md) for the full list.
