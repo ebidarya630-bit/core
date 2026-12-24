@@ -3,11 +3,28 @@ import { validate } from "./validator.js";
 import { parseTemplate, evaluateTemplate } from "./template.js";
 
 export class CoreRuntimeError extends Error {
-  constructor(message, node = null) {
-    super("CORE runtime error at offset " + (node?.loc?.offset ?? 0) + ": " + message);
+  constructor(message, node = null, code = "CORE_RUNTIME_ERROR") {
+    const offset = node?.loc?.offset ?? 0;
+    super("CORE runtime error at offset " + offset + ": " + message);
     this.name = "CoreRuntimeError";
-    this.offset = node?.loc?.offset ?? 0;
+    this.code = code;
+    this.offset = offset;
   }
+}
+
+function readDataEntries(value, label) {
+  if (value == null || typeof value !== "object" || Array.isArray(value)) {
+    throw new CoreRuntimeError(label + " must be an object.", null, "CORE_INVALID_OPTIONS");
+  }
+  const entries = [];
+  for (const key of Object.keys(value)) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !Object.hasOwn(descriptor, "value")) {
+      throw new CoreRuntimeError(label + " cannot contain accessor properties.", null, "CORE_UNSAFE_HOST_VALUE");
+    }
+    entries.push([key, descriptor.value]);
+  }
+  return entries;
 }
 
 class Environment {
@@ -40,7 +57,20 @@ const attr = (node, key) => Object.hasOwn(node.attributes, key) ? node.attribute
 export class CoreRuntime {
   constructor(options = {}) {
     this.maxSteps = options.maxSteps ?? 10000;
-    this.hostFunctions = Object.assign(Object.create(null), options.functions ?? {});
+    this.maxCallDepth = options.maxCallDepth ?? 100;
+    if (!Number.isSafeInteger(this.maxSteps) || this.maxSteps < 1) {
+      throw new CoreRuntimeError("maxSteps must be a positive safe integer.", null, "CORE_INVALID_OPTIONS");
+    }
+    if (!Number.isSafeInteger(this.maxCallDepth) || this.maxCallDepth < 1) {
+      throw new CoreRuntimeError("maxCallDepth must be a positive safe integer.", null, "CORE_INVALID_OPTIONS");
+    }
+    this.hostFunctions = Object.create(null);
+    for (const [name, fn] of readDataEntries(options.functions ?? {}, "Host function registry")) {
+      if (typeof fn !== "function") {
+        throw new CoreRuntimeError("Host function '" + name + "' must be a function.", null, "CORE_INVALID_OPTIONS");
+      }
+      this.hostFunctions[name] = fn;
+    }
     this.steps = 0;
     this.output = [];
     this.callDepth = 0;
@@ -52,7 +82,7 @@ export class CoreRuntime {
     const root = ast.children.find(node => node.type === "Element" && node.name === "core");
     if (!root) throw new CoreRuntimeError("A <core> root element is required.");
     const env = new Environment();
-    for (const [key, value] of Object.entries(initialVariables)) env.declare(key, value);
+    for (const [key, value] of readDataEntries(initialVariables, "Initial variables")) env.declare(key, value);
     this.steps = 0;
     this.output = [];
     this.callDepth = 0;
@@ -156,6 +186,15 @@ export class CoreRuntime {
       }
       return last;
     }
+    if (name === "while") {
+      let last;
+      while (this.value(attr(node, "test"), env, node)) {
+        this.tick(node);
+        last = this.executeChildren(node.children, new Environment(env));
+        if (last?.__coreReturn === true) return last;
+      }
+      return last;
+    }
     if (name === "repeat") {
       const count = this.value(attr(node, "count"), env, node);
       if (!Number.isInteger(count) || count < 0 || count > this.maxSteps)
@@ -194,6 +233,9 @@ export class CoreRuntime {
     if (!fn || fn.__coreFunction !== true) throw new CoreRuntimeError("Attempted to call a value that is not a CORE function.");
     if (args.length !== fn.params.length)
       throw new CoreRuntimeError("Function expected " + fn.params.length + " arguments but received " + args.length + ".");
+    if (this.callDepth >= this.maxCallDepth) {
+      throw new CoreRuntimeError("Maximum function call depth exceeded.", null, "CORE_CALL_DEPTH_LIMIT");
+    }
     const scope = new Environment(fn.closure);
     fn.params.forEach((key, index) => scope.declare(key, args[index], true));
     this.callDepth++;
