@@ -271,6 +271,13 @@
 
 ## Unreleased
 
+## 0.52.0 - Structured HTML tables and semantic text
+
+- Added 14 builders for accessible table composition and semantic inline text/line-break elements.
+- Added strict header-scope validation and structured table section checks.
+- Registered all new APIs in the CORE expression registry and package exports with regression tests.
+
+
 ## 0.51.0 - Expanded CSS typography and layout controls
 
 - Added 15 validated CSS helpers for font families/weights, line height, text transform/indent, list and border styles, box sizing, object position, scrolling, pointer events, user selection, visibility, z-index, and outline offset.
