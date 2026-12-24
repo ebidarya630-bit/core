@@ -511,14 +511,14 @@ export class AsyncCoreRuntime extends CoreRuntime {
       if (!key || names.some(n => !n || forbidden.includes(n)) || new Set(names).size !== names.length) throw new CoreRuntimeError("Function name and unique safe parameter names are required.", node);
       const paramTypes = params.map(param => attr(param, "type") === undefined ? null : parseCoreType(attr(param, "type")));
       const returnType = attr(node, "returnType") === undefined ? null : parseCoreType(attr(node, "returnType"));
-      let callable = { __coreFunction: true, params: names, paramTypes, returnType, body: node.children, closure: env, async: true };
+      let callable = { __coreFunction: true, name: key, params: names, paramTypes, returnType, body: node.children, closure: env, async: true };
       const decoratorName = attr(node, "decorator");
       if (decoratorName !== undefined) {
         const decorator = env.get(decoratorName);
         if (!decorator || decorator.__coreFunction !== true || decorator.params.length !== names.length + 1) {
           throw new CoreRuntimeError("Decorator '" + decoratorName + "' must be a CORE function accepting the original function followed by every target parameter.", node, "CORE_INVALID_DECORATOR");
         }
-        callable = { __coreFunction: true, __coreDecorated: true, params: names, paramTypes, returnType, original: callable, decorator, async: true };
+        callable = { __coreFunction: true, name: key, __coreDecorated: true, params: names, paramTypes, returnType, original: callable, decorator, async: true };
       }
       env.declare(key, callable, true); return;
     }
