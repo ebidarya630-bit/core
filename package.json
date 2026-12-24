@@ -1,6 +1,6 @@
 {
   "name": "@axt/core",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "The AXT CORE tag-based language for building web interfaces.",
   "type": "module",
   "main": "./src/index.js",
@@ -18,7 +18,8 @@
     "./strings": "./src/strings.js",
     "./builtins": "./src/builtins.js",
     "./types": "./src/types.js",
-    "./namespaces": "./src/runtime.js"
+    "./namespaces": "./src/runtime.js",
+    "./stdlib": "./src/builtins.js"
   },
   "scripts": {
     "test": "node --test tests/*.test.js",
@@ -48,4 +49,4 @@
     "prettier-plugin-svelte": "^4.1.1",
     "prettier-plugin-toml": "^4.1.0"
   }
-}
+}\n
