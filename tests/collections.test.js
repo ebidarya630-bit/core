@@ -21,7 +21,7 @@ test("provides finite itertools-style products, combinations and permutations", 
   assert.deepEqual(std.iterGroupBy([1, 1, 2, 1]), [
     { value: 1, items: [1, 1] }, { value: 2, items: [2] }, { value: 1, items: [1] }
   ]);
-  assert.throws(() => std.iterProduct([1, 2, 3], [1, 2, 3], [1, 2, 3], [1, 2, 3], [1, 2, 3]), /output limit/);
+  assert.throws(() => std.iterProduct([1, 2, 3], [1, 2, 3], [1, 2, 3], [1, 2, 3], [1, 2, 3], [1, 2, 3]), /output limit/);
 });
 
 test("provides counters and immutable deque operations", () => {
