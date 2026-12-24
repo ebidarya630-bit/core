@@ -271,6 +271,15 @@
 
 ## Unreleased
 
+## 0.46.0 - Native forms and design-system primitives
+
+- Added validated text, email, number, checkbox, radio, choice-group, range, date, and file controls.
+- Added form grouping/actions, accessible error messages, validation-rule descriptors, and serializable form-state descriptors.
+- Added named responsive breakpoints, fluid typography, container presets, theme tokens, palettes, spacing/type scales, focus rings, and elevation presets.
+- Registered all 24 APIs in the CORE expression registry and package exports; added focused safety and behavior tests.
+
+
+
 - Added `<switch value="{{ ... }}">` with strict `case` matching and an optional `default` branch.
 - Implemented and tested `<break/>` and `<continue/>` across `for`, `while`, and `repeat`, scoped to the nearest loop.
 
