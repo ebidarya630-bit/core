@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0
+
+- Replaced the JSON-only formatter with an asynchronous MCI coordinator.
+- Added Prettier 3 formatters for HTML, CSS, JavaScript, JSX, TypeScript, TSX, JSON, YAML, Markdown, and GraphQL.
+- Added compact directive support for `<mci "all">` and language-specific selections.
+- MCI directives are parsed structurally and removed from formatted output.
+- Added safe formatter registration for synchronous and asynchronous language formatters.
+- Unsupported languages and formatter errors are reported without changing embedded source.
+- CI now installs declared dependencies before syntax checks and tests.
+
+# Changelog
+
 ## 0.5.0
 
 - Added MCI multi-language formatting coordinator.
