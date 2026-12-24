@@ -1,78 +1,68 @@
-# CORE Language Specification 0.1.0 (Draft)
+# CORE Language Specification 0.1.1 (Draft)
 
 **Language:** AXT CORE  
-**File extension:** `.core`  
-**Syntax family:** Tag-based, XML-like  
-**Status:** Initial parser foundation
+**Extension:** `.core`  
+**Syntax:** Tag-based, XML-like  
+**Implementation status:** Lexer, structural parser, root validator, and standalone safe expression parser/evaluator implemented.
 
 ## 1. Document structure
 
-Every valid CORE source document has exactly one root element named `core`.
+A valid CORE document has exactly one root element named `core`. The root is case-sensitive.
 
 ```xml
 <core>
-    <text>Hello, CORE!</text>
+  <text>Hello, CORE!</text>
 </core>
 ```
 
-The root element is case-sensitive. `<CORE>` is not equivalent to `<core>`.
+## 2. Elements and attributes
 
-## 2. Elements
+Elements use matching opening and closing tags, or self-closing syntax. Names start with an ASCII letter or underscore and may contain letters, digits, underscores, and hyphens. Attribute values must be single- or double-quoted. Duplicate attributes are syntax errors.
 
-Elements use opening and closing tags:
+## 3. Whitespace, text, and comments
 
-```xml
-<text>Hello</text>
-```
+Text nodes preserve source characters. Structural whitespace is tokenized as text and is not silently rewritten by the parser. Rendering whitespace rules remain a runtime concern. Comments use `<!-- ... -->` and are retained in the AST.
 
-Empty elements may use the self-closing form:
+## 4. Expressions 0.1.1
 
-```xml
-<background color="blue"/>
-```
+The expression module is available through `parseExpression(source)` and `evaluateExpression(ast, context)`. An expression may optionally be wrapped in `{{ ... }}`.
 
-Tag names begin with an ASCII letter or underscore and may then contain letters, digits, underscores, and hyphens.
+Supported values: finite numbers, quoted strings, `true`, `false`, `null`, identifiers, and safe own-property access.
 
-## 3. Attributes
+Supported operators, from low to high precedence:
 
-Attributes use quoted string values. Both single and double quotes are accepted. Attribute names must be unique within an element.
+1. `||`
+2. `&&`
+3. `== != === !==` (all equality operators use strict equality semantics)
+4. `> >= < <=`
+5. `+ -`
+6. `* / %`
+7. Unary `! + -`
+8. Property access and named function calls
 
-```xml
-<text color="white" size='24px'>Hello</text>
-```
+Parentheses may group expressions. Function calls are permitted only by name and resolve exclusively through the host-provided `context.functions` map. Variables resolve through `context.variables` (or the context object itself when no variables map is supplied). Prototype-related properties `__proto__`, `prototype`, and `constructor` are forbidden.
 
-Attribute values are strings at the lexical layer. Typed values and expression interpolation are reserved for a later specification.
+The evaluator is an interpreter over a CORE expression AST. It does not use JavaScript `eval()` or `Function()`.
 
-## 4. Whitespace and text
+## 5. Public API
 
-Whitespace between structural tokens does not affect parsing. Text nodes preserve their original source characters. Whitespace normalization for rendering will be specified by the runtime and standard library.
+- `tokenize(source)`: produces source-located lexical tokens.
+- `parse(source)`: produces the structural Program AST.
+- `validate(ast)`: validates the document root.
+- `analyze(source)`: parses and validates a document.
+- `parseExpression(source)`: parses a standalone expression.
+- `evaluateExpression(ast, context)`: safely evaluates a parsed expression with explicit variables and functions.
 
-## 5. Comments
+## 6. Not implemented yet
 
-```xml
-<!-- This is a CORE comment -->
-```
+The following remain planned and are not represented as implemented features:
 
-Comments are retained in the AST and may be discarded by production compilation.
+- Interpolation integration into text and attributes
+- Variables, constants, arrays, objects, and lexical scopes as language declarations
+- Function declarations, return, conditions, and loops as CORE tags
+- DOM rendering, design system, and CSS generation
+- Events, state management, animations, and API access
+- HTML/CSS/JavaScript bridge and full compiler
+- Imports, package manager, CLI, and IDE tooling
 
-## 6. Initial AST
-
-The parser produces a Program node containing Element, Text, and Comment nodes. Element nodes contain a name, an attribute map, children, self-closing flag, and source location.
-
-## 7. Diagnostics
-
-Syntax errors include a line and column. The initial validator checks the required root element and rejects non-whitespace text outside it.
-
-## 8. Not implemented yet
-
-The following are design targets, not implemented features in 0.1.0:
-
-- Expression parser and interpolation
-- Variables, constants, arrays and objects
-- Functions, conditions and loops
-- DOM rendering and CSS generation
-- Events and state management
-- Imports and package management
-- HTML/CSS/JavaScript compiler output
-
-These features must not be described as implemented until code and tests exist.
+Each feature will receive a dedicated specification, implementation, and tests before being marked complete.
