@@ -25,7 +25,7 @@ MCI is CORE's asynchronous formatter coordinator. It formats CORE structure and 
 
 ## Built-in formatter coverage
 
-MCI 0.9.0 includes 43 canonical formatter entries:
+MCI 0.9.0 includes 42 canonical formatter entries:
 
 | Family | Languages / CORE tags |
 |---|---|
@@ -34,13 +34,13 @@ MCI 0.9.0 includes 43 canonical formatter entries:
 | JavaScript ecosystem | JavaScript, JSX, Flow, TypeScript, TSX |
 | Data and documentation | JSON, JSON5, JSONC, YAML, Markdown, MDX, GraphQL, TOML |
 | Backend and systems | PHP, Java, Python, Rust, Ruby, Kotlin, Swift, Go, C, C++, C#, Objective-C, Lua, Bash/Shell, Dockerfile, Zig |
-| Other | XML, SQL, Protocol Buffers, WGSL (WebGPU Shading Language) |
+| Other | XML, SQL, Protocol Buffers |
 
 Common aliases include `js`, `mjs`, `cjs`, `ts`, `mts`, `cts`, `yml`, `md`, `gql`, `rs`, `sh`, `zsh`, `ps1`, `psm1`, `sol`, `svg`, and `xhtml`.
 
-The CORE lexer also recognizes Dart, PowerShell, Perl, R, Scala, Elixir, Haskell, Properties, Solidity, and Assembly blocks. These are preserved unchanged, but they do not have bundled formatters in this release. Register a formatter for them through the API below. We do not label a language as formatter-connected until an actual formatter is installed and wired.
+The CORE lexer also recognizes Dart, PowerShell, Perl, R, Scala, Elixir, Haskell, Properties, Solidity, Assembly, and WGSL blocks. These are preserved unchanged, but they do not have bundled formatters in this release. Register a formatter for them through the API below. We do not label a language as formatter-connected until an actual formatter is installed and wired.
 
-Python uses Ruff's WebAssembly formatter; Rust uses rustfmt compiled to WebAssembly; Go uses gofmt; C, C++, C#, and Objective-C use Clang-Format; Lua uses StyLua compiled to WebAssembly; Zig uses zig fmt compiled to WebAssembly; WGSL uses a dedicated WGSL formatter; Protobuf uses Clang-Format; Astro, Jinja, and Twig use the Web formatter's WASM engine; Ruby, Kotlin, and Swift use dedicated Scalar WebAssembly formatters. These adapters are loaded lazily when called. Some community plugins describe themselves as still under development. MCI catches formatter errors and leaves the affected source block unchanged, reporting the reason in `skipped`.
+Python uses Ruff's WebAssembly formatter; Rust uses rustfmt compiled to WebAssembly; Go uses gofmt; C, C++, C#, and Objective-C use Clang-Format; Lua uses StyLua compiled to WebAssembly; Zig uses zig fmt compiled to WebAssembly; Protobuf uses Clang-Format; Astro, Jinja, and Twig use the Web formatter's WASM engine; Ruby, Kotlin, and Swift use dedicated Scalar WebAssembly formatters. These adapters are loaded lazily when called. Some community plugins describe themselves as still under development. MCI catches formatter errors and leaves the affected source block unchanged, reporting the reason in `skipped`.
 
 ## JavaScript API
 
