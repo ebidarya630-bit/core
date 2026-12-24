@@ -5,7 +5,7 @@ import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 import { parse } from "../src/parser.js";
 import { validate } from "../src/validator.js";
-import { run } from "../src/runtime.js";
+import { runAsync } from "../src/async-runtime.js";
 import { formatCore } from "../src/formatter.js";
 import { parseCorePackage } from "../src/packages.js";
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -97,7 +97,7 @@ async function startRepl() {
     buffer += line + "\n";
     try {
       validateSource(buffer);
-      const result = run(buffer);
+      const result = await runAsync(buffer);
       for (const value of result.output) process.stdout.write(printValue(value) + "\n");
       buffer = "";
     } catch (error) {
@@ -137,7 +137,7 @@ export async function main(args = process.argv.slice(2)) {
         process.stdout.write(`✓ ${file} is valid CORE.\n`);
       } else if (command === "run") {
         validateSource(source);
-        const result = run(source);
+        const result = await runAsync(source);
         for (const value of result.output) process.stdout.write(printValue(value) + "\n");
       } else {
         const formatted = formatCore(source);
