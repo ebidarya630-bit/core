@@ -166,3 +166,21 @@ test("string functions are available inside imported modules too", async () => {
   });
   assert.deepEqual(result.output, ["CORE"]);
 });
+
+
+test("supports native print and println tags in the runtime output buffer", () => {
+  const result = run('<core><let name="answer" value="{{ 6 * 7 }}"/><print value="Hello, CORE!"/><println value="{{ answer }}"/></core>');
+  assert.deepEqual(result.output, ["Hello, CORE!", 42]);
+});
+
+test("supports print() as a CORE expression built-in", () => {
+  const result = run('<core><let name="answer" value="{{ print(40 + 2) }}"/><emit value="{{ answer }}"/></core>');
+  assert.equal(result.variables.answer, 42);
+  assert.deepEqual(result.output, [42, 42]);
+});
+
+test("print() accepts multiple values as one output record", () => {
+  const result = run('<core><let name="printed" value="{{ print(1, \'two\', true) }}"/></core>');
+  assert.deepEqual(result.output, [[1, "two", true]]);
+  assert.deepEqual(result.variables.printed, [1, "two", true]);
+});
