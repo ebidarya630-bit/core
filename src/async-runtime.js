@@ -153,6 +153,104 @@ export class AsyncCoreRuntime extends CoreRuntime {
         else visit(member, prefix + "." + key, depth + 1);
       }
     };
+    const asyncIterator = (value, label) => {
+      if (!value || value.__coreAsyncIterator !== true || typeof value.next !== "function") {
+        throw new CoreRuntimeError(label + " expects a CORE async iterator.", null, "CORE_INVALID_ASYNC_ITERATOR");
+      }
+      return value;
+    };
+    const asyncStep = async (iterator, label) => {
+      const step = await asyncIterator(iterator, label).next();
+      if (!step || typeof step !== "object" || typeof step.done !== "boolean" ||
+          (step.done === false && !Object.hasOwn(step, "value"))) {
+        throw new CoreRuntimeError(label + " received an invalid iterator result.", null, "CORE_INVALID_ITERATOR_RESULT");
+      }
+      return step;
+    };
+    context.functions.asyncIterCreate = values => {
+      if (!Array.isArray(values) || values.length > this.maxSteps) throw new CoreRuntimeError("asyncIterCreate expects a bounded array.", null, "CORE_INVALID_SEQUENCE");
+      for (let i = 0; i < values.length; i++) if (!Object.hasOwn(values, i)) throw new CoreRuntimeError("asyncIterCreate rejects sparse arrays.", null, "CORE_INVALID_SEQUENCE");
+      let index = 0;
+      return { __coreAsyncIterator: true, async next() { return index >= values.length ? { done: true } : { done: false, value: values[index++] }; } };
+    };
+    context.functions.asyncIterFrom = iterator => {
+      if (!iterator || typeof iterator.next !== "function") throw new CoreRuntimeError("asyncIterFrom expects an iterator.", null, "CORE_INVALID_ASYNC_ITERATOR");
+      let finished = false;
+      return { __coreAsyncIterator: true, async next() {
+        if (finished) return { done: true };
+        const step = await iterator.next();
+        if (!step || typeof step.done !== "boolean") throw new CoreRuntimeError("asyncIterFrom received an invalid iterator result.", null, "CORE_INVALID_ITERATOR_RESULT");
+        if (step.done) finished = true;
+        return step;
+      } };
+    };
+    context.functions.asyncIterNext = iterator => asyncStep(iterator, "asyncIterNext");
+    context.functions.asyncIterMap = (iterator, fn) => {
+      asyncIterator(iterator, "asyncIterMap");
+      callback(fn, 1, 3, "asyncIterMap");
+      let index = 0;
+      return { __coreAsyncIterator: true, async next() {
+        const step = await asyncStep(iterator, "asyncIterMap");
+        if (step.done) return step;
+        const current = index++;
+        return { done: false, value: await thisRuntime.invokeAsync(fn, [step.value, current].slice(0, fn.params.length)) };
+      } };
+    };
+    const thisRuntime = this;
+    context.functions.asyncIterFilter = (iterator, fn) => {
+      asyncIterator(iterator, "asyncIterFilter");
+      callback(fn, 1, 2, "asyncIterFilter");
+      let index = 0, ended = false;
+      return { __coreAsyncIterator: true, async next() {
+        if (ended) return { done: true };
+        while (true) {
+          const step = await asyncStep(iterator, "asyncIterFilter");
+          if (step.done) { ended = true; return step; }
+          const current = index++;
+          if (await thisRuntime.invokeAsync(fn, [step.value, current].slice(0, fn.params.length))) return step;
+        }
+      } };
+    };
+    context.functions.asyncIterTake = (iterator, count) => {
+      asyncIterator(iterator, "asyncIterTake");
+      if (!Number.isSafeInteger(count) || count < 0 || count > 100000) throw new CoreRuntimeError("asyncIterTake count must be an integer from 0 to 100000.", null, "CORE_INVALID_RANGE");
+      let remaining = count;
+      return { __coreAsyncIterator: true, async next() {
+        if (remaining <= 0) return { done: true };
+        remaining--;
+        return asyncStep(iterator, "asyncIterTake");
+      } };
+    };
+    context.functions.asyncIterCollect = async (iterator, limit = 10000) => {
+      asyncIterator(iterator, "asyncIterCollect");
+      if (!Number.isSafeInteger(limit) || limit < 0 || limit > 100000) throw new CoreRuntimeError("asyncIterCollect limit must be an integer from 0 to 100000.", null, "CORE_INVALID_RANGE");
+      const values = [];
+      while (values.length < limit) {
+        this.tick();
+        const step = await asyncStep(iterator, "asyncIterCollect");
+        if (step.done) return values;
+        values.push(step.value);
+      }
+      const extra = await asyncStep(iterator, "asyncIterCollect");
+      if (!extra.done) throw new CoreRuntimeError("asyncIterCollect limit exceeded.", null, "CORE_ITERATOR_LIMIT");
+      return values;
+    };
+    context.functions.asyncTaskGroup = async tasks => {
+      if (!Array.isArray(tasks) || tasks.length > this.maxSteps) throw new CoreRuntimeError("asyncTaskGroup expects a bounded array of CORE functions.", null, "CORE_INVALID_TASK_GROUP");
+      for (let i = 0; i < tasks.length; i++) {
+        if (!Object.hasOwn(tasks, i) || !tasks[i] || tasks[i].__coreFunction !== true || tasks[i].params.length !== 1) {
+          throw new CoreRuntimeError("Every asyncTaskGroup task must be a CORE function accepting one cancellation signal.", null, "CORE_INVALID_TASK_GROUP");
+        }
+      }
+      const controller = new AbortController();
+      const pending = tasks.map(task => Promise.resolve().then(() => thisRuntime.invokeAsync(task, [controller.signal])));
+      try { return await Promise.all(pending); }
+      catch (error) {
+        controller.abort(error);
+        await Promise.allSettled(pending);
+        throw error;
+      }
+    };
     for (let scope = env; scope; scope = scope.parent) {
       for (const [key, binding] of scope.bindings) {
         const value = binding.value;
