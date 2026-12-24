@@ -1,5 +1,7 @@
 # CORE extension usage audit for GitHub Linguist
 
+> Update 2026-12-24: AXT has selected `.xtcr` as the primary file extension. The former `.core` extension remains supported only for backward compatibility and is not proposed for Linguist registration.
+
 **Audit date:** 2026-12-24  
 **Purpose:** Check whether the existing `.core` extension is safe and sufficiently established for a new CORE language entry in GitHub Linguist.
 
@@ -30,7 +32,7 @@ The searches for CORE's distinctive opening and closing tags did not show a mean
 ## What this means
 
 - The raw 40,256 result count must **not** be presented as adoption of the AXT CORE language.
-- The extension should not be registered as a normal, unconditional language mapping until the Linguist maintainers' usage and false-positive requirements are satisfied.
+- The legacy `.core` extension should not be registered as a normal, unconditional language mapping. The new `.xtcr` extension has no observed code-search collisions, but it also has no observed adoption yet, so it is not ready for Linguist registration.
 - A heuristic may be necessary if Linguist maintainers accept the language, but it must be based on stable syntax features and tested against real unrelated `.core` files. We should not invent a heuristic before assembling a representative negative sample set.
 - A more distinctive extension such as `.corelang` could reduce collisions, but changing the language's official extension is a product decision and is not being made in this audit.
 
@@ -45,6 +47,10 @@ GitHub code search:
 
 Search results and counts can change. Re-run these searches before preparing any upstream contribution.
 
+## New `.xtcr` extension check
+
+GitHub code search was queried for `extension:xtcr` and `extension:xtcr "<core>"`. Both returned **zero indexed results** on 2026-12-24. This is a useful collision signal, but it also means there is not yet evidence of public adoption. The extension must accumulate real, independently authored files across distinct repositories before it can satisfy Linguist's usage requirements.
+
 ## Decision
 
-**Do not submit a Linguist pull request yet.** The current evidence does not establish eligible adoption of AXT CORE, and the extension has substantial naming collisions. First choose a license for CORE and its grammar, publish a stable grammar, build independent real-world usage, and collect positive and negative samples. Then reassess whether `.core` can be safely distinguished or whether a dedicated extension is needed.
+**Do not submit a Linguist pull request yet.** The current evidence does not establish eligible adoption of AXT CORE, and the extension has substantial naming collisions. First choose a license for CORE and its grammar, publish a stable grammar, build independent real-world usage, and collect positive and negative samples. Then reassess whether `.xtcr` has achieved sufficient independent adoption for registration.
