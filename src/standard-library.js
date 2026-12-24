@@ -363,4 +363,3 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
   iterNext(iterator) { if(!iterator||iterator.__coreIterator!==true||typeof iterator.next!=="function") throw new TypeError("iterNext expects a CORE iterator."); return iterator.next(); },
   iterCollect(iterator,limit=10000) { if(!iterator||iterator.__coreIterator!==true||typeof iterator.next!=="function") throw new TypeError("iterCollect expects a CORE iterator."); const max=checkedRange(limit,"iterCollect limit",100000),out=[]; while(true){const item=iterator.next();if(item.done)return out;if(out.length>=max)throw new RangeError("Iterator collection limit exceeded.");out.push(item.value);} }
 });
-});
