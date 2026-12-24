@@ -191,6 +191,46 @@ export class AsyncCoreRuntime extends CoreRuntime {
     }
     return last;
   }
+  async executeTryAsync(node, env, catcher, finalizer = null) {
+    let result, failure, hasFailure = false;
+    try {
+      result = await this.executeChildrenAsync(node.children, this.child(env));
+    } catch (error) {
+      if (!catcher) {
+        failure = error;
+        hasFailure = true;
+      } else {
+        try {
+          const name = attr(catcher, "name") ?? "error";
+          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || forbidden.includes(name)) {
+            throw new CoreRuntimeError("<catch> requires a safe variable name.", catcher, "CORE_INVALID_CATCH");
+          }
+          const details = Object.create(null);
+          details.message = error?.code === "CORE_USER_THROW" && typeof error.value === "string"
+            ? error.value : (error?.message ?? "A value was thrown.");
+          details.code = error?.code ?? "CORE_HOST_ERROR";
+          details.value = error?.value;
+          const scope = this.child(env);
+          scope.declare(name, details, true);
+          result = await this.executeChildrenAsync(catcher.children, scope);
+        } catch (catchError) {
+          failure = catchError;
+          hasFailure = true;
+        }
+      }
+    }
+    if (finalizer) {
+      try {
+        const finalResult = await this.executeChildrenAsync(finalizer.children, this.child(env));
+        if (finalResult?.__coreReturn || finalResult?.__coreBreak || finalResult?.__coreContinue) result = finalResult;
+      } catch (finalError) {
+        failure = finalError;
+        hasFailure = true;
+      }
+    }
+    if (hasFailure) throw failure;
+    return result;
+  }
   async executeAsync(node, env) {
     this.tick(node);
     const name = node.name;
