@@ -1,0 +1,73 @@
+{
+  "CORE document": {
+    "prefix": "core",
+    "body": [
+      "<core>",
+      "  $0",
+      "</core>"
+    ],
+    "description": "Create a CORE document"
+  },
+  "CORE variable": {
+    "prefix": "let",
+    "body": [
+      "<let name=\"${1:name}\" value=\"{{ ${2:value} }}\"/>"
+    ],
+    "description": "Declare a CORE variable"
+  },
+  "CORE function": {
+    "prefix": "function",
+    "body": [
+      "<function name=\"${1:name}\">",
+      "  <param name=\"${2:value}\"/>",
+      "  $0",
+      "</function>"
+    ],
+    "description": "Declare a CORE function"
+  },
+  "CORE condition": {
+    "prefix": "if",
+    "body": [
+      "<if test=\"{{ ${1:condition} }}\">",
+      "  $0",
+      "</if>"
+    ],
+    "description": "Create a CORE condition"
+  },
+  "CORE loop": {
+    "prefix": "for",
+    "body": [
+      "<for each=\"${1:item}\" in=\"{{ ${2:items} }}\">",
+      "  $0",
+      "</for>"
+    ],
+    "description": "Create a CORE for loop"
+  },
+  "CORE HTML block": {
+    "prefix": "html",
+    "body": [
+      "<html>",
+      "  $0",
+      "</html>"
+    ],
+    "description": "Embed HTML in CORE"
+  },
+  "CORE CSS block": {
+    "prefix": "css",
+    "body": [
+      "<css>",
+      "  $0",
+      "</css>"
+    ],
+    "description": "Embed CSS in CORE"
+  },
+  "CORE JavaScript block": {
+    "prefix": "js",
+    "body": [
+      "<javascript>",
+      "  $0",
+      "</javascript>"
+    ],
+    "description": "Embed JavaScript in CORE"
+  }
+}
