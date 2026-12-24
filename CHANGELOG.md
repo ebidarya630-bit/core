@@ -1,3 +1,11 @@
+## 0.42.0 - Expanded native HTML and CSS authoring
+
+- Added HTML fragments, semantic element helpers, safe class and ID utilities, list and table builders.
+- Added CSS variables, calculations, important values, media/supports/container queries, layers, keyframes, font-face, nested rule groups, transitions, gradients, grid and flex presets.
+- Registered the expanded APIs as CORE runtime functions and exported them from the package entry point.
+- Added regression coverage for HTML safety, CSS serialization, responsive rules, animation and layout helpers.
+- The `imp(...)` language import header is a separate upcoming compiler/runtime feature; these HTML/CSS APIs do not pretend to implement that syntax.
+
 ## 0.41.0 - Native HTML and CSS foundations
 
 - Added immutable structured HTML nodes, safe text and attribute escaping, boolean attributes, void-element validation, and HTML5 document generation.
