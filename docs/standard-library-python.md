@@ -39,6 +39,7 @@ CORE is an independent language, not a Python interpreter. The APIs below use CO
 - **Regular expressions:** test, first match, find-all, replace, with pattern length and result-count limits plus rejection of selected risky constructs.
 - **Dates and time:** current UTC timestamp, parse, epoch milliseconds, ISO conversion, and UTC date parts.
 - **Explicit iterators:** create, next, and bounded collect over finite arrays.
+- **Random, itertools, and collections:** reproducible random helpers, bounded combinatorics, counters, deque-style transforms, binary search, and min-heaps.
 
 All these helpers are registered in the synchronous runtime and inherited by the asynchronous runtime. They are exported as `CORE_STANDARD_LIBRARY` from the package root and the `@axt/core/standard-library` subpath.
 
@@ -153,6 +154,18 @@ CORE now supports native class declarations and instance creation in both synchr
   <print value="{{ mathComb(5, 2) }}"/>
 </core>
 ```
+
+## Random, itertools, and collections
+
+The general-purpose library also includes:
+
+- Seeded or unseeded random float/integer selection, random choice, and sampling.
+- Finite itertools-style chain, repeat, count, cartesian product, combinations, permutations, and consecutive grouping. These materialize bounded arrays rather than providing lazy Python generator objects.
+- Counter creation and most-common summaries.
+- Immutable deque-style append, append-left, pop, pop-left, and rotation operations.
+- Numeric binary-search insertion points and min-heap creation, push, and pop.
+
+Potentially explosive combinatorial operations enforce a 10,000-result cap. Seeded random helpers are reproducible for the same seed. Deque operations return new arrays and do not mutate their inputs.
 
 ## Safety and execution model
 
