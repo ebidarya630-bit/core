@@ -181,6 +181,43 @@ export class CoreRuntime {
       env.declare(key, { __coreFunction: true, params, body: node.children, closure: env }, true);
       return;
     }
+    if (name === "try") {
+      const catchNode = children(node).find(child => child.name === "catch");
+      const body = node.children.filter(child => !(child.type === "Element" && child.name === "catch"));
+      try {
+        return this.executeChildren(body, new Environment(env));
+      } catch (error) {
+        if (!catchNode) throw error;
+        const details = Object.create(null);
+        const messageDescriptor = error && (typeof error === "object" || typeof error === "function")
+          ? Object.getOwnPropertyDescriptor(error, "message") : null;
+        const codeDescriptor = error && (typeof error === "object" || typeof error === "function")
+          ? Object.getOwnPropertyDescriptor(error, "code") : null;
+        const valueDescriptor = error && (typeof error === "object" || typeof error === "function")
+          ? Object.getOwnPropertyDescriptor(error, "value") : null;
+        details.message = messageDescriptor && Object.hasOwn(messageDescriptor, "value")
+          ? String(messageDescriptor.value) : (error instanceof Error ? error.name : "A value was thrown.");
+        details.code = codeDescriptor && Object.hasOwn(codeDescriptor, "value")
+          ? String(codeDescriptor.value) : "CORE_HOST_ERROR";
+        details.value = valueDescriptor && Object.hasOwn(valueDescriptor, "value")
+          ? valueDescriptor.value : undefined;
+        const catchName = attr(catchNode, "name") ?? "error";
+        if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(catchName) || ["__proto__", "prototype", "constructor"].includes(catchName)) {
+          throw new CoreRuntimeError("<catch> requires a safe variable name.", catchNode, "CORE_INVALID_CATCH");
+        }
+        const catchEnv = new Environment(env);
+        catchEnv.declare(catchName, details, true);
+        return this.executeChildren(catchNode.children, catchEnv);
+      }
+    }
+    if (name === "throw") {
+      const thrown = this.value(attr(node, "value"), env, node);
+      const message = typeof thrown === "string" ? thrown
+        : (thrown === null || ["number", "boolean", "undefined"].includes(typeof thrown) ? String(thrown) : "A value was thrown by CORE.");
+      const error = new CoreRuntimeError(message, node, "CORE_USER_THROW");
+      error.value = thrown;
+      throw error;
+    }
     if (name === "if") {
       const branchName = this.value(attr(node, "test"), env, node) ? "then" : "else";
       const branch = children(node).find(child => child.name === branchName);
