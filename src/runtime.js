@@ -835,7 +835,7 @@ export class CoreRuntime {
         const trace = [...this.callStack];
         try {
           Object.defineProperty(error, "coreTrace", { value: trace, enumerable: true, configurable: true });
-          Object.defineProperty(error, "coreStack", { value: trace.slice().reverse().map(name => "  at " + name + " (CORE)").join("\\n"), enumerable: true, configurable: true });
+          Object.defineProperty(error, "coreStack", { value: trace.slice().reverse().map(name => "  at " + name + " (CORE)").join("\n"), enumerable: true, configurable: true });
         } catch { /* Preserve the original thrown value if it is immutable. */ }
       }
       throw error;
