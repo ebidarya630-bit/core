@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.25.0 - First-class functions and functional collections
+
+- Enabled CORE function values as callbacks for higher-order collection operations.
+- Added map, filter, reduce, find, every, some, and flat-map operations.
+- Added synchronous and asynchronous callback execution with array and step limits.
+- Added tests for callback parameters, reduction edge cases, and awaited async callbacks.
+
 ## 0.24.0 - Native object-oriented programming
 
 - Added native class declarations, per-instance fields, constructors, instance methods, and single inheritance.
