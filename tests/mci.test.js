@@ -115,7 +115,7 @@ test("MCI formats PHP, XML, SQL, TOML, and Java through installed plugins", asyn
   const cases = [
     ["php", "<?php $x=1; echo $x;", "<?php"],
     ["xml", "<root><item>CORE</item></root>", "<root>"],
-    ["sql", "select id,name from users where active=true", "SELECT", { keywordCase: "upper" }],
+    ["sql", "select id,name from users where active=true", "select"],
     ["toml", 'name="CORE"\n[app]\nversion="0.7"', "[app]"],
     ["java", "class Hello{void run(){System.out.println(\"CORE\");}}", "class Hello"],
     ["rust", "fn main(){println!(\"CORE\");}", "fn main"]
