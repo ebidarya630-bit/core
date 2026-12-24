@@ -134,3 +134,10 @@ This maintenance release corrects class composition for reusable components and 
 - `corePaintStartingStyle(rules)` creates an `@starting-style` block for entry transitions.
 
 The registered-property grammar is allowlisted, property names are validated, and initial values pass through CORE's CSS value checks. Scoped and starting-style blocks accept structured `cssRule` results rather than raw CSS strings.
+
+
+## CORE 0.56: advanced CSS and HTML primitives
+
+CSS additions: `corePaintPage`, `corePaintCounterStyle`, `corePaintScrollTimeline`, `corePaintTimelineScope`, `corePaintViewTransition`, `corePaintAnchorName`, `corePaintPositionAnchor`, `corePaintPositionArea`, and `corePaintPositionTry`. These produce validated at-rules or immutable CSS declaration objects for modern pagination, counters, scroll-driven animation, view transitions, and anchor positioning.
+
+HTML additions: `coreWebSource`, `coreWebCanvas`, `coreWebMap`, `coreWebArea`, `coreWebData`, `coreWebSlot`, and `coreWebTemplate`. Canvas dimensions, image-map geometry, slot names, and media URLs are validated before HTML nodes are created.
