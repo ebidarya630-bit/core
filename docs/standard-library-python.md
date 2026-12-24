@@ -266,3 +266,10 @@ The standard library now also provides:
 - Lazy iterator primitives: `iterRange`, `iterTake`, `iterEnumerate`, `iterZip`, `iterNext`, and bounded `iterCollect`. Range iterators do not pre-build their values and can represent very large ranges safely when consumed with a limit.
 
 These iterator primitives are genuine stateful lazy iterators, but they do not yet replace the language-level generator/\`yield\` syntax. That requires suspension and resumption of CORE function execution and remains a separate runtime milestone.
+
+
+## 0.36.0 string and sequence helpers
+
+- String case conversion, prefix/suffix checks, containment, splitting, joining, and literal replacement.
+- Array reversal, stable uniqueness, and bounded-depth flattening.
+- These helpers validate input types and reject unsafe or excessive operations.
