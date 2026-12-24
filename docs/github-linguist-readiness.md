@@ -1,46 +1,60 @@
-# GitHub Linguist recognition for CORE
+# GitHub Linguist recognition for AXT CORE
 
-**Status: not yet recognized by GitHub Linguist.** CORE has a repository-local VS Code extension, but that does not add CORE to GitHub's central language registry or change the language statistics bar.
+**Status: technically prepared, adoption evidence not yet eligible.** AXT CORE is not currently listed in GitHub Linguist. This document tracks the actual upstream requirements and the work completed so far.
 
-## Requested identity
+## Proposed language definition
 
-- Language name: `CORE`
-- Primary file extension: `.xtcr`
-- Legacy compatibility extension: `.core` (not proposed for Linguist registration)
-- Proposed GitHub language color: `#08FFC8`
-- Proposed Linguist type: `programming`
-- Proposed TextMate scope: `source.core`
+- Display name: `AXT CORE`
+- Linguist name: `AXT CORE`
+- Primary extension: `.xtcr`
+- Legacy extension: `.core` (kept for local/editor backward compatibility; not proposed to Linguist)
+- Type: `programming`
+- TextMate scope: `source.core`
+- Proposed language color: `#08FFC8`
+- Grammar source: https://github.com/ebidarya630-bit/axt-core-grammar
+- Grammar license: MIT
 
-These are proposal values, not an accepted Linguist definition. The final fields must match the published grammar and Linguist's review requirements.
+These are proposed values, not an accepted upstream language definition.
 
-## Why an upstream pull request is not being submitted yet
+## Completed technical preparation
 
-Linguist's current contribution guidance requires GitHub search evidence for each extension: at least **2,000 indexed files for common extensions**, or **200 for once-per-repository files/extensions**, excluding forks. Results must be reasonably distributed across distinct repositories and owners; high-proportion users may be filtered during review. A new language also needs a TextMate-compatible grammar under an approved license, real sample files with original-source links and individual license statements, generated language IDs, and passing Linguist tests. The repository's current [AGENTS.md contribution instructions](https://github.com/github-linguist/linguist/blob/main/AGENTS.md) are the controlling checklist.
+- [x] Public language implementation repository with MIT license.
+- [x] Primary `.xtcr` extension selected; legacy `.core` retained only for compatibility.
+- [x] Standalone public TextMate grammar repository published.
+- [x] Grammar repository uses the `source.core` scope and advertises only `.xtcr`.
+- [x] Grammar repository is MIT-licensed.
+- [x] Automated grammar JSON, metadata, license, and regular-expression validation.
+- [x] CI workflow runs the grammar tests.
+- [x] Separate CI workflow runs the official upstream `script/add-grammar` command against the public grammar repository.
+- [x] Official Linguist grammar compilation workflow passed on 2026-12-24: https://github.com/ebidarya630-bit/axt-core-grammar/actions/runs/51516216786
+- [x] Main CORE repository grammar package synchronized with the standalone grammar source.
+- [x] Sample source and license provenance preparation documented in [linguist sample provenance](linguist-sample-provenance.md).
 
-CORE currently has its own project repository and editor grammar, but that is not evidence of the required independent adoption across public repositories. The former `.core` extension had severe collisions: a historical code-search audit found 40,256 matches, many unrelated hardware/IP-core files. The new `.xtcr` extension was checked against GitHub code search on 2026-12-24 and returned zero indexed files, including zero matching CORE's root tag. Searches for CORE's distinctive `<core>` and `</core>` tags returned only 6 and 0 results respectively. The old `.core` extension presents a serious collision risk; the zero-result `.xtcr` search is encouraging for uniqueness but is not proof of AXT CORE adoption. See the [extension usage audit](github-linguist-usage-audit.md). The repository now has an MIT license. The MIT-licensed grammar is now published as a standalone public repository at https://github.com/ebidarya630-bit/axt-core-grammar. It still needs to pass Linguist's own grammar compiler/vendor workflow before it can be proposed upstream.
+The successful `script/add-grammar` workflow proves that the grammar can be consumed by the official compiler. It does **not** mean the language has been added to Linguist or that GitHub recognizes `.xtcr`.
 
-For those reasons, **no upstream Linguist pull request should be opened yet**. Submitting one before meeting the published requirements would likely be closed.
+## Remaining upstream requirements
 
-## Readiness checklist
+According to the current Linguist contribution instructions, a contribution must include:
 
-- [x] Define the desired language name, extension, and mint color.
-- [x] Create a repository-local VS Code syntax grammar and editor extension.
-- [x] Align the VS Code grammar with the prepared Linguist grammar package and validate its regular expressions.
-- [x] Choose and publish an appropriate open-source license for CORE and its grammar (MIT).
-- [x] Prepare an MIT-licensed TextMate grammar package with a `source.core` scope, `.xtcr` file type, README, and validation test inside the CORE repository.
-- [x] Publish the MIT-licensed grammar as its own public repository: https://github.com/ebidarya630-bit/axt-core-grammar.
-- [ ] Validate the standalone grammar repository with Linguist's official `script/add-grammar` workflow.
-- [x] Select `.xtcr` as the primary extension; retain `.core` only as a legacy compatibility extension.
-- [ ] Build real CORE projects and gather independently authored public GitHub usage.
-- [ ] Reassess `.xtcr` usage and distribution as independent projects are published; zero existing indexed files means the adoption threshold is not yet met.
-- [ ] Verify eligible AXT CORE files meet Linguist's current usage threshold and repository-distribution rules.
-- [ ] Add representative sample files and document each sample's original source and license.
-- [ ] Prepare the Linguist language definition and generated ID, run the upstream test suite, and submit a pull request only when all requirements are met.
-- [ ] Wait for upstream review, merge, and GitHub's Linguist rollout before expecting CORE to appear in repository language statistics.
+1. A language entry in `lib/linguist/languages.yml`, alphabetically placed, initially without a manually assigned `language_id`.
+2. A TextMate grammar added through `script/add-grammar` from its public grammar repository.
+3. Representative real-world samples in `samples/AXT CORE/`, with original source links and an individual license statement for every sample.
+4. A generated language ID using `script/update-ids`.
+5. Relevant tests in `test/test_blob.rb` and successful Linguist CI/cross-validation.
+6. GitHub code-search evidence for the proposed extension, excluding forks, with sufficient indexed usage and a reasonable spread across independent `user/repo` combinations.
+
+### Adoption threshold
+
+The current contribution instructions specify at least **2,000 indexed files in the last year** for extensions expected to occur more than once per repository, or **200 indexed files** for once-per-repository files/extensions. Results must be distributed across independent repositories; concentrated usage may be filtered. Since CORE projects can contain multiple `.xtcr` files, we must not assume the lower 200-file threshold applies. Linguist maintainers make the final assessment.
+
+The 2026-12-24 search audit found zero indexed `.xtcr` files. That is a positive early signal for extension uniqueness, but it does not demonstrate adoption. The legacy `.core` extension has unrelated hardware/IP-core collisions and is intentionally excluded from the Linguist proposal.
+
+**Do not open an upstream pull request until the real-world usage threshold and all sample/test requirements are met.** A successful grammar compilation alone is not sufficient.
 
 ## Official references
 
-- [Linguist: adding a new language](https://github.com/github-linguist/linguist/blob/main/AGENTS.md)
-- [Linguist language definitions](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml)
-- [How Linguist determines repository languages](https://github.com/github-linguist/linguist/blob/main/docs/how-linguist-works.md)
+- [Current Linguist contribution instructions](https://github.com/github-linguist/linguist/blob/main/AGENTS.md)
+- [Linguist CONTRIBUTING.md](https://github.com/github-linguist/linguist/blob/main/CONTRIBUTING.md)
+- [Language definitions and required fields](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml)
+- [How Linguist works](https://github.com/github-linguist/linguist/blob/main/docs/how-linguist-works.md)
 - [Linguist overrides](https://github.com/github-linguist/linguist/blob/main/docs/overrides.md)
