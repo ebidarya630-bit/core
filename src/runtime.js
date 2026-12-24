@@ -34,7 +34,7 @@ class Environment {
   constructor(parent = null) { this.parent = parent; this.bindings = new Map(); }
   declare(name, value, constant = false, type = null, node = null) {
     if (!name || this.bindings.has(name)) throw new CoreRuntimeError("Duplicate or empty declaration '" + name + "'.");
-    const parsedType = type === null ? null : this.parseType(type, node);
+    const parsedType = type === null ? null : (Array.isArray(type) ? type : this.parseType(type, node));
     if (parsedType) this.assertType(value, parsedType, "Variable '" + name + "'", node);
     this.bindings.set(name, { value, constant, type: parsedType });
   }
