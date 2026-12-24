@@ -303,11 +303,11 @@ export class CoreRuntime {
     return last;
   }
   executeTry(node, env, catchNode, finallyNode = null) {
-    let result, failure = null;
+    let result, failure, hasFailure = false;
     try {
       result = this.executeChildren(node.children, new Environment(env));
     } catch (error) {
-      if (!catchNode) failure = error;
+      if (!catchNode) { failure = error; hasFailure = true; }
       else {
         try {
           const details = Object.create(null);
@@ -334,6 +334,7 @@ export class CoreRuntime {
           result = this.executeChildren(catchNode.children, catchEnv);
         } catch (catchError) {
           failure = catchError;
+          hasFailure = true;
         }
       }
     }
@@ -343,9 +344,10 @@ export class CoreRuntime {
         if (finalResult?.__coreReturn === true || finalResult?.__coreBreak === true || finalResult?.__coreContinue === true) result = finalResult;
       } catch (finalError) {
         failure = finalError;
+        hasFailure = true;
       }
     }
-    if (failure) throw failure;
+    if (hasFailure) throw failure;
     return result;
   }
   execute(node, env) {
