@@ -18,7 +18,7 @@
     {
       "label": "CORE: Check example",
       "type": "shell",
-      "command": "node bin/core.js check examples/hello-web.core",
+      "command": "node bin/core.js check examples/hello-web.xtcr",
       "group": "build",
       "problemMatcher": []
     },
