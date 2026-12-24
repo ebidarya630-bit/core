@@ -1,0 +1,16 @@
+<core>
+  <html>
+    <main class="panel">
+      <h1>Discount Calculator</h1>
+      <p> A focused utility built with AXT CORE.</p>
+      <label>Original price <input id="price" type="number" value="120"></label><label>Discount (%) <input id="discount" type="number" value="25"></label><button id="go">Calculate</button><output id="out"></output>
+      <footer>AXT CORE · Discount Calculator</footer>
+    </main>
+  </html>
+  <css>
+:root{color-scheme:dark;font-family:system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at top,#163c38,#0d1114 70%);color:#eaf7f4}.panel{width:min(100%,620px);padding:26px;border:1px solid #285d55;border-radius:20px;background:#111b1c;box-shadow:0 20px 60px #0008}h1{color:#08ffc8;margin-top:0}label{display:block;margin:12px 0;color:#b9d5ce}input,textarea,button{font:inherit;border:1px solid #37635c;border-radius:9px;padding:10px;background:#0b1415;color:#effffb;margin:4px;max-width:100%}input:not([type=checkbox]){width:100%}button{background:#08ffc8;color:#06231e;border:0;font-weight:700;cursor:pointer}output{display:block;color:#08ffc8;font-size:1.15rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0;line-height:1.6}li{padding:8px;border-bottom:1px solid #29413e}.track{height:12px;background:#263a37;border-radius:20px;overflow:hidden;margin:16px 0}.track div{height:100%;width:0;background:#08ffc8;transition:width .2s}footer{color:#8eaaa3;font-size:.8rem;margin-top:20px}
+  </css>
+  <javascript>
+document.querySelector("#go").onclick=()=>{let p=+price.value,d=Math.min(100,Math.max(0,+discount.value));out.textContent="You save "+(p*d/100).toFixed(2)+" · Final price "+(p*(1-d/100)).toFixed(2);};
+  </javascript>
+</core>
