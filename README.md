@@ -328,9 +328,11 @@ Completed milestones:
 
 10. **0.19.0** CORE CLI and interactive REPL
 
+11. **0.20.0** Async runtime and asynchronous host capabilities
+
 Next planned milestones:
 
-11. **0.20.0** Async runtime and asynchronous host capabilities
+12. **0.21.0** Async module loading and concurrent task utilities
 
 Planned milestones are not considered complete until implemented, documented, and tested.
 
