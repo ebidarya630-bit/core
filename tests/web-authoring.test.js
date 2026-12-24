@@ -53,3 +53,58 @@ test("HTML and CSS authoring functions are available to CORE expressions", () =>
   );
   assert.equal(result, "<p></p>");
 });
+
+
+import {
+  htmlFragment, htmlClass, htmlId, htmlMeta, htmlLink, htmlImage, htmlInput,
+  htmlButton, htmlHeading, htmlList, htmlTable, cssImportant, cssVariable,
+  cssCalc, cssMedia, cssSupports, cssContainer, cssKeyframes, cssFontFace,
+  cssLayer, cssRuleGroup, cssRenderAdvanced, cssTransition, cssGradient, cssGrid, cssFlex,
+  CORE_WEB_AUTHORING_FUNCTIONS
+} from "../src/web-authoring.js";
+
+test("HTML fragments, classes and IDs are safe and composable", () => {
+  assert.equal(htmlRender(htmlFragment([htmlHeading(2, "Welcome"), htmlButton("Go")])), "<h2>Welcome</h2><button>Go</button>");
+  assert.equal(htmlClass("card", ["wide", "active"], "card"), "card wide active");
+  assert.equal(htmlId("main-panel"), "main-panel");
+  assert.throws(() => htmlId("bad id"), /Invalid HTML id/);
+});
+test("semantic HTML helpers generate common elements", () => {
+  assert.equal(htmlRender(htmlMeta("description", "A & B")), '<meta name="description" content="A &amp; B">');
+  assert.equal(htmlRender(htmlLink("/site.css")), '<link rel="stylesheet" href="/site.css">');
+  assert.equal(htmlRender(htmlImage("/a.png", "A")), '<img src="/a.png" alt="A">');
+  assert.equal(htmlRender(htmlInput("email", { required: true })), '<input required type="email">');
+  assert.equal(htmlRender(htmlList(["one", "two"])), "<ul><li>one</li><li>two</li></ul>");
+  assert.equal(htmlRender(htmlTable([["A","B"],["1","2"]])), "<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>");
+});
+test("CSS variables, calc, important and gradients are structured helpers", () => {
+  assert.equal(cssVariable("--brand", "teal"), "var(--brand, teal)");
+  assert.equal(cssCalc("100% - 2rem"), "calc(100% - 2rem)");
+  assert.equal(cssImportant("red"), "red !important");
+  assert.equal(cssGradient("linear", ["red", "blue"]), "linear-gradient(90deg, red, blue)");
+  assert.throws(() => cssVariable("brand"), /start with --/);
+});
+test("CSS responsive at-rules serialize nested rules", () => {
+  const rules = [cssRule(".card", { display: "grid" })];
+  assert.match(cssMedia("(min-width: 700px)", rules), /@media \(min-width: 700px\)/);
+  assert.match(cssSupports("(display: grid)", rules), /@supports/);
+  assert.match(cssContainer("(width > 30rem)", rules, "cards"), /@container cards/);
+  assert.match(cssLayer("components", rules), /@layer components/);
+});
+test("CSS keyframes and font-face validate required descriptors", () => {
+  assert.match(cssKeyframes("fade", [{ at: "from", declarations: { opacity: 0 } }, { at: "to", declarations: { opacity: 1 } }]), /@keyframes fade/);
+  assert.match(cssFontFace({ fontFamily: "Core Sans", src: "url(core.woff2)", fontWeight: 700 }), /@font-face/);
+  assert.throws(() => cssFontFace({ fontFamily: "Missing source" }), e => e.code === "CORE_WEB_INCOMPLETE_FONT_FACE");
+});
+test("CSS nested rules, transitions and layout presets work", () => {
+  const group = cssRuleGroup(".panel", { color: "black" }, [cssRule(".panel h2", { margin: 0 })]);
+  assert.match(cssRenderAdvanced([group]), /\.panel h2/);
+  assert.equal(cssTransition(["opacity", "transform"], "150ms"), "opacity 150ms ease 0ms, transform 150ms ease 0ms");
+  assert.deepEqual(cssGrid("1fr 2fr", "auto", "1rem"), { display: "grid", gridTemplateColumns: "1fr 2fr", gridTemplateRows: "auto", gap: "1rem" });
+  assert.deepEqual(cssFlex("row", "between", "center", "1rem"), { display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: "1rem" });
+});
+test("all expanded HTML and CSS helpers are registered as CORE built-ins", () => {
+  for (const name of ["htmlFragment","htmlClass","htmlHeading","htmlTable","cssMedia","cssKeyframes","cssGrid","cssFlex"]) {
+    assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
+  }
+});
