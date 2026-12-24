@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.23.0 - General-purpose standard library expansion
+
+- Added native mathematics, combinatorics, descriptive statistics, string, encoding, set, sequence, and dictionary utilities.
+- Added defensive JSON parsing/serialization, CSV parsing/serialization, bounded regex helpers, UTC date/time utilities, and finite iterators.
+- Registered the expanded standard library in both synchronous and asynchronous CORE runtimes.
+- Exported `CORE_STANDARD_LIBRARY` and added the `@axt/core/standard-library` package subpath.
+- Added focused tests and documented which deeper Python language features still need dedicated runtime work.
+
 ## 0.22.0 - Native Output Statements
 
 - Added the native `<print>` and `<println>` output statements.
