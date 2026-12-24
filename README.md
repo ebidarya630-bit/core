@@ -267,7 +267,7 @@ const result = await runModules(entrySource, {
 
 ```xml
 <core>
-  <import src="./math.core" as="math"/>
+  <import src="./math.xtcr" as="math"/>
   <emit value="{{ math.sum }}"/>
 </core>
 ```
@@ -312,14 +312,14 @@ This release resolves package metadata only. It does not download code, run inst
 
 ## CLI and interactive REPL (0.19.0)
 
-CORE includes a Node.js command-line interface. Install the package, then use `core run app.core` to execute a file, `core check app.core` to parse and validate without running it, `core format app.core` to print formatted source (add `--write` to update the file), and `core package check core.package.json` to validate a package manifest. Run `core repl` for an interactive session, `core --help` for commands, and `core --version` for the installed version. The CLI requires Node.js 20 or newer. It reads files only when a CLI command explicitly requests a file; CORE programs still receive no ambient filesystem or network access.
+CORE includes a Node.js command-line interface. Install the package, then use `core run app.xtcr` to execute a file, `core check app.xtcr` to parse and validate without running it, `core format app.xtcr` to print formatted source (add `--write` to update the file), and `core package check core.package.json` to validate a package manifest. Run `core repl` for an interactive session, `core --help` for commands, and `core --version` for the installed version. The CLI requires Node.js 20 or newer. It reads files only when a CLI command explicitly requests a file; CORE programs still receive no ambient filesystem or network access.
 
 ```sh
 npm install
 npm link
-core run examples/hello.core
-core check examples/hello.core
-core format examples/hello.core --write
+core run examples/hello.xtcr
+core check examples/hello.xtcr
+core format examples/hello.xtcr --write
 core repl
 ```
 
@@ -373,6 +373,6 @@ You can open this repository in a browser-based VS Code environment and start wr
 
 ## Official editor support
 
-The repository includes an early VS Code language extension under [`vscode-extension/`](vscode-extension/). It provides `.core` syntax highlighting, snippets, bracket pairing, indentation rules, and an optional **CORE Mint** dark theme using the brand color **#08FFC8**. See the [extension setup guide](vscode-extension/README.md). It is not yet published to the Visual Studio Marketplace.
+The repository includes an early VS Code language extension under [`vscode-extension/`](vscode-extension/). It provides `.xtcr` syntax highlighting (and legacy `.core` compatibility), snippets, bracket pairing, indentation rules, and an optional **CORE Mint** dark theme using the brand color **#08FFC8**. See the [extension setup guide](vscode-extension/README.md). It is not yet published to the Visual Studio Marketplace.
 
-CORE's requested GitHub language-bar color is also **#08FFC8**. GitHub's language statistics use the central Linguist language registry; repository-level `.gitattributes` can remap files only to languages already known to Linguist. A dedicated CORE entry and its color therefore require an upstream Linguist contribution and acceptance. CORE is not in that registry yet, and the published usage and grammar-license requirements are not currently met. See the [CORE Linguist readiness plan](docs/github-linguist-readiness.md) and [`.core` extension collision audit](docs/github-linguist-usage-audit.md), plus [Linguist's language definitions](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml), and [override documentation](https://github.com/github-linguist/linguist/blob/main/docs/overrides.md).
+CORE's requested GitHub language-bar color is also **#08FFC8**. GitHub's language statistics use the central Linguist language registry; repository-level `.gitattributes` can remap files only to languages already known to Linguist. A dedicated CORE entry and its color therefore require an upstream Linguist contribution and acceptance. CORE is not in that registry yet, and the published usage and grammar-license requirements are not currently met. See the [CORE Linguist readiness plan](docs/github-linguist-readiness.md) and [extension collision audit](docs/github-linguist-usage-audit.md), plus [Linguist's language definitions](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml), and [override documentation](https://github.com/github-linguist/linguist/blob/main/docs/overrides.md).
