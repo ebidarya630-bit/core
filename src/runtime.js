@@ -358,8 +358,9 @@ export class CoreRuntime {
       const constructors = children(node).filter(child => child.name === "constructor");
       const fieldNames = fields.map(field => attr(field, "name"));
       const methodNames = methods.map(method => attr(method, "name"));
-      if (fieldNames.some(name => !name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || ["__proto__", "prototype", "constructor", "__coreNamespace"].includes(name)) || new Set(fieldNames).size !== fieldNames.length) throw new CoreRuntimeError("Class fields require unique safe names.", node, "CORE_INVALID_CLASS_FIELD");
-      if (methodNames.some(name => !name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || ["__proto__", "prototype", "constructor", "__coreNamespace"].includes(name)) || new Set(methodNames).size !== methodNames.length) throw new CoreRuntimeError("Class methods require unique safe names.", node, "CORE_INVALID_CLASS_METHOD");
+      if (fieldNames.some(name => !name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || ["__proto__", "prototype", "constructor", "__coreNamespace", "__coreConstructor"].includes(name)) || new Set(fieldNames).size !== fieldNames.length) throw new CoreRuntimeError("Class fields require unique safe names.", node, "CORE_INVALID_CLASS_FIELD");
+      if (methodNames.some(name => !name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || ["__proto__", "prototype", "constructor", "__coreNamespace", "__coreConstructor"].includes(name)) || new Set(methodNames).size !== methodNames.length) throw new CoreRuntimeError("Class methods require unique safe names.", node, "CORE_INVALID_CLASS_METHOD");
+      if (fieldNames.some(name => methodNames.includes(name))) throw new CoreRuntimeError("A class field and method cannot share the same name.", node, "CORE_CLASS_MEMBER_COLLISION");
       if (constructors.length > 1) throw new CoreRuntimeError("A class can declare only one constructor.", node, "CORE_DUPLICATE_CONSTRUCTOR");
       env.declare(key, { __coreClass: true, name: key, base, fields, methods, constructor: constructors[0] ?? null, closure: env }, true);
       return;
