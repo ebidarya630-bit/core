@@ -391,3 +391,8 @@ You can open this repository in a browser-based VS Code environment and start wr
 The repository includes an early VS Code language extension under [`vscode-extension/`](vscode-extension/). It provides `.xtcr` syntax highlighting (and legacy `.core` compatibility), snippets, bracket pairing, indentation rules, and an optional **CORE Mint** dark theme using the brand color **#08FFC8**. See the [extension setup guide](vscode-extension/README.md). It is not yet published to the Visual Studio Marketplace.
 
 CORE's requested GitHub language-bar color is also **#08FFC8**. GitHub's language statistics use the central Linguist language registry; repository-level `.gitattributes` can remap files only to languages already known to Linguist. A dedicated CORE entry and its color therefore require an upstream Linguist contribution and acceptance. CORE is not in that registry yet, and the public-usage threshold and grammar-vendoring requirements are not yet met. See the [CORE Linguist readiness plan](docs/github-linguist-readiness.md) and [extension collision audit](docs/github-linguist-usage-audit.md), plus [Linguist's language definitions](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml), and [override documentation](https://github.com/github-linguist/linguist/blob/main/docs/overrides.md).
+
+
+## CORE application gallery
+
+The main repository now includes a maintained collection of practical, runnable CORE applications under [examples/apps/](examples/apps/). Start with the [application catalog](examples/apps/README.md). Each app uses the 0.21 browser runtime and is covered by automated validation and compilation tests in [tests/applications.test.js](tests/applications.test.js).
