@@ -73,3 +73,5 @@ export { corePaintFlexBasis, corePaintFlexGrow, corePaintFlexShrink, corePaintFl
 export { corePaintProperty, corePaintScope, corePaintStartingStyle } from "./web-authoring.js";
 
 export { corePaintPage, corePaintCounterStyle, corePaintScrollTimeline, corePaintTimelineScope, corePaintViewTransition, corePaintAnchorName, corePaintPositionAnchor, corePaintPositionArea, corePaintPositionTry, coreWebSource, coreWebCanvas, coreWebMap, coreWebArea, coreWebData, coreWebSlot, coreWebTemplate } from "./web-authoring.js";
+
+export { corePaintContain, corePaintContentVisibility, corePaintOverscroll, corePaintScrollMargin, corePaintScrollPadding, corePaintColumnRule, corePaintHyphens, corePaintFontFeatureSettings, corePaintFontVariationSettings, corePaintTextEmphasis, corePaintMask, corePaintClipPath, coreWebHgroup, coreWebBdi, coreWebBdo, coreWebCite, coreWebDeleted, coreWebInserted, coreWebSummary, coreWebOption, coreWebOptGroup, coreWebRubyText } from "./web-authoring.js";
