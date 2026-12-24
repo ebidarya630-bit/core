@@ -557,12 +557,14 @@ export class CoreRuntime {
       const constant = attr(node, "constant") === "true";
       const validName = item => /^[A-Za-z_][A-Za-z0-9_]*$/.test(item) && !["__proto__", "prototype", "constructor"].includes(item);
       if (!names.length || names.some(item => !validName(item)) || new Set(names).size !== names.length ||
-          (rest !== undefined && (!validName(rest) || names.includes(rest))) || keys.length !== names.length) {
+          (rest !== undefined && (!validName(rest) || names.includes(rest))) || keys.length !== names.length ||
+          keys.some(key => !key || ["__proto__", "prototype", "constructor"].includes(key)) || new Set(keys).size !== keys.length) {
         throw new CoreRuntimeError("<unpack> requires unique safe names and matching keys.", node, "CORE_INVALID_UNPACK");
       }
       if (!Array.isArray(value) && (value === null || typeof value !== "object")) {
         throw new CoreRuntimeError("<unpack> expects an array or object.", node, "CORE_INVALID_UNPACK");
       }
+      if (Array.isArray(value)) for (let index = 0; index < value.length; index++) { const descriptor = Object.getOwnPropertyDescriptor(value, String(index)); if (!descriptor || !Object.hasOwn(descriptor, "value")) throw new CoreRuntimeError("<unpack> rejects sparse arrays and accessors.", node, "CORE_UNSAFE_UNPACK"); }
       if (Array.isArray(value) && value.length < names.length) {
         throw new CoreRuntimeError("<unpack> received fewer array items than names.", node, "CORE_UNPACK_LENGTH");
       }
