@@ -363,3 +363,26 @@ test("CORE 0.50 completes common native form input types and actions", () => {
   assert.throws(()=>coreWebInputField("file","File"),e=>e.code==="CORE_WEB_INVALID_INPUT_TYPE");
   for(const name of ["coreWebInputField","coreWebPasswordField","coreWebSearchField","coreWebTelephoneField","coreWebUrlField","coreWebColorField","coreWebTimeField","coreWebMonthField","coreWebWeekField","coreWebDateTimeField","coreWebHiddenField","coreWebSubmitButton","coreWebResetButton","coreWebRequiredMark"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name],"function");
 });
+
+import { corePaintFontFamily, corePaintFontWeight, corePaintLineHeight, corePaintTextTransform, corePaintTextIndent, corePaintListStyle, corePaintBorderStyle, corePaintBoxSizing, corePaintObjectPosition, corePaintScrollBehavior, corePaintPointerEvents, corePaintUserSelect, corePaintVisibility, corePaintZIndex, corePaintOutlineOffset } from "../src/web-authoring.js";
+
+test("CORE 0.51 expands validated CSS typography, borders, and interaction styles", () => {
+  assert.deepEqual(corePaintFontFamily("Inter, sans-serif"),{fontFamily:"Inter, sans-serif"});
+  assert.deepEqual(corePaintFontWeight(700),{fontWeight:"700"});
+  assert.deepEqual(corePaintLineHeight(1.6),{lineHeight:1.6});
+  assert.deepEqual(corePaintTextTransform("uppercase"),{textTransform:"uppercase"});
+  assert.deepEqual(corePaintTextIndent("2em"),{textIndent:"2em"});
+  assert.deepEqual(corePaintListStyle("decimal","inside"),{listStyleType:"decimal",listStylePosition:"inside"});
+  assert.deepEqual(corePaintBorderStyle("dashed"),{borderStyle:"dashed"});
+  assert.deepEqual(corePaintBoxSizing(),{boxSizing:"border-box"});
+  assert.deepEqual(corePaintObjectPosition("left","top"),{objectPosition:"left top"});
+  assert.deepEqual(corePaintScrollBehavior(),{scrollBehavior:"smooth"});
+  assert.deepEqual(corePaintPointerEvents("none"),{pointerEvents:"none"});
+  assert.deepEqual(corePaintUserSelect("text"),{userSelect:"text"});
+  assert.deepEqual(corePaintVisibility("hidden"),{visibility:"hidden"});
+  assert.deepEqual(corePaintZIndex(20),{zIndex:20});
+  assert.deepEqual(corePaintOutlineOffset("4px"),{outlineOffset:"4px"});
+  assert.throws(()=>corePaintFontWeight(950),e=>e.code==="CORE_WEB_INVALID_FONT_WEIGHT");
+  assert.throws(()=>corePaintBoxSizing("outer-box"),e=>e.code==="CORE_WEB_INVALID_BOX_SIZING");
+  for(const name of ["corePaintFontFamily","corePaintFontWeight","corePaintLineHeight","corePaintTextTransform","corePaintTextIndent","corePaintListStyle","corePaintBorderStyle","corePaintBoxSizing","corePaintObjectPosition","corePaintScrollBehavior","corePaintPointerEvents","corePaintUserSelect","corePaintVisibility","corePaintZIndex","corePaintOutlineOffset"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name],"function");
+});
