@@ -1,7 +1,8 @@
 # CORE Language Specification 0.1.2 (Draft)
 
 **Language:** AXT CORE  
-**Extension:** `.core`  
+**Primary extension:** `.xtcr`  
+**Legacy extension:** `.core` (backward compatibility only)  
 **Syntax:** Tag-based, XML-like  
 **Implementation status:** Lexer, structural parser, root validator, safe expression parser/evaluator, and template interpolation integration implemented.
 
