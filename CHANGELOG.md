@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.0 - Static class methods
+
+- Added static methods declared with `static="true"` on CORE class methods.
+- Static methods are available from the class namespace without constructing an instance.
+- Added sync and async runtime support, safe member validation, tests, and documentation.
+
 ## 0.32.0 - Native language constructs
 
 - Added named lambda declarations as first-class CORE function values.
