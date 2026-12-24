@@ -11,6 +11,17 @@ const PRECEDENCE = {
 };
 const FORBIDDEN_PROPERTIES = new Set(["__proto__", "prototype", "constructor"]);
 
+function readOwnDataProperty(target, key, label) {
+  if (target == null || !Object.hasOwn(Object(target), key)) {
+    throw new ReferenceError(`Unknown CORE ${label} '${key}'.`);
+  }
+  const descriptor = Object.getOwnPropertyDescriptor(Object(target), key);
+  if (!descriptor || !Object.hasOwn(descriptor, "value")) {
+    throw new TypeError("CORE does not evaluate accessor properties.");
+  }
+  return descriptor.value;
+}
+
 export class CoreExpressionError extends SyntaxError {
   constructor(message, source, offset) {
     const before = source.slice(0, offset);
@@ -168,18 +179,21 @@ export function evaluateExpression(ast, context = {}) {
     switch (node.type) {
       case "Literal": return node.value;
       case "Identifier":
-        if (Object.hasOwn(variables, node.name)) return variables[node.name];
-        throw new ReferenceError(`Unknown CORE variable '${node.name}'.`);
+        return readOwnDataProperty(variables, node.name, "variable");
       case "MemberExpression": {
         const object = evaluate(node.object);
         if (object == null) throw new TypeError(`Cannot read '${node.property}' from null or undefined.`);
         if (FORBIDDEN_PROPERTIES.has(node.property)) throw new TypeError("Forbidden property access.");
         if (!Object.hasOwn(Object(object), node.property)) return undefined;
-        return object[node.property];
+        const descriptor = Object.getOwnPropertyDescriptor(Object(object), node.property);
+        if (!descriptor || !Object.hasOwn(descriptor, "value")) {
+          throw new TypeError("CORE does not evaluate accessor properties.");
+        }
+        return descriptor.value;
       }
       case "CallExpression": {
-        const fn = functions[node.name];
-        if (typeof fn !== "function") throw new ReferenceError(`Unknown CORE function '${node.name}'.`);
+        const fn = readOwnDataProperty(functions, node.name, "function");
+        if (typeof fn !== "function") throw new TypeError(`CORE function '${node.name}' is not callable.`);
         return fn(...node.arguments.map(evaluate));
       }
       case "UnaryExpression": {
