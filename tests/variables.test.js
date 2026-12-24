@@ -25,5 +25,5 @@ test("async runtime mirrors variable semantics",async()=>{
  const result=await runAsync(source); assert.deepEqual(result.output,[9,"CORE language"]); assert.equal(result.variables.count,9);
 });
 test("typed variable updates are checked",()=>{
- assert.throws(()=>run('<core><let name="score" type="number" value="{{ 2 }}"/><update name="score" operation="append" value="x"/></core>'),e=>e.code==="CORE_TYPE_MISMATCH");
+ assert.throws(()=>run('<core><let name="score" type="number" value="{{ 2 }}"/><update name="score" operation="add" value="x"/></core>'),e=>e.code==="CORE_TYPE_MISMATCH");
 });
