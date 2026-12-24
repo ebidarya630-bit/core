@@ -194,6 +194,56 @@ export class AsyncCoreRuntime extends CoreRuntime {
       }
       env.declare(attr(node, "name"), value); return value;
     }
+    if (name === "class") {
+      const key = attr(node, "name"), baseName = attr(node, "extends");
+      if (!key || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || forbidden.includes(key)) throw new CoreRuntimeError("<class> requires a safe name.", node, "CORE_INVALID_CLASS");
+      const base = baseName ? env.get(baseName) : null;
+      if (baseName && (!base || base.__coreClass !== true)) throw new CoreRuntimeError("Base class '" + baseName + "' is not a CORE class.", node, "CORE_INVALID_BASE_CLASS");
+      const fields = kids(node).filter(child => child.name === "field"), methods = kids(node).filter(child => child.name === "method"), constructors = kids(node).filter(child => child.name === "constructor");
+      const fieldNames = fields.map(field => attr(field, "name")), methodNames = methods.map(method => attr(method, "name"));
+      if (fieldNames.some(n => !n || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(n) || [...forbidden, "__coreNamespace"].includes(n)) || new Set(fieldNames).size !== fieldNames.length) throw new CoreRuntimeError("Class fields require unique safe names.", node, "CORE_INVALID_CLASS_FIELD");
+      if (methodNames.some(n => !n || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(n) || [...forbidden, "__coreNamespace"].includes(n)) || new Set(methodNames).size !== methodNames.length) throw new CoreRuntimeError("Class methods require unique safe names.", node, "CORE_INVALID_CLASS_METHOD");
+      if (constructors.length > 1) throw new CoreRuntimeError("A class can declare only one constructor.", node, "CORE_DUPLICATE_CONSTRUCTOR");
+      env.declare(key, { __coreClass: true, name: key, base, fields, methods, constructor: constructors[0] ?? null, closure: env }, true);
+      return;
+    }
+    if (name === "new") {
+      const className = attr(node, "class"), instanceName = attr(node, "name"), klass = env.get(className);
+      if (!klass || klass.__coreClass !== true || !instanceName) throw new CoreRuntimeError("<new> requires a declared class and an instance name.", node, "CORE_INVALID_INSTANCE");
+      const lineage = []; for (let current = klass; current; current = current.base) lineage.unshift(current);
+      const instance = Object.create(null);
+      for (const current of lineage) {
+        for (const field of current.fields) instance[attr(field, "name")] = await this.valueAsync(attr(field, "value"), current.closure, field);
+        for (const method of current.methods) {
+          const methodName = attr(method, "name"), params = kids(method).filter(child => child.name === "param"), names = params.map(param => attr(param, "name"));
+          if (names.some(n => !n || ["self", ...forbidden].includes(n)) || new Set(names).size !== names.length) throw new CoreRuntimeError("Method parameters must be unique safe names and cannot use self.", method, "CORE_INVALID_METHOD_PARAMETER");
+          const closure = new AsyncEnvironment(current.closure); closure.declare("self", instance, true);
+          instance[methodName] = { __coreFunction: true, params: names, paramTypes: params.map(param => attr(param, "type") === undefined ? null : parseCoreType(attr(param, "type"))), returnType: attr(method, "returnType") === undefined ? null : parseCoreType(attr(method, "returnType")), body: method.children, closure, async: true };
+        }
+        if (current.constructor) {
+          const ctor = current.constructor, params = kids(ctor).filter(child => child.name === "param"), names = params.map(param => attr(param, "name"));
+          if (names.some(n => !n || ["self", ...forbidden].includes(n)) || new Set(names).size !== names.length) throw new CoreRuntimeError("Constructor parameters must be unique safe names and cannot use self.", ctor, "CORE_INVALID_CONSTRUCTOR_PARAMETER");
+          const closure = new AsyncEnvironment(current.closure); closure.declare("self", instance, true);
+          Object.defineProperty(instance, "__coreConstructor", { value: { __coreFunction: true, params: names, paramTypes: params.map(param => attr(param, "type") === undefined ? null : parseCoreType(attr(param, "type"))), body: ctor.children, closure, async: true }, configurable: true });
+        }
+      }
+      Object.defineProperty(instance, "__coreNamespace", { value: true, enumerable: false });
+      const args = []; for (const arg of kids(node).filter(child => child.name === "arg")) args.push(await this.valueAsync(attr(arg, "value"), env, arg));
+      const constructor = Object.getOwnPropertyDescriptor(instance, "__coreConstructor")?.value;
+      if (constructor) await this.invokeAsync(constructor, args);
+      else if (args.length) throw new CoreRuntimeError("This class has no constructor accepting arguments.", node, "CORE_CONSTRUCTOR_ARGUMENTS");
+      env.declare(instanceName, instance);
+      return instance;
+    }
+    if (name === "set-property") {
+      const objectName = attr(node, "object"), property = attr(node, "name"), target = env.get(objectName);
+      if (!target || typeof target !== "object" || Array.isArray(target) || !Object.hasOwn(target, "__coreNamespace") ||
+          !property || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(property) || [...forbidden, "__coreNamespace", "__coreConstructor"].includes(property)) throw new CoreRuntimeError("<set-property> requires an instance and a safe property name.", node, "CORE_INVALID_PROPERTY");
+      const descriptor = Object.getOwnPropertyDescriptor(target, property);
+      if (!descriptor || descriptor.value?.__coreFunction === true) throw new CoreRuntimeError("Only existing instance fields can be changed.", node, "CORE_UNKNOWN_PROPERTY");
+      target[property] = await this.valueAsync(attr(node, "value"), env, node);
+      return target[property];
+    }
     if (name === "function") {
       const key = attr(node, "name"), params = kids(node).filter(child => child.name === "param");
       const names = params.map(param => attr(param, "name"));
