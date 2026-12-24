@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.17.0**
+- Current development version: **0.19.0**
 
 ## Embedded language blocks
 
@@ -269,6 +269,18 @@ const lock = resolveCorePackages(app, packageRegistry);
 The resolver selects the highest compatible stable version from each supplied package list, follows transitive dependencies, and returns deterministic lock data containing exact selected versions. Missing packages, incompatible constraints, dependency cycles, unsafe accessor-backed input, and oversized graphs produce stable `CorePackageError` codes. When two dependency paths require incompatible versions of the same package, resolution fails explicitly rather than silently choosing one.
 
 This release resolves package metadata only. It does not download code, run install scripts, access the network, or automatically execute package contents. Registry transport and package execution remain explicit host responsibilities.
+
+## CLI and interactive REPL (0.19.0)
+
+CORE includes a Node.js command-line interface. Install the package, then use `core run app.core` to execute a file, `core check app.core` to parse and validate without running it, `core format app.core` to print formatted source (add `--write` to update the file), and `core package check core.package.json` to validate a package manifest. Run `core repl` for an interactive session, `core --help` for commands, and `core --version` for the installed version. The CLI requires Node.js 20 or newer. It reads files only when a CLI command explicitly requests a file; CORE programs still receive no ambient filesystem or network access.
+
+```sh
+npm install -g @axt/core
+core run examples/hello.core
+core check examples/hello.core
+core format examples/hello.core --write
+core repl
+```
 
 ## Public APIs
 
