@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.31.0 - Native data, byte, and lazy iterator expansion
+
+- Added runtime value inspection and strict primitive conversions.
+- Added non-mutating array operations and safe dictionary construction/update helpers.
+- Added byte-array, hexadecimal, Base64, and UTF-8 conversion utilities.
+- Added stateful lazy range, take, enumerate, and zip iterators with bounded collection.
+- Added tests and documented the remaining distinction between lazy iterators and language-level generators.
+
+
 ## 0.30.0 - Native finally blocks
 
 - Added sibling `<finally>` blocks after optional `<catch>` blocks.
