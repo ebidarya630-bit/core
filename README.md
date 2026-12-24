@@ -7,7 +7,7 @@
 - Official extension: `.xtcr` (legacy `.core` files remain supported)
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.52.0**
+- Current development version: **0.53.0**
 
 ## GitHub Linguist recognition
 
@@ -449,3 +449,8 @@ CORE 0.51 adds validated typography, text transformation, list and border styles
 ### CORE-native structured tables and semantic text (0.52.0)
 
 CORE 0.52 adds table cells, scoped header cells, captions, head/body/foot sections, complete data-table composition, and semantic text elements for abbreviations, keyboard input, sample output, variables, ruby annotations, word breaks, and line breaks.
+
+
+### CORE-native grid and flex layout controls (0.53.0)
+
+CORE 0.53 adds validated flex sizing/order/alignment, grid auto tracks and named template areas, and combined place-items/place-content controls.
