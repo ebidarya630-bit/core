@@ -1,0 +1,51 @@
+<core>
+  <html>
+    <main class="card">
+      <h1 id="title">Hello from CORE!</h1>
+      <p>HTML, CSS, and JavaScript are running in the browser.</p>
+      <button id="action">Click me</button>
+    </main>
+  </html>
+
+  <css>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #101114;
+      color: #f5f5f5;
+      font-family: system-ui, sans-serif;
+    }
+
+    .card {
+      width: min(90vw, 520px);
+      padding: 2rem;
+      border: 1px solid #08FFC8;
+      border-radius: 1.25rem;
+      background: #1b1c20;
+      text-align: center;
+    }
+
+    h1 { color: #08FFC8; }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: .8rem 1.2rem;
+      background: #08FFC8;
+      color: #101114;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </css>
+
+  <javascript>
+    const button = document.getElementById("action");
+    const title = document.getElementById("title");
+
+    button.addEventListener("click", () => {
+      title.textContent = "CORE WORKS!";
+      button.textContent = "Clicked!";
+    });
+  </javascript>
+</core>
