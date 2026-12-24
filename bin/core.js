@@ -74,7 +74,7 @@ function printValue(value) {
 
 async function readCoreFile(file) {
   if (!file || file.startsWith("-")) throw new Error("Please provide a .core file path.");
-  if (!/\\.(?:xtcr|core)$/i.test(file)) throw new Error("CORE source files must use the .xtcr extension (legacy .core is also supported).");
+  if (!/\.(?:xtcr|core)$/i.test(file)) throw new Error("CORE source files must use the .xtcr extension (legacy .core is also supported).");
   return readFile(file, "utf8");
 }
 

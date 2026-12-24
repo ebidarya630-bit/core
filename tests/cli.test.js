@@ -15,7 +15,7 @@ const runCli = (args, input) => spawnSync(process.execPath, [cli, ...args], {
 test("shows CLI help and version", () => {
   const help = runCli(["--help"]);
   assert.equal(help.status, 0);
-  assert.match(help.stdout, /core run <file\.core>/);
+  assert.match(help.stdout, /core run <file\.xtcr>/);
   const version = runCli(["--version"]);
   assert.equal(version.status, 0);
   assert.match(version.stdout.trim(), /^0\.21\.0$/);
