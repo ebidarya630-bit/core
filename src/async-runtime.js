@@ -207,7 +207,8 @@ export class AsyncCoreRuntime extends CoreRuntime {
       const error = new CoreRuntimeError(message, node, "CORE_USER_THROW"); error.value = value; throw error;
     }
     if (name === "if") {
-      const branch = kids(node).find(child => child.name === (await this.valueAsync(attr(node, "test"), env, node) ? "then" : "else"));
+      const branchName = await this.valueAsync(attr(node, "test"), env, node) ? "then" : "else";
+      const branch = kids(node).find(child => child.name === branchName);
       return branch ? this.executeChildrenAsync(branch.children, this.child(env)) : undefined;
     }
     if (name === "switch") {
