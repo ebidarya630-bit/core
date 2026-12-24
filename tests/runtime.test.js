@@ -23,13 +23,13 @@ test("uses lexical scopes in array loops", () => {
 
 test("executes if and else branches", () => {
   const yes = run('<core><let name="answer" value="{{ 0 }}"/><if test="{{ 5 > 3 }}"><then><set name="answer" value="{{ 1 }}"/></then><else><set name="answer" value="{{ 2 }}"/></else></if></core>');
-  const no = run('<core><let name="answer" value="0"/><if test="{{ false }}"><then><set name="answer" value="1"/></then><else><set name="answer" value="2"/></else></if></core>');
+  const no = run('<core><let name="answer" value="{{ 0 }}"/><if test="{{ false }}"><then><set name="answer" value="{{ 1 }}"/></then><else><set name="answer" value="{{ 2 }}"/></else></if></core>');
   assert.equal(yes.variables.answer, 1);
   assert.equal(no.variables.answer, 2);
 });
 
 test("supports bounded repeat with a local index", () => {
-  const result = run('<core><let name="total" value="0"/><repeat count="{{ 3 }}"><set name="total" value="{{ total + index + 1 }}"/></repeat></core>');
+  const result = run('<core><let name="total" value="{{ 0 }}"/><repeat count="{{ 3 }}"><set name="total" value="{{ total + index + 1 }}"/></repeat></core>');
   assert.equal(result.variables.total, 6);
 });
 
