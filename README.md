@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.5.0**
+- Current development version: **0.6.0**
 
 ## Embedded language blocks
 
@@ -57,12 +57,12 @@ def hello():
 </core>
 ```
 
-The built-in registry currently includes JSON. Other languages are preserved unless a formatter is registered for them. Integrations can register language formatters with `registerMciFormatter("python", formatter)`. MCI returns `{ code, formatted, skipped }`, so unsupported or invalid blocks are reported instead of silently rewritten.
+The built-in Prettier-powered registry formats HTML, CSS, JavaScript, JSX, TypeScript, TSX, JSON, YAML, Markdown, and GraphQL. Python, Rust, Java, and other languages remain unchanged until a dedicated formatter is registered with `registerMciFormatter(language, formatter)`. MCI returns `{ code, formatted, skipped }`, so unsupported or invalid blocks are reported instead of silently rewritten. `formatMci` is asynchronous and must be awaited.
 
 ```js
 import { formatMci, registerMciFormatter } from "@axt/core";
 
-const result = formatMci(source);
+const result = await formatMci(source);
 console.log(result.code);
 console.log(result.skipped);
 ```
@@ -110,11 +110,11 @@ Requires Node.js 20 or newer. Run `npm test` and `npm run check`.
 1. **0.1.x** Lexer, parser, AST, validation, expressions, templates
 2. **0.2** Initial interpreter for logic tags
 3. **0.3** Embedded-language source blocks and interoperability foundation
-4. **0.5** MCI multi-language formatting foundation
-5. **0.6** Design schema, DOM rendering, and CSS generation
-6. **0.7** Events, state, and browser bridges
-7. **0.8** Multi-file projects and module resolution
-8. **0.9** Package format, dependency management, and animation
+4. **0.6** Prettier-powered MCI formatting for web and data languages
+5. **0.7** Design schema, DOM rendering, and CSS generation
+6. **0.8** Events, state, and browser bridges
+7. **0.9** Multi-file projects and module resolution
+8. **0.10** Package format, dependency management, and animation
 9. **1.0** CLI, diagnostics, and developer tooling
 
 
