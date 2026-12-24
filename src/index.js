@@ -30,3 +30,4 @@ export { parseCorePackage, satisfiesCoreVersion, resolveCorePackages } from "./p
 export { evaluateExpressionAsync } from "./expression.js";
 export { evaluateTemplateAsync } from "./template.js";
 export { AsyncCoreRuntime, runAsync } from "./async-runtime.js";
+export { CoreWebError, compileWeb, renderWeb } from "./web-runtime.js";
