@@ -7,23 +7,62 @@ import * as typescript from "prettier/plugins/typescript";
 import * as yaml from "prettier/plugins/yaml";
 import * as markdown from "prettier/plugins/markdown";
 import * as graphql from "prettier/plugins/graphql";
+import * as php from "@prettier/plugin-php";
+import * as xml from "@prettier/plugin-xml";
+import * as java from "prettier-plugin-java";
+import * as rust from "prettier-plugin-rust";
+import * as shell from "prettier-plugin-sh";
+import * as solidity from "prettier-plugin-solidity";
+import * as sql from "prettier-plugin-sql";
+import * as svelte from "prettier-plugin-svelte";
+import * as toml from "prettier-plugin-toml";
 
-const plugins = [babel, estree, html, postcss, typescript, yaml, markdown, graphql];
+const plugins = [
+  babel, estree, html, postcss, typescript, yaml, markdown, graphql,
+  php, xml, java, rust, shell, solidity, sql, svelte, toml
+];
 
 const parserByLanguage = Object.freeze({
-  html: "html", css: "css", javascript: "babel", jsx: "babel",
-  typescript: "typescript", tsx: "typescript", json: "json",
-  yaml: "yaml", markdown: "markdown", graphql: "graphql"
+  html: "html",
+  angular: "angular",
+  vue: "vue",
+  css: "css",
+  less: "less",
+  scss: "scss",
+  javascript: "babel",
+  jsx: "babel",
+  flow: "flow",
+  typescript: "typescript",
+  tsx: "typescript",
+  json: "json",
+  json5: "json5",
+  jsonc: "jsonc",
+  yaml: "yaml",
+  markdown: "markdown",
+  mdx: "mdx",
+  graphql: "graphql",
+  php: "php",
+  xml: "xml",
+  java: "java",
+  rust: "rust",
+  bash: "sh",
+  dockerfile: "dockerfile",
+  properties: "properties",
+  solidity: "solidity",
+  sql: "sql",
+  svelte: "svelte",
+  toml: "toml"
 });
 
 export const prettierLanguages = Object.freeze(Object.keys(parserByLanguage));
 
-/** Format an embedded source block with Prettier 3 standalone. */
+/** Format an embedded source block using Prettier and installed language plugins. */
 export async function formatWithPrettier(language, source, options = {}) {
   const parser = parserByLanguage[language];
   if (!parser) throw new RangeError("No built-in Prettier parser for " + language + ".");
   return prettier.format(source, {
-    parser, plugins,
+    parser,
+    plugins,
     tabWidth: options.tabWidth ?? options.indent ?? 2,
     useTabs: options.useTabs ?? false,
     printWidth: options.printWidth ?? 100,
