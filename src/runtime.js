@@ -289,14 +289,22 @@ export class CoreRuntime {
       const node = nodes[index];
       if (node.type !== "Element") continue;
       if (node.name === "try") {
-        const siblingCatch = nodes[index + 1]?.type === "Element" && nodes[index + 1].name === "catch"
-          ? nodes[index + 1] : null;
-        const finallyIndex = index + (siblingCatch ? 2 : 1);
-        const finallyNode = nodes[finallyIndex]?.type === "Element" && nodes[finallyIndex].name === "finally"
-          ? nodes[finallyIndex] : null;
+        const nextElementIndex = from => {
+          let cursor = from;
+          while (cursor < nodes.length) {
+            const candidate = nodes[cursor];
+            if (candidate.type === "Comment" || (candidate.type === "Text" && !candidate.value.trim())) { cursor++; continue; }
+            return candidate.type === "Element" ? cursor : -1;
+          }
+          return -1;
+        };
+        const catchIndex = nextElementIndex(index + 1);
+        const siblingCatch = catchIndex >= 0 && nodes[catchIndex].name === "catch" ? nodes[catchIndex] : null;
+        const finallyIndex = nextElementIndex(siblingCatch ? catchIndex + 1 : index + 1);
+        const finallyNode = finallyIndex >= 0 && nodes[finallyIndex].name === "finally" ? nodes[finallyIndex] : null;
         last = this.executeTry(node, env, siblingCatch, finallyNode);
-        if (siblingCatch) index++;
-        if (finallyNode) index++;
+        if (siblingCatch) index = catchIndex;
+        if (finallyNode) index = finallyIndex;
       } else {
         last = this.execute(node, env);
       }
