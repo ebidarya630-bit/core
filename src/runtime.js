@@ -213,7 +213,7 @@ export class CoreRuntime {
         this.tick(node);
         last = this.executeLoopChildren(node.children, new Environment(env));
         if (last?.__coreReturn === true) return last;
-        if (last?.__coreBreak === true) break;
+        if (last?.__coreBreak === true) { last = undefined; break; }
         if (last?.__coreContinue === true) { last = undefined; continue; }
       }
       return last;
