@@ -135,6 +135,7 @@ export class CoreRuntime {
     this.steps = 0;
     this.output = [];
     this.callDepth = 0;
+    this.callStack = [];
     this.loopDepth = 0;
     this.exportNames = new Set();
   }
@@ -149,6 +150,7 @@ export class CoreRuntime {
     this.steps = 0;
     this.output = [];
     this.callDepth = 0;
+    this.callStack = [];
     this.loopDepth = 0;
     this.exportNames = new Set();
     this.executeChildren(root.children, env);
@@ -690,14 +692,14 @@ export class CoreRuntime {
         try { return parseCoreType(attr(node, "returnType")); }
         catch (error) { throw new CoreRuntimeError(error.message, node, "CORE_INVALID_TYPE"); }
       })();
-      let callable = { __coreFunction: true, params, paramTypes, returnType, body: node.children, closure: env };
+      let callable = { __coreFunction: true, name: key, params, paramTypes, returnType, body: node.children, closure: env };
       const decoratorName = attr(node, "decorator");
       if (decoratorName !== undefined) {
         const decorator = env.get(decoratorName);
         if (!decorator || decorator.__coreFunction !== true || decorator.params.length !== params.length + 1) {
           throw new CoreRuntimeError("Decorator '" + decoratorName + "' must be a CORE function accepting the original function followed by every target parameter.", node, "CORE_INVALID_DECORATOR");
         }
-        callable = { __coreFunction: true, __coreDecorated: true, params, paramTypes, returnType, original: callable, decorator };
+        callable = { __coreFunction: true, name: key, __coreDecorated: true, params, paramTypes, returnType, original: callable, decorator };
       }
       env.declare(key, callable, true);
       return;
@@ -818,6 +820,8 @@ export class CoreRuntime {
     this.callDepth++;
     const previousLoopDepth = this.loopDepth;
     this.loopDepth = 0;
+    const frame = fn.name ?? "<anonymous>";
+    this.callStack.push(frame);
     try {
       const result = this.executeChildren(fn.body, scope);
       const value = result?.__coreReturn === true ? result.value : undefined;
@@ -826,7 +830,17 @@ export class CoreRuntime {
         catch (error) { throw new CoreRuntimeError(error.message, null, "CORE_TYPE_MISMATCH"); }
       }
       return value;
+    } catch (error) {
+      if (error && (typeof error === "object" || typeof error === "function") && !Object.hasOwn(error, "coreTrace")) {
+        const trace = [...this.callStack];
+        try {
+          Object.defineProperty(error, "coreTrace", { value: trace, enumerable: true, configurable: true });
+          Object.defineProperty(error, "coreStack", { value: trace.slice().reverse().map(name => "  at " + name + " (CORE)").join("\\n"), enumerable: true, configurable: true });
+        } catch { /* Preserve the original thrown value if it is immutable. */ }
+      }
+      throw error;
     } finally {
+      this.callStack.pop();
       this.loopDepth = previousLoopDepth;
       this.callDepth--;
     }
