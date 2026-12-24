@@ -5,11 +5,11 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.1.1**
+- Current development version: **0.1.2**
 
 ## Project status
 
-CORE 0.1.1 includes a source-located lexer, structural parser, AST, root validator, and a standalone safe expression parser/evaluator. Expressions are not yet integrated into element attributes or text rendering. The project does **not** yet render UI or compile to HTML/CSS/JavaScript.
+CORE 0.1.1 includes a source-located lexer, structural parser, AST, root validator, and a standalone safe expression parser/evaluator. Text nodes and attribute values now retain parsed interpolation templates in the AST; the browser rendering/runtime bridge is still not implemented. The project does **not** yet render UI or compile to HTML/CSS/JavaScript.
 
 Implemented APIs:
 - `tokenize(source)`
@@ -18,6 +18,8 @@ Implemented APIs:
 - `analyze(source)`
 - `parseExpression(source)`
 - `evaluateExpression(ast, context)`
+- `parseTemplate(source)`
+- `evaluateTemplate(template, context)
 
 The expression evaluator uses an explicit variable/function context and does not use JavaScript `eval()` or `Function()`.
 
@@ -33,7 +35,7 @@ The expression evaluator uses an explicit variable/function context and does not
 │   └── index.js
 ├── tests/
 │   ├── core.test.js
-│   └── expression.test.js
+│   ├── expression.test.js\n│   ├── template.test.js\n│   └── integration.test.js
 ├── examples/
 │   ├── hello.core
 │   └── expressions.core
@@ -76,7 +78,7 @@ npm run check
 ## Roadmap
 
 1. **0.1.x** Lexer, parser, AST, structural validation, expression foundation
-2. **0.2** Integrate expressions and implement declarations, scopes, and control-flow semantics
+2. **0.2** Implement declarations, scopes, functions, and control-flow semantics
 3. **0.3** Design schema, DOM rendering, and CSS generation
 4. **0.4** Events, state, and HTML/CSS/JavaScript interoperability
 5. **0.5** Multi-file projects and module resolution
