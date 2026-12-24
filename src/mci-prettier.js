@@ -14,13 +14,14 @@ import * as shell from "prettier-plugin-sh";
 import * as solidity from "prettier-plugin-solidity";
 import * as sql from "prettier-plugin-sql";
 import * as svelte from "prettier-plugin-svelte";
+import * as properties from "prettier-plugin-properties";
 import * as toml from "prettier-plugin-toml";
 
 // Some third-party plugins expose their Prettier plugin object as a default export.
 const unwrapPlugin = plugin => plugin.default ?? plugin;
 const plugins = [
   babel, estree, html, postcss, typescript, yaml, markdown, graphql,
-  php, xml, java, shell, solidity, sql, svelte, toml
+  php, xml, java, shell, solidity, sql, svelte, toml, properties
 ].map(unwrapPlugin);
 
 const parserByLanguage = Object.freeze({
