@@ -5,6 +5,7 @@
 
 const NAME_START = /[A-Za-z_]/;
 const NAME_PART = /[A-Za-z0-9_-]/;
+const FOREIGN_LANGUAGES = new Set("html css javascript js typescript ts jsx tsx python py java kotlin swift go rust c cpp csharp cs php ruby rb sql bash sh shell powershell ps1 lua perl r scala dart elixir haskell objectivec objc assembly asm solidity graphql json yaml yml toml xml markdown md dockerfile".split(" "));
 
 export class CoreSyntaxError extends SyntaxError {
   constructor(message, source, offset) {
@@ -114,6 +115,17 @@ export function tokenize(source) {
     if (i > source.length || source[i - 1] !== ">") {
       fail(`Unterminated opening tag <${name}>.`, start);
     }
+    if (!selfClosing && FOREIGN_LANGUAGES.has(name.toLowerCase())) {
+      const closingTag = new RegExp("</" + name + "\\s*>", "i");
+      const remainder = source.slice(i);
+      const closingMatch = closingTag.exec(remainder);
+      if (!closingMatch) fail("Unclosed embedded-language block <" + name + ">.", start);
+      const content = remainder.slice(0, closingMatch.index);
+      i += closingMatch.index + closingMatch[0].length;
+      push("foreignBlock", name, start, { attributes, content });
+      continue;
+    }
+
     push("openTag", name, start, { attributes, selfClosing });
   }
 
