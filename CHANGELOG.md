@@ -1,4 +1,4 @@
-## 0.45.0 - CORE native controls, data structures, and design vocabulary
+## 0.55.0 - Modern CSS authoring\n\n- Added typed CSS custom-property registration through `corePaintProperty`.\n- Added scoped CSS blocks with `corePaintScope` and entry-state rules with `corePaintStartingStyle`.\n- Added regression coverage for grammar, property-name, and structured-rule validation.\n\n## 0.45.0 - CORE native controls, data structures, and design vocabulary
 
 - Added 15 semantic builders for video/audio, dialog, search, data lists, output, fieldsets, option groups, structured tables, column groups, and safe SVG primitives.
 - Added 18 visual design builders for color, backgrounds, spacing, grid placement, flex flow, alignment, image fitting, typography, text behavior, transforms, and reduced-motion preferences.
