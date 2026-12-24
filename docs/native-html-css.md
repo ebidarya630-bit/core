@@ -53,3 +53,12 @@ CORE 0.43 adds a distinct semantic web vocabulary. These names are CORE built-in
 - Visual composition: `corePaintClamp`, `corePaintMin`, `corePaintMax`, `corePaintShadow`, `corePaintBorder`, `corePaintSpace`, `corePaintTransform`, `corePaintAnimation`, `corePaintColumns`, `corePaintRatio`, `corePaintFilter`, `corePaintOutline`, and `corePaintSize`.
 
 The new vocabulary is registered in the CORE expression runtime and exported from the package entry point. Values and child nodes pass through CORE validation before serialization. Direct declarative XTCR syntax and the user's `imp(...)` import header remain separate compiler/runtime work; they are not claimed as implemented by this API batch.
+
+## CORE 0.44: semantic media and layout vocabulary
+
+This batch adds 25 CORE-native builders:
+
+- Content/media: `coreWebPicture`, `coreWebTrack`, `coreWebMeter`, `coreWebTime`, `coreWebMark`, `coreWebSmall`, `coreWebSubscript`, `coreWebSuperscript`, `coreWebListItem`, `coreWebDefinitionList`, and `coreWebAddress`.
+- Layout and visual behavior: `corePaintPosition`, `corePaintDisplay`, `corePaintRadius`, `corePaintOpacity`, `corePaintDepth`, `corePaintOverflow`, `corePaintCursor`, `corePaintTypography`, `corePaintLineClamp`, `corePaintGridArea`, `corePaintFlexItem`, `corePaintBackdrop`, `corePaintResponsive`, `corePaintTransition`, and `corePaintLayer`.
+
+The builders validate domain-specific options and return immutable CORE nodes, CSS declaration sets, or responsive rule output. They are registered in the native authoring registry and exported through the package entry point.
