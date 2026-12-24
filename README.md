@@ -479,3 +479,8 @@ CORE 0.57 expands layout containment, scroll behavior, OpenType and variable-fon
 ### CORE-native web authoring expansion (0.58.0)
 
 CORE 0.58 adds 24 CSS authoring controls covering scroll snapping, text decoration, masks, multi-column layout, fragmentation, scrollbars, writing modes, and text rendering. It also adds six HTML builders for inline semantics, no-script fallbacks, and line-control elements. All new APIs are registered, exported, documented, and covered by regression tests.
+
+
+### CORE web authoring expansion (0.59.0)
+
+The 0.59 release adds 26 CSS controls for advanced typography, bidirectional text, font variants, hyphenation, and multi-column layout, plus 13 HTML builders for definition lists, figures, accessible embedded content, object parameters, and explicit heading levels. The APIs are registered in the CORE web expression registry and covered by tests.
