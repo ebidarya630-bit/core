@@ -57,6 +57,28 @@ test("validates runtime resource limits", () => {
   assert.throws(() => new CoreRuntime({ maxCallDepth: -1 }), /maxCallDepth/);
 });
 
+
+test("break exits the nearest loop", () => {
+  const result = run('<core><let name="count" value="{{ 0 }}"/><while test="{{ count < 10 }}"><set name="count" value="{{ count + 1 }}"/><if test="{{ count == 3 }}"><then><break/></then></if></while></core>');
+  assert.equal(result.variables.count, 3);
+});
+
+test("continue skips the rest of the current iteration", () => {
+  const result = run('<core><let name="total" value="{{ 0 }}"/><array name="values"><item value="{{ 1 }}"/><item value="{{ 2 }}"/><item value="{{ 3 }}"/><item value="{{ 4 }}"/></array><for each="value" in="{{ values }}"><if test="{{ value == 2 }}"><then><continue/></then></if><set name="total" value="{{ total + value }}"/></for></core>');
+  assert.equal(result.variables.total, 8);
+});
+
+test("break affects only the innermost repeat loop", () => {
+  const result = run('<core><let name="total" value="{{ 0 }}"/><repeat count="{{ 3 }}"><repeat count="{{ 5 }}"><set name="total" value="{{ total + 1 }}"/><break/></repeat></repeat></core>');
+  assert.equal(result.variables.total, 3);
+});
+
+test("rejects loop control outside loops and inside called functions", () => {
+  assert.throws(() => run("<core><break/></core>"), error => error.code === "CORE_LOOP_CONTROL_OUTSIDE_LOOP");
+  const source = '<core><function name="stop"><break/></function><repeat count="{{ 1 }}"><call name="stop"/></repeat></core>';
+  assert.throws(() => run(source), error => error.code === "CORE_LOOP_CONTROL_OUTSIDE_LOOP");
+});
+
 test("supports bounded repeat with a local index", () => {
   const result = run('<core><let name="total" value="{{ 0 }}"/><repeat count="{{ 3 }}"><set name="total" value="{{ total + index + 1 }}"/></repeat></core>');
   assert.equal(result.variables.total, 6);
