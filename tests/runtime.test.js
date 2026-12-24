@@ -9,14 +9,14 @@ test("declares mutable and constant variables", () => {
 });
 
 test("supports arrays and safe object properties", () => {
-  const result = run('<core><array name="scores"><item value="10"/><item value="20"/></array><object name="user"><property name="name" value="Ava"/><property name="score" value="20"/></object></core>');
+  const result = run('<core><array name="scores"><item value="{{ 10 }}"/><item value="{{ 20 }}"/></array><object name="user"><property name="name" value="Ava"/><property name="score" value="{{ 20 }}"/></object></core>');
   assert.deepEqual(result.variables.scores, [10, 20]);
   assert.equal(result.variables.user.name, "Ava");
   assert.equal(result.variables.user.score, 20);
 });
 
 test("uses lexical scopes in array loops", () => {
-  const result = run('<core><let name="total" value="0"/><array name="values"><item value="1"/><item value="2"/><item value="3"/></array><for each="value" in="{{ values }}"><set name="total" value="{{ total + value }}"/></for></core>');
+  const result = run('<core><let name="total" value="{{ 0 }}"/><array name="values"><item value="{{ 1 }}"/><item value="{{ 2 }}"/><item value="{{ 3 }}"/></array><for each="value" in="{{ values }}"><set name="total" value="{{ total + value }}"/></for></core>');
   assert.equal(result.variables.total, 6);
   assert.equal(Object.hasOwn(result.variables, "value"), false);
 });
@@ -29,12 +29,12 @@ test("executes if and else branches", () => {
 });
 
 test("supports bounded repeat with a local index", () => {
-  const result = run('<core><let name="total" value="0"/><repeat count="3"><set name="total" value="{{ total + index + 1 }}"/></repeat></core>');
+  const result = run('<core><let name="total" value="0"/><repeat count="{{ 3 }}"><set name="total" value="{{ total + index + 1 }}"/></repeat></core>');
   assert.equal(result.variables.total, 6);
 });
 
 test("defines and calls functions with return values", () => {
-  const result = run('<core><function name="add"><param name="a"/><param name="b"/><return value="{{ a + b }}"/></function><call name="add" result="answer"><arg value="20"/><arg value="22"/></call></core>');
+  const result = run('<core><function name="add"><param name="a"/><param name="b"/><return value="{{ a + b }}"/></function><call name="add" result="answer"><arg value="{{ 20 }}"/><arg value="{{ 22 }}"/></call></core>');
   assert.equal(result.variables.answer, 42);
 });
 
