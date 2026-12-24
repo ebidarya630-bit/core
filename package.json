@@ -34,7 +34,6 @@
     "@scalar/swift-fmt": "^0.3.1",
     "@wasm-fmt/gofmt": "^0.7.3",
     "@wasm-fmt/clang-format": "^23.1.1",
-    "@wasm-fmt/dart_fmt": "^0.4.0",
     "prettier-plugin-java": "^2.12.0",
     "prettier-plugin-sh": "^0.20.2",
     "prettier-plugin-sql": "^0.20.0",
