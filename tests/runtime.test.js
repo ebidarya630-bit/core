@@ -152,3 +152,17 @@ test("nested try blocks handle errors at the nearest catch", () => {
   const result = run('<core><try><try><throw value="inner"/></try><catch name="innerError"><emit value="inner caught"/></catch><throw value="outer"/></try><catch name="outerError"><emit value="outer caught"/></catch></core>');
   assert.deepEqual(result.output, ["inner caught", "outer caught"]);
 });
+
+
+test("exposes the standard string library inside CORE expressions", () => {
+  const result = run('<core><let name="message" value="{{ strUpper(strTrim(\'  hello core  \')) }}"/><emit value="{{ strLength(message) }}"/><emit value="{{ strReplace(message, \'CORE\', \'WORLD\') }}"/></core>');
+  assert.deepEqual(result.output, [9, "HELLO WORLD"]);
+});
+
+test("string functions are available inside imported modules too", async () => {
+  const { runModules } = await import("../src/runtime.js");
+  const result = await runModules('<core><import src="text" as="text"/><emit value="{{ text.result }}"/></core>', {
+    resolveModule: async () => '<core><let name="result" value="{{ strUpper(\'core\') }}"/><export name="result"/></core>'
+  });
+  assert.deepEqual(result.output, ["CORE"]);
+});
