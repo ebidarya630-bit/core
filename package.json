@@ -1,6 +1,6 @@
 {
   "name": "@axt/core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The AXT CORE tag-based language for building web interfaces.",
   "type": "module",
   "main": "./src/index.js",
