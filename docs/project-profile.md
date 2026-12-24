@@ -10,7 +10,7 @@
 | Short name | **CORE** |
 | Creator / organization | **AXT** |
 | Category | Tag-based programming language |
-| Primary file extension | `.xtcr` |
+| Primary file extension | `.xtcr` |\n| Default website entry file | `axtcore.xtcr` |
 | Legacy file extension | `.core` (backward compatibility in the editor) |
 | Root element | `<core> ... </core>` |
 | TextMate scope | `source.core` |
@@ -48,7 +48,7 @@ CORE aims to provide one structured language environment for:
 
 The repository contains a JavaScript implementation with a parser, runtime, CLI tooling, formatting support, and a browser web-runtime bridge.
 
-The browser bridge currently compiles CORE documents containing HTML, CSS, and JavaScript blocks into a document and can render it in a sandboxed iframe. Other recognized embedded languages can be preserved as source blocks, but are **not automatically executed** by that browser bridge. TypeScript is recognized by the parser, but its web compilation requires a TypeScript compiler bridge.
+The browser bridge currently compiles CORE documents containing HTML, CSS, and JavaScript blocks into a document and can render it in a sandboxed iframe. The repository's default website entry point is `axtcore.xtcr`; a GitHub Actions workflow compiles it into static HTML for GitHub Pages. Other recognized embedded languages can be preserved as source blocks, but are **not automatically executed** by that browser bridge. TypeScript is recognized by the parser, but its web compilation requires a TypeScript compiler bridge.
 
 See the [README](../README.md) and [language specification](language-spec-0.1.md) for the current implementation details and limitations.
 
@@ -74,7 +74,7 @@ The project will only submit an upstream Linguist contribution when its publishe
 
 - [Main repository](https://github.com/ebidarya630-bit/core)
 - [Quick overview and implementation details](../README.md)
-- [Language specification](language-spec-0.1.md)
+- [Language specification](language-spec-0.1.md)\n- [Build and publish a GitHub Pages website](github-pages.md)
 - [File extension migration](file-extension-migration.md)
 - [VS Code extension](../vscode-extension/README.md)
 - [Linguist readiness checklist](github-linguist-readiness.md)
