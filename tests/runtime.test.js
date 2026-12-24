@@ -47,5 +47,5 @@ test("supports host functions and emit output", () => {
 test("rejects constant assignment, bad calls and excessive execution", () => {
   assert.throws(() => run('<core><const name="x" value="1"/><set name="x" value="2"/></core>'), /constant/);
   assert.throws(() => run('<core><function name="f"><param name="x"/></function><call name="f"/></core>'), /expected 1 arguments/);
-  assert.throws(() => new CoreRuntime({ maxSteps: 2 }).evaluate('<core><repeat count="10"/></core>'), /step limit/);
+  assert.throws(() => new CoreRuntime({ maxSteps: 2 }).evaluate('<core><repeat count="{{ 10 }}"/></core>'), /step limit/);
 });
