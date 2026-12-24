@@ -28,6 +28,16 @@ const text = (value, label) => {
   if (typeof value !== "string") throw new TypeError(label + " expects a string.");
   return value;
 };
+const iteratorNext = (iterator, label) => {
+  if (!iterator || (typeof iterator !== "object" && typeof iterator !== "function")) throw new TypeError(label + " expects a CORE iterator.");
+  const marker = Object.getOwnPropertyDescriptor(iterator, "__coreIterator");
+  const next = Object.getOwnPropertyDescriptor(iterator, "next");
+  if (!marker || !Object.hasOwn(marker, "value") || marker.value !== true ||
+      !next || !Object.hasOwn(next, "value") || typeof next.value !== "function") {
+    throw new TypeError(label + " expects a safe CORE iterator.");
+  }
+  return next.value.call(iterator);
+};
 const checkedRange = (value, label, max = 100000) => {
   const n = safeInteger(value, label);
   if (n < 0 || n > max) throw new RangeError(label + " is outside the supported range.");
@@ -328,8 +338,8 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
   arrayRemoveAt(values, index) { const a=denseArray(values,"arrayRemoveAt"), i=safeInteger(index,"arrayRemoveAt index"); if(i < -a.length || i >= a.length) throw new RangeError("arrayRemoveAt index is out of range."); const at=i<0?a.length+i:i; const value=a.splice(at,1)[0]; return {value,rest:a}; },
   arrayReplace(values, index, value) { const a=denseArray(values,"arrayReplace"), i=safeInteger(index,"arrayReplace index"); if(i < -a.length || i >= a.length) throw new RangeError("arrayReplace index is out of range."); a[i<0?a.length+i:i]=value; return a; },
   arrayCount(values, target) { return denseArray(values,"arrayCount").filter(value=>Object.is(value,target)).length; },
-  arrayMin(values) { const a=denseArray(values,"arrayMin").map(v=>finiteNumber(v,"arrayMin")); if(!a.length) throw new RangeError("arrayMin requires values."); return Math.min(...a); },
-  arrayMax(values) { const a=denseArray(values,"arrayMax").map(v=>finiteNumber(v,"arrayMax")); if(!a.length) throw new RangeError("arrayMax requires values."); return Math.max(...a); },
+  arrayMin(values) { const a=denseArray(values,"arrayMin").map(v=>finiteNumber(v,"arrayMin")); if(!a.length) throw new RangeError("arrayMin requires values."); return a.reduce((best,value)=>Math.min(best,value),Infinity); },
+  arrayMax(values) { const a=denseArray(values,"arrayMax").map(v=>finiteNumber(v,"arrayMax")); if(!a.length) throw new RangeError("arrayMax requires values."); return a.reduce((best,value)=>Math.max(best,value),-Infinity); },
   dictGet(value, key, fallback = null) { const k=text(key,"dictGet key"); const entries=ownEntries(value,"dictGet"); const found=entries.find(([name])=>name===k); return found ? found[1] : fallback; },
   dictSet(value, key, item) { const entries=ownEntries(value,"dictSet"), k=text(key,"dictSet key"); if(forbidden.has(k)) throw new TypeError("dictSet rejects unsafe keys."); const out=Object.create(null); for(const [name,v] of entries) out[name]=v; out[k]=item; return out; },
   dictMerge(...values) { const out=Object.create(null); for(const value of values) for(const [key,item] of ownEntries(value,"dictMerge")) out[key]=item; return out; },
@@ -347,19 +357,19 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
     return {__coreIterator:true,current:start,stop,step,done:step>0?start>=stop:start<=stop,next(){if(this.done)return {done:true,value:null};const value=this.current;this.current+=this.step;if(this.step>0?this.current>=this.stop:this.current<=this.stop)this.done=true;return {done:false,value};}};
   },
   iterTake(iterator, count) {
-    if(!iterator||iterator.__coreIterator!==true||typeof iterator.next!=="function") throw new TypeError("iterTake expects a CORE iterator.");
+    iteratorNext(iterator,"iterTake"); iterator.index = iterator.index;
     let remaining=checkedRange(count,"iterTake count",100000);
-    return {__coreIterator:true,next(){if(remaining<=0)return {done:true,value:null};remaining--;return iterator.next();}};
+    return {__coreIterator:true,next(){if(remaining<=0)return {done:true,value:null};remaining--;return iteratorNext(iterator,"iterTake");}};
   },
   iterEnumerate(iterator, start = 0) {
-    if(!iterator||iterator.__coreIterator!==true||typeof iterator.next!=="function") throw new TypeError("iterEnumerate expects a CORE iterator.");
+    iteratorNext(iterator,"iterEnumerate");
     let index=safeInteger(start,"iterEnumerate start");
-    return {__coreIterator:true,next(){const item=iterator.next();if(item.done)return item;return {done:false,value:[index++,item.value]};}};
+    return {__coreIterator:true,next(){const item=iteratorNext(iterator,"iterEnumerate");if(item.done)return item;return {done:false,value:[index++,item.value]};}};
   },
   iterZip(...iterators) {
-    if(!iterators.length||iterators.some(item=>!item||item.__coreIterator!==true||typeof item.next!=="function")) throw new TypeError("iterZip expects one or more CORE iterators.");
-    return {__coreIterator:true,next(){const values=[];for(const iterator of iterators){const item=iterator.next();if(item.done)return {done:true,value:null};values.push(item.value);}return {done:false,value:values};}};
+    if(!iterators.length) throw new TypeError("iterZip expects one or more CORE iterators."); iterators.forEach(item=>iteratorNext(item,"iterZip"));
+    return {__coreIterator:true,next(){const values=[];for(const iterator of iterators){const item=iteratorNext(iterator,"iterZip");if(item.done)return {done:true,value:null};values.push(item.value);}return {done:false,value:values};}};
   },
-  iterNext(iterator) { if(!iterator||iterator.__coreIterator!==true||typeof iterator.next!=="function") throw new TypeError("iterNext expects a CORE iterator."); return iterator.next(); },
-  iterCollect(iterator,limit=10000) { if(!iterator||iterator.__coreIterator!==true||typeof iterator.next!=="function") throw new TypeError("iterCollect expects a CORE iterator."); const max=checkedRange(limit,"iterCollect limit",100000),out=[]; while(true){const item=iterator.next();if(item.done)return out;if(out.length>=max)throw new RangeError("Iterator collection limit exceeded.");out.push(item.value);} }
+  iterNext(iterator) { return iteratorNext(iterator,"iterNext"); },
+  iterCollect(iterator,limit=10000) { const max=checkedRange(limit,"iterCollect limit",100000),out=[]; while(true){if(out.length>=max) { const marker=Object.getOwnPropertyDescriptor(iterator,"__coreIterator"); if(!marker||!Object.hasOwn(marker,"value")||marker.value!==true) throw new TypeError("iterCollect expects a CORE iterator."); const next=Object.getOwnPropertyDescriptor(iterator,"next"); if(!next||!Object.hasOwn(next,"value")||typeof next.value!=="function") throw new TypeError("iterCollect expects a safe CORE iterator."); return out; } const item=iteratorNext(iterator,"iterCollect");if(item.done)return out;out.push(item.value);} }
 });
