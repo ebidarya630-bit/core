@@ -112,3 +112,29 @@ test("rejects unsafe and out-of-range standard library input", () => {
   assert.throws(() => std.csvToObjects('name,name\nAda,12'), /unique and safe/);
   assert.throws(() => std.iterCollect(std.iterCreate([1, 2]), 1), /limit exceeded/);
 });
+
+
+test("provides expanded native types, arrays, dictionaries, and byte codecs", () => {
+  assert.equal(std.typeName(4), "integer");
+  assert.equal(std.typeName([1]), "array");
+  assert.equal(std.typeIs(4, "number"), true);
+  assert.deepEqual(std.arrayInsert([1, 3], 1, 2), [1, 2, 3]);
+  assert.deepEqual(std.arrayRemoveAt([1, 2, 3], -1), {value:3,rest:[1,2]});
+  assert.deepEqual(std.arrayReplace([1, 2], 0, 9), [9, 2]);
+  assert.equal(std.arrayCount([1, 2, 1], 1), 2);
+  assert.deepEqual(std.dictMerge({a:1},{b:2}), {a:1,b:2});
+  assert.equal(std.dictGet({a:1}, "missing", 7), 7);
+  assert.equal(std.dictSet({a:1}, "b", 2).b, 2);
+  assert.deepEqual(std.bytesFromHex(std.bytesToHex([0, 15, 255])), [0, 15, 255]);
+  assert.deepEqual(std.bytesFromBase64(std.bytesToBase64([0, 128, 255])), [0, 128, 255]);
+  assert.equal(std.textDecodeUtf8(std.textEncodeUtf8("CORE سلام")), "CORE سلام");
+});
+
+test("supports lazy range, take, enumerate, and zip iterators", () => {
+  const range = std.iterRange(2, 10, 2);
+  assert.deepEqual(std.iterNext(range), {done:false,value:2});
+  assert.deepEqual(std.iterCollect(std.iterTake(std.iterRange(0, 1000000), 4)), [0,1,2,3]);
+  assert.deepEqual(std.iterCollect(std.iterEnumerate(std.iterCreate(["a","b"]), 5)), [[5,"a"],[6,"b"]]);
+  assert.deepEqual(std.iterCollect(std.iterZip(std.iterCreate([1,2]),std.iterCreate(["a","b","c"]))), [[1,"a"],[2,"b"]]);
+  assert.throws(() => std.iterRange(0, 10, 0), /cannot be zero/);
+});
