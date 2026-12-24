@@ -7,7 +7,7 @@
 - Official extension: `.xtcr` (legacy `.core` files remain supported)
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.50.0**
+- Current development version: **0.51.0**
 
 ## GitHub Linguist recognition
 
@@ -439,3 +439,8 @@ CORE 0.49 expands its semantic HTML vocabulary with headings, buttons, images, o
 ### CORE-native form input coverage (0.50.0)
 
 CORE 0.50 expands native form controls with password, search, telephone, URL, color, time, month, week, and local date-time inputs, plus hidden fields, submit/reset buttons, and required markers. The generic `coreWebInputField` only accepts an explicit allowlist of browser input types.
+
+
+### CORE-native typography and CSS control vocabulary (0.51.0)
+
+CORE 0.51 adds validated typography, text transformation, list and border styles, box sizing, object positioning, scrolling, pointer/user selection, visibility, stacking order, and outline offset controls.
