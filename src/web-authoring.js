@@ -154,13 +154,6 @@ export function htmlTable(rows, attributes = {}) {
   if (!Array.isArray(rows) || rows.some(row => !Array.isArray(row))) throw new TypeError("Table rows must be arrays.");
   return htmlElement("table", attributes, rows.map((row, index) => htmlElement("tr", {}, row.map(cell => htmlElement(index === 0 ? "th" : "td", {}, [htmlText(cell)])))));
 }
-function renderNode(node) {
-  if (node.type === "text") return escapeHtml(node.value);
-  if (node.type === "fragment") return node.children.map(renderNode).join("");
-  const attrs = node.attributes.map(([key, value]) => value === true ? " " + key : " " + key + '="' + escapeHtml(value) + '"').join("");
-  if (VOID.has(node.tag)) return "<" + node.tag + attrs + ">";
-  return "<" + node.tag + attrs + ">" + node.children.map(renderNode).join("") + "</" + node.tag + ">";
-}
 export function cssImportant(value) { return cssValue(value, "important") + " !important"; }
 export function cssVariable(name, fallback) {
   const key = String(name);
