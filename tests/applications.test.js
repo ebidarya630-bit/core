@@ -17,7 +17,7 @@ const applications = [
 
 for (const name of applications) {
   test("application " + name + " is valid CORE and compiles for the web", async () => {
-    const source = await readFile(new URL("./apps/" + name + ".xtcr", import.meta.url), "utf8");
+    const source = await readFile(new URL("../examples/apps/" + name + ".xtcr", import.meta.url), "utf8");
     const analysis = analyze(source);
     assert.equal(analysis.valid, true, JSON.stringify(analysis.diagnostics));
     const compiled = compileWeb(source);
