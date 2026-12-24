@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.29.0 - Native variable declarations and updates
+
+- Added uninitialized mutable declarations with `<let>` and `<var>`.
+- Required initial values for immutable `<const>` declarations.
+- Added `<unset>` with lexical-scope resolution and constant protection.
+- Added `<update>` operations and `<increment>` / `<decrement>` shorthand.
+- Mirrored semantics across synchronous and asynchronous runtimes, including type enforcement and division-by-zero checks.
+
 ## 0.28.0 - Random, itertools and collections
 
 - Added seeded random generation, choice, and sampling.
