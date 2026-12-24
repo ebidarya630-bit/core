@@ -199,21 +199,25 @@ const result = await runModules(entrySource, {
 
 Requires Node.js 20 or newer. Run `npm test` and `npm run check`.
 
-## Roadmap
+## Development roadmap
 
-1. **0.1.x** Lexer, parser, AST, validation, expressions, templates
-2. **0.2** Initial interpreter for logic tags
-3. **0.3** Embedded-language source blocks and interoperability foundation
-4. **0.6** Prettier-powered MCI formatting for web and data languages
-5. **0.7** Expanded MCI formatter integrations for framework, systems, markup, and query languages
-6. **0.8** Design schema, DOM rendering, and CSS generation
-7. **0.9** Events, state, and browser bridges
-8. **0.10** Multi-file projects and module resolution
-9. **0.11** Package format, dependency management, and animation
-10. **1.0** CLI, diagnostics, and developer tooling
+Completed milestones:
 
+1. **0.10.0** Module and import system
+2. **0.11.0** Structured error handling
+3. **0.12.0** String function library
+4. **0.13.0** General built-in function library
 
-Roadmap items are planned until implemented and tested.
+Next planned milestones:
+
+5. **0.14.0** Type system and type validation
+6. **0.15.0** Namespaces and symbol organization
+7. **0.16.0** Expanded standard library
+8. **0.17.0** Controlled I/O through explicit host capabilities
+9. **0.18.0** Package system and dependency management
+10. **0.19.0** CORE CLI and interactive REPL
+
+Planned milestones are not considered complete until implemented, documented, and tested.
 
 ## License
 
