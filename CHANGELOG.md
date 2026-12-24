@@ -271,6 +271,13 @@
 
 ## Unreleased
 
+## 0.47.0 - Native interaction vocabulary
+
+- Added validated UI action, event, and state descriptors.
+- Added accessible semantic builders for toggles, tabs, accordions, toast messages, tooltips, menus, and popovers.
+- Registered all ten APIs in the CORE expression registry and package exports, with behavior and safety tests.
+- Kept browser event dispatch and live state rendering as future runtime work.
+
 ## 0.46.0 - Native forms and design-system primitives
 
 - Added validated text, email, number, checkbox, radio, choice-group, range, date, and file controls.
