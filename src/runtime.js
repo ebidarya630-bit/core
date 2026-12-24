@@ -52,6 +52,25 @@ class Environment {
     throw new ReferenceError("Unknown CORE variable '" + name + "'.");
   }
   get(name) { return this.resolve(name).bindings.get(name).value; }
+  getQualified(name) {
+    const parts = name.split(".");
+    if (parts.some(part => !/^[A-Za-z_][A-Za-z0-9_-]*$/.test(part) ||
+      ["__proto__", "prototype", "constructor"].includes(part))) {
+      throw new CoreRuntimeError("Invalid qualified name '" + name + "'.", null, "CORE_INVALID_QUALIFIED_NAME");
+    }
+    let value = this.get(parts.shift());
+    for (const part of parts) {
+      if (value === null || typeof value !== "object" || !Object.hasOwn(value, part)) {
+        throw new ReferenceError("Unknown CORE namespace member '" + name + "'.");
+      }
+      const descriptor = Object.getOwnPropertyDescriptor(value, part);
+      if (!descriptor || !Object.hasOwn(descriptor, "value")) {
+        throw new CoreRuntimeError("Namespace accessors are not supported.", null, "CORE_UNSAFE_NAMESPACE");
+      }
+      value = descriptor.value;
+    }
+    return value;
+  }
   set(name, value) {
     const binding = this.resolve(name).bindings.get(name);
     if (binding.constant) throw new CoreRuntimeError("Cannot assign to constant '" + name + "'.");
@@ -198,6 +217,19 @@ export class CoreRuntime {
   execute(node, env) {
     this.tick(node);
     const name = node.name;
+    if (name === "namespace") {
+      const key = attr(node, "name");
+      if (!key || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ||
+          ["__proto__", "prototype", "constructor"].includes(key)) {
+        throw new CoreRuntimeError("<namespace> requires a safe name.", node, "CORE_INVALID_NAMESPACE");
+      }
+      const scope = new Environment(env);
+      this.executeChildren(node.children, scope);
+      const namespace = scope.values();
+      Object.defineProperty(namespace, "__coreNamespace", { value: true, enumerable: false });
+      env.declare(key, namespace, true);
+      return namespace;
+    }
     if (name === "let" || name === "const") {
       const key = attr(node, "name");
       env.declare(key, this.value(attr(node, "value"), env, node), name === "const", attr(node, "type") ?? null, node);
@@ -321,7 +353,7 @@ export class CoreRuntime {
       return { __coreReturn: true, value: attr(node, "value") === undefined ? undefined : this.value(attr(node, "value"), env, node) };
     }
     if (name === "call") {
-      const fn = env.get(attr(node, "name"));
+      const fn = env.getQualified(attr(node, "name"));
       const args = children(node).filter(child => child.name === "arg")
         .map(child => this.value(attr(child, "value"), env, child));
       const result = this.invoke(fn, args);
