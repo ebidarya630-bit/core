@@ -90,3 +90,8 @@ export function cssRender(rules, options = {}) {
   const space = options.minify ? "" : " ";
   return rules.map(rule => rule.selector + space + "{" + newline + rule.declarations.map(([name, value]) => indent + name + (options.minify ? ":" : ": ") + value + ";").join(newline) + newline + "}").join(newline);
 }
+
+/** CORE expression registry for structured HTML/CSS authoring. */
+export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
+  htmlText, htmlElement, htmlRender, htmlDocument, cssRule, cssRender
+});
