@@ -305,7 +305,16 @@ export class AsyncCoreRuntime extends CoreRuntime {
       if (!key || names.some(n => !n || forbidden.includes(n)) || new Set(names).size !== names.length) throw new CoreRuntimeError("Function name and unique safe parameter names are required.", node);
       const paramTypes = params.map(param => attr(param, "type") === undefined ? null : parseCoreType(attr(param, "type")));
       const returnType = attr(node, "returnType") === undefined ? null : parseCoreType(attr(node, "returnType"));
-      env.declare(key, { __coreFunction: true, params: names, paramTypes, returnType, body: node.children, closure: env, async: true }, true); return;
+      let callable = { __coreFunction: true, params: names, paramTypes, returnType, body: node.children, closure: env, async: true };
+      const decoratorName = attr(node, "decorator");
+      if (decoratorName !== undefined) {
+        const decorator = env.get(decoratorName);
+        if (!decorator || decorator.__coreFunction !== true || decorator.params.length !== names.length + 1) {
+          throw new CoreRuntimeError("Decorator '" + decoratorName + "' must be a CORE function accepting the original function followed by every target parameter.", node, "CORE_INVALID_DECORATOR");
+        }
+        callable = { __coreFunction: true, __coreDecorated: true, params: names, paramTypes, returnType, original: callable, decorator, async: true };
+      }
+      env.declare(key, callable, true); return;
     }
     if (name === "throw") {
       const value = await this.valueAsync(attr(node, "value"), env, node);
@@ -368,6 +377,7 @@ export class AsyncCoreRuntime extends CoreRuntime {
     if (!fn || fn.__coreFunction !== true) throw new CoreRuntimeError("Attempted to call a value that is not a CORE function.");
     if (args.length !== fn.params.length) throw new CoreRuntimeError("Function expected " + fn.params.length + " arguments but received " + args.length + ".");
     if (this.callDepth >= this.maxCallDepth) throw new CoreRuntimeError("Maximum function call depth exceeded.", null, "CORE_CALL_DEPTH_LIMIT");
+    if (fn.__coreDecorated === true) return this.invokeAsync(fn.decorator, [fn.original, ...args]);
     const scope = this.child(fn.closure);
     fn.params.forEach((name, i) => scope.declare(name, args[i], true, fn.paramTypes?.[i] ?? null));
     this.callDepth++; const previousLoopDepth = this.loopDepth; this.loopDepth = 0;
