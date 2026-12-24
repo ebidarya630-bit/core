@@ -229,7 +229,7 @@ export class CoreRuntime {
         scope.declare("index", index, true);
         last = this.executeLoopChildren(node.children, scope);
         if (last?.__coreReturn === true) return last;
-        if (last?.__coreBreak === true) break;
+        if (last?.__coreBreak === true) { last = undefined; break; }
         if (last?.__coreContinue === true) { last = undefined; continue; }
       }
       return last;
