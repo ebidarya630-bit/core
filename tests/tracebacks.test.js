@@ -13,7 +13,7 @@ test("attaches ordered CORE call frames to synchronous errors", () => {
   assert.throws(() => run(source), error => {
     assert.equal(error.code, "CORE_USER_THROW");
     assert.deepEqual(error.coreTrace, ["outer", "inner"]);
-    assert.match(error.coreStack, /at inner \(CORE\)[\\s\\S]*at outer \(CORE\)/);
+    assert.deepEqual(error.coreStack.split("\n"), ["  at inner (CORE)", "  at outer (CORE)"]);
     return true;
   });
 });
@@ -22,7 +22,7 @@ test("attaches ordered CORE call frames to asynchronous errors", async () => {
   await assert.rejects(runAsync(source), error => {
     assert.equal(error.code, "CORE_USER_THROW");
     assert.deepEqual(error.coreTrace, ["outer", "inner"]);
-    assert.match(error.coreStack, /at inner \(CORE\)[\\s\\S]*at outer \(CORE\)/);
+    assert.deepEqual(error.coreStack.split("\n"), ["  at inner (CORE)", "  at outer (CORE)"]);
     return true;
   });
 });
