@@ -125,7 +125,8 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   corePaintFontFamily, corePaintFontWeight, corePaintLineHeight, corePaintTextTransform, corePaintTextIndent, corePaintListStyle, corePaintBorderStyle, corePaintBoxSizing, corePaintObjectPosition, corePaintScrollBehavior, corePaintPointerEvents, corePaintUserSelect, corePaintVisibility, corePaintZIndex, corePaintOutlineOffset,
   coreWebTableCell, coreWebTableHeaderCell, coreWebTableCaption, coreWebTableHead, coreWebTableBody, coreWebTableFoot, coreWebDataTable, coreWebAbbreviation, coreWebKeyboard, coreWebSample, coreWebVariable, coreWebRuby, coreWebWordBreak, coreWebLineBreak,
   corePaintFlexBasis, corePaintFlexGrow, corePaintFlexShrink, corePaintFlexOrder, corePaintAlignSelf, corePaintJustifySelf, corePaintPlaceItems, corePaintGridAutoRows, corePaintGridAutoColumns, corePaintGridTemplateAreas, corePaintPlaceContent,
-  coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation, corePaintProperty, corePaintScope, corePaintStartingStyle, corePaintPage, corePaintCounterStyle, corePaintScrollTimeline, corePaintTimelineScope, corePaintViewTransition, corePaintAnchorName, corePaintPositionAnchor, corePaintPositionArea, corePaintPositionTry, coreWebHgroup, coreWebBdi, coreWebBdo, coreWebCite, coreWebDeleted, coreWebInserted, coreWebSummary, coreWebOption, coreWebOptGroup, coreWebRubyText, corePaintContain, corePaintContentVisibility, corePaintOverscroll, corePaintScrollMargin, corePaintScrollPadding, corePaintColumnRule, corePaintHyphens, corePaintFontFeatureSettings, corePaintFontVariationSettings, corePaintTextEmphasis, corePaintMask, corePaintClipPath, corePaintCaretColor, corePaintAccentColor, corePaintAppearance, corePaintResize, corePaintScrollSnapType, corePaintScrollSnapAlign, corePaintScrollSnapStop, corePaintTextDecorationThickness, corePaintTextUnderlineOffset, corePaintShapeOutside, corePaintMaskMode, corePaintMaskComposite, corePaintColumnFill, corePaintBreakInside, corePaintBreakBefore, corePaintBreakAfter, corePaintScrollbarGutter, corePaintScrollbarWidth, corePaintScrollbarColor, corePaintWritingMode, corePaintTextOrientation, corePaintTabSize, corePaintLineBreak, corePaintTextRendering, coreWebSpan, coreWebDfn, coreWebNoScript, coreWebHorizontalRule, coreWebBreak, coreWebWordBreakOpportunity, corePaintTextDecorationColor, corePaintTextDecorationStyle, corePaintTextDecorationSkipInk, corePaintTextUnderlinePosition, corePaintTextAlignLast, corePaintTextJustify, corePaintWordBreakMode, corePaintOverflowWrap, corePaintDirection, corePaintUnicodeBidi, corePaintFontKerning, corePaintFontOpticalSizing, corePaintFontSynthesis, corePaintFontVariantLigatures, corePaintFontVariantCaps, corePaintFontVariantNumeric, corePaintFontVariantEastAsian, corePaintTextCombineUpright, corePaintColumnSpan, corePaintColumnWidth, corePaintColumnCount, corePaintColumnGap, corePaintBoxDecorationBreak, corePaintHyphenateCharacter, corePaintHyphenateLimitChars, corePaintInitialLetter, coreWebDataTerm, coreWebDataDescription, coreWebFigureCaption, coreWebIframe, coreWebEmbed, coreWebObject, coreWebParameter, coreWebH1, coreWebH2, coreWebH3, coreWebH4, coreWebH5, coreWebH6
+  coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation, corePaintProperty, corePaintScope, corePaintStartingStyle, corePaintPage, corePaintCounterStyle, corePaintScrollTimeline, corePaintTimelineScope, corePaintViewTransition, corePaintAnchorName, corePaintPositionAnchor, corePaintPositionArea, corePaintPositionTry, coreWebHgroup, coreWebBdi, coreWebBdo, coreWebCite, coreWebDeleted, coreWebInserted, coreWebSummary, coreWebOption, coreWebOptGroup, coreWebRubyText, corePaintContain, corePaintContentVisibility, corePaintOverscroll, corePaintScrollMargin, corePaintScrollPadding, corePaintColumnRule, corePaintHyphens, corePaintFontFeatureSettings, corePaintFontVariationSettings, corePaintTextEmphasis, corePaintMask, corePaintClipPath, corePaintCaretColor, corePaintAccentColor, corePaintAppearance, corePaintResize, corePaintScrollSnapType, corePaintScrollSnapAlign, corePaintScrollSnapStop, corePaintTextDecorationThickness, corePaintTextUnderlineOffset, corePaintShapeOutside, corePaintMaskMode, corePaintMaskComposite, corePaintColumnFill, corePaintBreakInside, corePaintBreakBefore, corePaintBreakAfter, corePaintScrollbarGutter, corePaintScrollbarWidth, corePaintScrollbarColor, corePaintWritingMode, corePaintTextOrientation, corePaintTabSize, corePaintLineBreak, corePaintTextRendering, coreWebSpan, coreWebDfn, coreWebNoScript, coreWebHorizontalRule, coreWebBreak, coreWebWordBreakOpportunity, corePaintTextDecorationColor, corePaintTextDecorationStyle, corePaintTextDecorationSkipInk, corePaintTextUnderlinePosition, corePaintTextAlignLast, corePaintTextJustify, corePaintWordBreakMode, corePaintOverflowWrap, corePaintDirection, corePaintUnicodeBidi, corePaintFontKerning, corePaintFontOpticalSizing, corePaintFontSynthesis, corePaintFontVariantLigatures, corePaintFontVariantCaps, corePaintFontVariantNumeric, corePaintFontVariantEastAsian, corePaintTextCombineUpright, corePaintColumnSpan, corePaintColumnWidth, corePaintColumnCount, corePaintColumnGap, corePaintBoxDecorationBreak, corePaintHyphenateCharacter, corePaintHyphenateLimitChars, corePaintInitialLetter, coreWebDataTerm, coreWebDataDescription, coreWebFigureCaption, coreWebIframe, coreWebEmbed, coreWebObject, coreWebParameter, coreWebH1, coreWebH2, coreWebH3, coreWebH4, coreWebH5, coreWebH6,
+  corePaintTextStroke, corePaintTextStrokeColor, corePaintTextStrokeWidth, corePaintFontStretch, corePaintFontSizeAdjust, corePaintFontVariantPosition, corePaintFontVariantAlternates, corePaintFontPalette, corePaintFontLanguageOverride, corePaintWhiteSpaceCollapse, corePaintTextWrapMode, corePaintTextWrapStyle, corePaintVerticalAlign, corePaintFillRule, corePaintFillOpacity, corePaintStroke, corePaintStrokeWidth, corePaintStrokeLinecap, corePaintStrokeLinejoin, corePaintStrokeDasharray, corePaintStrokeDashoffset, corePaintStrokeOpacity, corePaintVectorEffect, corePaintShapeRendering, corePaintDominantBaseline, corePaintAlignmentBaseline, corePaintPaintOrder, corePaintStopColor, corePaintStopOpacity, corePaintStrokeMiterlimit, coreWebRubyParenthesis, coreWebQuotation, corePaintTransitionProperty, corePaintTransitionDuration, corePaintTransitionTimingFunction, corePaintTransitionDelay, corePaintTransitionBehavior, corePaintAnimationName, corePaintAnimationDuration, corePaintAnimationTimingFunction, corePaintAnimationDelay, corePaintAnimationIterationCount, corePaintAnimationDirection, corePaintAnimationFillMode, corePaintAnimationPlayState, corePaintAnimationComposition, corePaintTransformStyle, corePaintPerspective, corePaintPerspectiveOrigin, corePaintBackfaceVisibility, corePaintTranslate, corePaintRotate, corePaintScale, corePaintTransformBox, corePaintTextEmphasisStyle, corePaintTextEmphasisPosition, corePaintTextEmphasisColor, coreWebSearchRegion, coreWebDetails, coreWebRubyAnnotation, coreWebDescriptionList, coreWebDefinitionTerm, coreWebDefinitionDescription, coreWebInlineQuote, coreWebPreformattedText, coreWebCodeSpan, coreWebKeyboardInput, coreWebSampleOutput, coreWebVariableName, coreWebAbbreviationText, coreWebDeletedText, coreWebInsertedText, coreWebTimeElement
 });
 
 
@@ -1668,3 +1669,73 @@ export function corePaintStrokeMiterlimit(value=4) {
 // Additional semantic ruby and quotation elements.
 export function coreWebRubyParenthesis(content,attributes={}) { return coreWebElement("rp",content,attributes); }
 export function coreWebQuotation(content,attributes={}) { return coreWebElement("q",content,attributes); }
+
+
+// CORE 0.61: transition, animation, transform, and text-emphasis controls.
+export function corePaintTransitionProperty(value="all") { return Object.freeze({transitionProperty:cssValue(value,"transition-property")}); }
+export function corePaintTransitionDuration(value="0s") { return Object.freeze({transitionDuration:cssValue(value,"transition-duration")}); }
+export function corePaintTransitionTimingFunction(value="ease") { return Object.freeze({transitionTimingFunction:cssValue(value,"transition-timing-function")}); }
+export function corePaintTransitionDelay(value="0s") { return Object.freeze({transitionDelay:cssValue(value,"transition-delay")}); }
+export function corePaintTransitionBehavior(value="normal") {
+  return Object.freeze({transitionBehavior:coreEnum(value,new Set(["normal","allow-discrete"]),"transition behavior","CORE_WEB_INVALID_TRANSITION_BEHAVIOR")});
+}
+export function corePaintAnimationName(value="none") { return Object.freeze({animationName:cssValue(value,"animation-name")}); }
+export function corePaintAnimationDuration(value="0s") { return Object.freeze({animationDuration:cssValue(value,"animation-duration")}); }
+export function corePaintAnimationTimingFunction(value="ease") { return Object.freeze({animationTimingFunction:cssValue(value,"animation-timing-function")}); }
+export function corePaintAnimationDelay(value="0s") { return Object.freeze({animationDelay:cssValue(value,"animation-delay")}); }
+export function corePaintAnimationIterationCount(value=1) {
+  const v=String(value);
+  if(v!=="infinite"&&(!Number.isFinite(Number(value))||Number(value)<0)) throw new CoreWebAuthoringError("Animation iteration count must be non-negative or infinite.","CORE_WEB_INVALID_ANIMATION_ITERATIONS");
+  return Object.freeze({animationIterationCount:v});
+}
+export function corePaintAnimationDirection(value="normal") {
+  return Object.freeze({animationDirection:coreEnum(value,new Set(["normal","reverse","alternate","alternate-reverse"]),"animation direction","CORE_WEB_INVALID_ANIMATION_DIRECTION")});
+}
+export function corePaintAnimationFillMode(value="none") {
+  return Object.freeze({animationFillMode:coreEnum(value,new Set(["none","forwards","backwards","both"]),"animation fill mode","CORE_WEB_INVALID_ANIMATION_FILL_MODE")});
+}
+export function corePaintAnimationPlayState(value="running") {
+  return Object.freeze({animationPlayState:coreEnum(value,new Set(["running","paused"]),"animation play state","CORE_WEB_INVALID_ANIMATION_PLAY_STATE")});
+}
+export function corePaintAnimationComposition(value="replace") {
+  return Object.freeze({animationComposition:coreEnum(value,new Set(["replace","add","accumulate"]),"animation composition","CORE_WEB_INVALID_ANIMATION_COMPOSITION")});
+}
+export function corePaintTransformStyle(value="flat") {
+  return Object.freeze({transformStyle:coreEnum(value,new Set(["flat","preserve-3d"]),"transform style","CORE_WEB_INVALID_TRANSFORM_STYLE")});
+}
+export function corePaintPerspective(value="none") { return Object.freeze({perspective:cssValue(value,"perspective")}); }
+export function corePaintPerspectiveOrigin(value="50% 50%") { return Object.freeze({perspectiveOrigin:cssValue(value,"perspective-origin")}); }
+export function corePaintBackfaceVisibility(value="visible") {
+  return Object.freeze({backfaceVisibility:coreEnum(value,new Set(["visible","hidden"]),"backface visibility","CORE_WEB_INVALID_BACKFACE_VISIBILITY")});
+}
+export function corePaintTranslate(value="none") { return Object.freeze({translate:cssValue(value,"translate")}); }
+export function corePaintRotate(value="none") { return Object.freeze({rotate:cssValue(value,"rotate")}); }
+export function corePaintScale(value="none") { return Object.freeze({scale:cssValue(value,"scale")}); }
+export function corePaintTransformBox(value="view-box") {
+  return Object.freeze({transformBox:coreEnum(value,new Set(["border-box","content-box","fill-box","stroke-box","view-box"]),"transform box","CORE_WEB_INVALID_TRANSFORM_BOX")});
+}
+export function corePaintTextEmphasisStyle(value="none") { return Object.freeze({textEmphasisStyle:cssValue(value,"text-emphasis-style")}); }
+export function corePaintTextEmphasisPosition(value="over right") {
+  const tokens=String(value).trim().split(/\s+/);
+  if(tokens.length!==2||!tokens.includes("over")&&!tokens.includes("under")||!tokens.includes("right")&&!tokens.includes("left")) throw new CoreWebAuthoringError("Text emphasis position needs one vertical and one horizontal value.","CORE_WEB_INVALID_TEXT_EMPHASIS_POSITION");
+  return Object.freeze({textEmphasisPosition:tokens.join(" ")});
+}
+export function corePaintTextEmphasisColor(value="currentColor") { return Object.freeze({textEmphasisColor:cssValue(value,"text-emphasis-color")}); }
+
+// Semantic HTML aliases for frequently authored content structures.
+export function coreWebSearchRegion(content,attributes={}) { return coreWebElement("search",content,attributes); }
+export function coreWebDetails(content,attributes={}) { return coreWebElement("details",content,attributes); }
+export function coreWebRubyAnnotation(content,attributes={}) { return coreWebElement("rt",content,attributes); }
+export function coreWebDescriptionList(content,attributes={}) { return coreWebElement("dl",content,attributes); }
+export function coreWebDefinitionTerm(content,attributes={}) { return coreWebElement("dt",content,attributes); }
+export function coreWebDefinitionDescription(content,attributes={}) { return coreWebElement("dd",content,attributes); }
+export function coreWebInlineQuote(content,attributes={}) { return coreWebElement("q",content,attributes); }
+export function coreWebPreformattedText(content,attributes={}) { return coreWebElement("pre",content,attributes); }
+export function coreWebCodeSpan(content,attributes={}) { return coreWebElement("code",content,attributes); }
+export function coreWebKeyboardInput(content,attributes={}) { return coreWebElement("kbd",content,attributes); }
+export function coreWebSampleOutput(content,attributes={}) { return coreWebElement("samp",content,attributes); }
+export function coreWebVariableName(content,attributes={}) { return coreWebElement("var",content,attributes); }
+export function coreWebAbbreviationText(content,attributes={}) { return coreWebElement("abbr",content,attributes); }
+export function coreWebDeletedText(content,attributes={}) { return coreWebElement("del",content,attributes); }
+export function coreWebInsertedText(content,attributes={}) { return coreWebElement("ins",content,attributes); }
+export function coreWebTimeElement(content,attributes={}) { return coreWebElement("time",content,attributes); }
