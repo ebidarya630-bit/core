@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.13.0**
+- Current development version: **0.14.0**
 
 ## Embedded language blocks
 
@@ -127,6 +127,28 @@ Functions validate argument types, reject non-finite numeric inputs, avoid acces
   <emit value="{{ typeOf(price) }}"/>
 </core>
 ```
+
+## Type system (0.14.0)
+
+CORE supports optional runtime type annotations on variables and function signatures. Use the `type` attribute on `<let>` and `<const>`, the `type` attribute on `<param>`, and `returnType` on `<function>`. Unannotated declarations remain dynamically typed.
+
+Supported types are `any`, `undefined`, `null`, `boolean`, `number`, `integer`, `string`, `array`, `object`, and `function`. Union types use a pipe, such as `number|string`. The `number` type accepts integers and decimals; `integer` accepts safe integers only. Type checks run when values are declared, assigned, passed to typed parameters, and returned from typed functions. Mismatches raise `CORE_TYPE_MISMATCH`; unknown or malformed annotations raise `CORE_INVALID_TYPE`.
+
+```xml
+<core>
+  <let name="score" type="number" value="{{ 98.5 }}"/>
+  <function name="double" returnType="number">
+    <param name="value" type="number"/>
+    <return value="{{ value * 2 }}"/>
+  </function>
+  <call name="double" result="finalScore">
+    <arg value="{{ score }}"/>
+  </call>
+  <emit value="{{ finalScore }}"/>
+</core>
+```
+
+The public type utilities are exported from `@axt/core` and the `@axt/core/types` subpath: `CORE_TYPES`, `parseCoreType`, `coreTypeOf`, `matchesCoreType`, and `assertCoreType`.
 
 ## String system (0.12.0)
 
