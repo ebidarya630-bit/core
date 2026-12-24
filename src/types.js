@@ -23,7 +23,11 @@ export function parseCoreType(specification) {
 export function coreTypeOf(value) {
   if (value === null) return "null";
   if (Array.isArray(value)) return "array";
-  if (value?.__coreFunction === true || typeof value === "function") return "function";
+  if (typeof value === "function") return "function";
+  if (value && typeof value === "object") {
+    const descriptor = Object.getOwnPropertyDescriptor(value, "__coreFunction");
+    if (descriptor && Object.hasOwn(descriptor, "value") && descriptor.value === true) return "function";
+  }
   if (typeof value === "number" && Number.isSafeInteger(value)) return "integer";
   return typeof value;
 }
