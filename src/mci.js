@@ -1,12 +1,13 @@
 import { parse } from "./parser.js";
 import { formatCore } from "./formatter.js";
+import { formatWithPrettier, prettierLanguages } from "./mci-prettier.js";
 
 const aliases = Object.freeze({
-  js: "javascript", ts: "typescript", py: "python", rb: "ruby",
-  sh: "bash", yml: "yaml", md: "markdown", csharp: "csharp",
-  cs: "csharp", cpp: "cpp", h: "haskell", objc: "objectivec"
+  js: "javascript", mjs: "javascript", cjs: "javascript",
+  ts: "typescript", py: "python", rb: "ruby",
+  sh: "bash", shell: "bash", yml: "yaml", md: "markdown",
+  csharp: "csharp", cs: "csharp", cpp: "cpp", objc: "objectivec"
 });
-
 const formatters = new Map();
 
 function canonicalLanguage(language) {
@@ -14,33 +15,43 @@ function canonicalLanguage(language) {
   return aliases[name] ?? name;
 }
 
-/** Register a language-specific formatter. The formatter receives source and options. */
+/** Register or replace a formatter. It may return a string or a Promise<string>. */
 export function registerMciFormatter(language, formatter) {
-  if (typeof language !== "string" || !language.trim()) {
-    throw new TypeError("A language name is required.");
-  }
-  if (typeof formatter !== "function") {
-    throw new TypeError("The formatter must be a function.");
-  }
-  formatters.set(canonicalLanguage(language), formatter);
-  return () => formatters.delete(canonicalLanguage(language));
+  if (typeof language !== "string" || !language.trim()) throw new TypeError("A language name is required.");
+  if (typeof formatter !== "function") throw new TypeError("The formatter must be a function.");
+  const key = canonicalLanguage(language);
+  formatters.set(key, formatter);
+  return () => {
+    if (formatters.get(key) === formatter) formatters.delete(key);
+  };
 }
 
-/** Return the canonical languages that currently have a formatter. */
+for (const language of prettierLanguages) {
+  formatters.set(language, (code, options) => formatWithPrettier(language, code, options));
+}
+
+/** Return sorted canonical language names with an active formatter. */
 export function getMciLanguages() {
   return [...formatters.keys()].sort();
 }
-
-registerMciFormatter("json", (code, options = {}) => {
-  const value = JSON.parse(code);
-  return JSON.stringify(value, null, options.jsonIndent ?? 2);
-});
 
 function findNodes(ast, predicate, result = []) {
   for (const node of ast.children ?? []) {
     if (predicate(node)) result.push(node);
     if (node.type === "Element") findNodes(node, predicate, result);
   }
+  return result;
+}
+
+function removeDirectives(source, directives) {
+  let result = source;
+  const ranges = directives.map(node => {
+    const start = node.loc.offset;
+    const end = source.indexOf(">", start);
+    if (end < 0) throw new SyntaxError("Unterminated MCI directive.");
+    return { start, end: end + 1 };
+  }).sort((a, b) => b.start - a.start);
+  for (const range of ranges) result = result.slice(0, range.start) + result.slice(range.end);
   return result;
 }
 
@@ -59,31 +70,38 @@ function readBlockRange(source, node) {
   };
 }
 
+function normalizeSelection(selection) {
+  if (selection === "all") return null;
+  const values = Array.isArray(selection) ? selection : [selection];
+  if (!values.every(value => typeof value === "string" && value.trim())) {
+    throw new TypeError('MCI selection must be "all", a language name, or an array of names.');
+  }
+  return new Set(values.map(canonicalLanguage));
+}
+
 /**
- * MCI formats CORE and selected embedded languages.
- * selection accepts "all", one language, or an array of language names.
- * Returns { code, formatted, skipped } so unsupported languages are explicit.
+ * Format CORE structure and selected embedded language blocks.
+ * This API is asynchronous because formatter engines may be asynchronous.
+ * Returns { code, formatted, skipped }.
  */
-export function formatMci(source, options = {}) {
+export async function formatMci(source, options = {}) {
   if (typeof source !== "string") throw new TypeError("CORE source must be a string.");
+  const originalAst = parse(source);
+  const directives = findNodes(originalAst, node => node.type === "Element" && node.name.toLowerCase() === "mci");
+  const directiveSelection = directives.at(-1)?.attributes?.target ?? "all";
+  const selected = normalizeSelection(options.languages ?? directiveSelection);
 
-  const directives = [...source.matchAll(/<mci\s+["']([^"']+)["']\s*\/>/gi)];
-  const selection = options.languages ?? directives.at(-1)?.[1] ?? "all";
-  const selected = selection === "all"
-    ? null
-    : new Set((Array.isArray(selection) ? selection : [selection]).map(canonicalLanguage));
-
-  const withoutDirectives = source.replace(/\s*<mci\s+["'][^"']+["']\s*\/>\s*/gi, "\n");
+  const withoutDirectives = removeDirectives(source, directives);
   const coreFormatted = formatCore(withoutDirectives, options);
   const ast = parse(coreFormatted);
-  const blocks = findForeignBlocks(ast);
+  const blocks = findNodes(ast, node => node.type === "ForeignBlock");
   const replacements = [];
   const formatted = [];
   const skipped = [];
 
   for (const block of blocks) {
     const language = canonicalLanguage(block.language);
-    if (selected && !selected.has(language) && !selected.has(block.language)) continue;
+    if (selected && !selected.has(language)) continue;
     const formatter = formatters.get(language);
     if (!formatter) {
       skipped.push({ language, reason: "No MCI formatter is registered for this language." });
@@ -91,17 +109,12 @@ export function formatMci(source, options = {}) {
     }
     const range = readBlockRange(coreFormatted, block);
     try {
-      const result = formatter(range.code, { ...options, language });
-      if (typeof result !== "string") {
-        throw new TypeError("A language formatter must return a string.");
-      }
+      const result = await formatter(range.code, { ...options, language });
+      if (typeof result !== "string") throw new TypeError("A language formatter must return a string.");
       replacements.push({ start: range.start, end: range.end, code: result });
       formatted.push(language);
     } catch (error) {
-      skipped.push({
-        language,
-        reason: error instanceof Error ? error.message : String(error)
-      });
+      skipped.push({ language, reason: error instanceof Error ? error.message : String(error) });
     }
   }
 
@@ -109,6 +122,5 @@ export function formatMci(source, options = {}) {
   for (const replacement of replacements.sort((a, b) => b.start - a.start)) {
     code = code.slice(0, replacement.start) + replacement.code + code.slice(replacement.end);
   }
-
   return { code, formatted, skipped };
 }
