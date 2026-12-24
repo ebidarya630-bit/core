@@ -14,9 +14,9 @@ These are proposal values, not an accepted Linguist definition. The final fields
 
 ## Why an upstream pull request is not being submitted yet
 
-Linguist's current contribution guidance requires evidence of real-world usage on GitHub: at least **200 indexed files for a once-per-repository extension**, or **2,000 files for an extension expected to appear multiple times per repository**, excluding forks. Results must be spread across distinct repositories and owners. A new language also needs a compatible syntax grammar under an approved license, representative sample files with source and license information, generated language IDs, and passing Linguist tests.
+Linguist's current contribution guidance requires GitHub search evidence for each extension: at least **2,000 indexed files for common extensions**, or **200 for once-per-repository files/extensions**, excluding forks. Results must be reasonably distributed across distinct repositories and owners; high-proportion users may be filtered during review. A new language also needs a TextMate-compatible grammar under an approved license, real sample files with original-source links and individual license statements, generated language IDs, and passing Linguist tests. The repository's current [AGENTS.md contribution instructions](https://github.com/github-linguist/linguist/blob/main/AGENTS.md) are the controlling checklist.
 
-CORE currently has its own project repository and editor grammar, but that is not evidence of the required independent adoption across public repositories. Also, this repository has not selected an open-source license yet, so the existing grammar cannot simply be assumed eligible for Linguist's grammar-vendor requirements.
+CORE currently has its own project repository and editor grammar, but that is not evidence of the required independent adoption across public repositories. A code-search audit found 40,256 files matching `extension:core`, but most are unrelated uses of the same extension, including FPGA and hardware/IP-core definition files. Searches for CORE's distinctive `<core>` and `</core>` tags returned only 6 and 0 results respectively. This is a serious collision risk, not proof of AXT CORE adoption. See the [extension usage audit](github-linguist-usage-audit.md). Also, this repository has not selected an open-source license yet, so the existing grammar cannot simply be assumed eligible for Linguist's grammar-vendor requirements.
 
 For those reasons, **no upstream Linguist pull request should be opened yet**. Submitting one before meeting the published requirements would likely be closed.
 
@@ -26,8 +26,10 @@ For those reasons, **no upstream Linguist pull request should be opened yet**. S
 - [x] Create a repository-local VS Code syntax grammar and editor extension.
 - [ ] Choose and publish an appropriate open-source license for CORE and its grammar.
 - [ ] Publish the grammar in a form Linguist can vendor, using an approved license.
+- [ ] Decide whether to retain the collision-prone `.core` extension or adopt a more distinctive extension such as `.corelang`.
 - [ ] Build real CORE projects and gather independently authored public GitHub usage.
-- [ ] Verify the `.core` file search meets Linguist's current usage threshold and repository-distribution rules.
+- [ ] Reassess the `.core` extension collision using positive and negative samples; do not count unrelated FPGA/IP-core files as AXT CORE adoption.
+- [ ] Verify eligible AXT CORE files meet Linguist's current usage threshold and repository-distribution rules.
 - [ ] Add representative sample files and document each sample's original source and license.
 - [ ] Prepare the Linguist language definition and generated ID, run the upstream test suite, and submit a pull request only when all requirements are met.
 - [ ] Wait for upstream review, merge, and GitHub's Linguist rollout before expecting CORE to appear in repository language statistics.
