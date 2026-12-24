@@ -125,6 +125,9 @@ export function tokenize(source) {
     if (i > source.length || source[i - 1] !== ">") {
       fail(`Unterminated opening tag <${name}>.`, start);
     }
+    if (name.toLowerCase() === "mci" && attributes.some(attribute => attribute.name === "target")) {
+      selfClosing = true;
+    }
     if (!selfClosing && FOREIGN_LANGUAGES.has(name.toLowerCase())) {
       const closingTag = new RegExp("</" + name + "\\s*>", "i");
       const remainder = source.slice(i);
