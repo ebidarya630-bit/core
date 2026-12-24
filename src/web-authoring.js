@@ -125,7 +125,7 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   corePaintFontFamily, corePaintFontWeight, corePaintLineHeight, corePaintTextTransform, corePaintTextIndent, corePaintListStyle, corePaintBorderStyle, corePaintBoxSizing, corePaintObjectPosition, corePaintScrollBehavior, corePaintPointerEvents, corePaintUserSelect, corePaintVisibility, corePaintZIndex, corePaintOutlineOffset,
   coreWebTableCell, coreWebTableHeaderCell, coreWebTableCaption, coreWebTableHead, coreWebTableBody, coreWebTableFoot, coreWebDataTable, coreWebAbbreviation, coreWebKeyboard, coreWebSample, coreWebVariable, coreWebRuby, coreWebWordBreak, coreWebLineBreak,
   corePaintFlexBasis, corePaintFlexGrow, corePaintFlexShrink, corePaintFlexOrder, corePaintAlignSelf, corePaintJustifySelf, corePaintPlaceItems, corePaintGridAutoRows, corePaintGridAutoColumns, corePaintGridTemplateAreas, corePaintPlaceContent,
-  coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation, corePaintProperty, corePaintScope, corePaintStartingStyle, corePaintPage, corePaintCounterStyle, corePaintScrollTimeline, corePaintTimelineScope, corePaintViewTransition, corePaintAnchorName, corePaintPositionAnchor, corePaintPositionArea, corePaintPositionTry
+  coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation, corePaintProperty, corePaintScope, corePaintStartingStyle, corePaintPage, corePaintCounterStyle, corePaintScrollTimeline, corePaintTimelineScope, corePaintViewTransition, corePaintAnchorName, corePaintPositionAnchor, corePaintPositionArea, corePaintPositionTry, coreWebHgroup, coreWebBdi, coreWebBdo, coreWebCite, coreWebDeleted, coreWebInserted, coreWebSummary, coreWebOption, coreWebOptGroup, coreWebRubyText, corePaintContain, corePaintContentVisibility, corePaintOverscroll, corePaintScrollMargin, corePaintScrollPadding, corePaintColumnRule, corePaintHyphens, corePaintFontFeatureSettings, corePaintFontVariationSettings, corePaintTextEmphasis, corePaintMask, corePaintClipPath
 });
 
 
@@ -1221,7 +1221,7 @@ export function corePaintPage(name, descriptors) {
   });
   return "@page"+pageName+" {\\n"+lines.join("\\n")+"\\n}";
 }
-const CORE_COUNTER_DESCRIPTORS = new Set(["system","symbols","additive-symbols","negative","prefix","suffix","range","pad","fallback"," speak-as"]);
+const CORE_COUNTER_DESCRIPTORS = new Set(["system","symbols","additive-symbols","negative","prefix","suffix","range","pad","fallback","speak-as"]);
 export function corePaintCounterStyle(name, descriptors) {
   const key=String(name);
   if (!/^[-_A-Za-z][-_A-Za-z0-9]*$/.test(key) || key.startsWith("--")) throw new CoreWebAuthoringError("Invalid counter-style name.","CORE_WEB_INVALID_COUNTER_NAME");
@@ -1240,8 +1240,8 @@ export function corePaintScrollTimeline(name, options={}) {
   const axis=options.axis ?? "block", source=options.source ?? "nearest";
   if (!["block","inline","x","y"].includes(axis)) throw new CoreWebAuthoringError("Invalid scroll timeline axis.","CORE_WEB_INVALID_TIMELINE_AXIS");
   if (!["nearest","root","self"].includes(source)) throw new CoreWebAuthoringError("Invalid scroll timeline source.","CORE_WEB_INVALID_TIMELINE_SOURCE");
-  const range=options.range == null ? null : cssValue(options.range,"scroll-timeline");
-  return Object.freeze({"scroll-timeline-name":key,"scroll-timeline-axis":axis,...(range?{"scroll-timeline":key+" "+source+" "+range}:{})});
+  const range=options.range == null ? null : cssValue(options.range,"animation-range");
+  return Object.freeze({"scroll-timeline-name":key,"scroll-timeline-axis":axis,...(range?{"animation-range":range}:{})});
 }
 export function corePaintTimelineScope(names) {
   const list=(Array.isArray(names)?names:[names]).map(String);
@@ -1315,3 +1315,76 @@ export function coreWebSlot(name="",fallback="",attributes={}) {
 export function coreWebTemplate(content,attributes={}) {
   return coreWebElement("template",content,attributes);
 }
+
+
+const CORE_CONTAIN_VALUES = new Set(["none","strict","content","size","inline-size","layout","style","paint"]);
+export function corePaintContain(value="none") {
+  const tokens=String(value).trim().split(/\\s+/);
+  if (!tokens.length || tokens.some(x=>!CORE_CONTAIN_VALUES.has(x)) || new Set(tokens).size!==tokens.length) throw new CoreWebAuthoringError("Invalid contain value.","CORE_WEB_INVALID_CONTAIN");
+  if (tokens.includes("strict") || tokens.includes("content")) { if(tokens.length!==1) throw new CoreWebAuthoringError("strict and content cannot be combined with other contain values.","CORE_WEB_INVALID_CONTAIN"); }
+  return Object.freeze({contain:tokens.join(" ")});
+}
+export function corePaintContentVisibility(value="auto") {
+  const mode=String(value);
+  if (!["visible","auto","hidden"].includes(mode)) throw new CoreWebAuthoringError("Invalid content-visibility value.","CORE_WEB_INVALID_CONTENT_VISIBILITY");
+  return Object.freeze({contentVisibility:mode});
+}
+export function corePaintOverscroll(x="auto",y=x) {
+  const allowed=new Set(["auto","contain","none"]);
+  if(!allowed.has(String(x))||!allowed.has(String(y))) throw new CoreWebAuthoringError("Invalid overscroll behavior.","CORE_WEB_INVALID_OVERSCROLL");
+  return Object.freeze({overscrollBehaviorX:String(x),overscrollBehaviorY:String(y)});
+}
+export function corePaintScrollMargin(value) { return Object.freeze({scrollMargin:cssValue(value,"scroll-margin")}); }
+export function corePaintScrollPadding(value) { return Object.freeze({scrollPadding:cssValue(value,"scroll-padding")}); }
+export function corePaintColumnRule(width="1px",style="solid",color="currentColor") {
+  const styles=new Set(["none","hidden","dotted","dashed","solid","double","groove","ridge","inset","outset"]);
+  if(!styles.has(String(style))) throw new CoreWebAuthoringError("Invalid column-rule style.","CORE_WEB_INVALID_COLUMN_RULE");
+  return Object.freeze({columnRuleWidth:cssValue(width,"column-rule-width"),columnRuleStyle:String(style),columnRuleColor:cssValue(color,"column-rule-color")});
+}
+export function corePaintHyphens(mode="manual") {
+  const value=String(mode);
+  if(!["none","manual","auto"].includes(value)) throw new CoreWebAuthoringError("Invalid hyphens mode.","CORE_WEB_INVALID_HYPHENS");
+  return Object.freeze({hyphens:value});
+}
+export function corePaintFontFeatureSettings(settings) {
+  const value=cssValue(settings,"font-feature-settings");
+  if(/[{};]/.test(value)) throw new CoreWebAuthoringError("Invalid font feature settings.","CORE_WEB_INVALID_FONT_FEATURES");
+  return Object.freeze({fontFeatureSettings:value});
+}
+export function corePaintFontVariationSettings(axes) {
+  if(!Array.isArray(axes)||!axes.length) throw new CoreWebAuthoringError("Font variation axes must be a non-empty array.","CORE_WEB_INVALID_FONT_VARIATIONS");
+  const parts=axes.map(axis=>{
+    if(!Array.isArray(axis)||axis.length!==2||typeof axis[0]!=="string"||!/^[\\x20-\\x7e]{4}$/.test(axis[0])||!Number.isFinite(Number(axis[1]))) throw new CoreWebAuthoringError("Each font variation axis needs a four-character tag and finite value.","CORE_WEB_INVALID_FONT_VARIATIONS");
+    return JSON.stringify(axis[0])+" "+Number(axis[1]);
+  });
+  return Object.freeze({fontVariationSettings:parts.join(", ")});
+}
+export function corePaintTextEmphasis(style="filled",color="currentColor",position="over") {
+  const styles=new Set(["none","filled","open","dot","circle","double-circle","triangle","sesame"]);
+  if(!styles.has(String(style))||!["over","under"].includes(String(position))) throw new CoreWebAuthoringError("Invalid text emphasis settings.","CORE_WEB_INVALID_TEXT_EMPHASIS");
+  return Object.freeze({textEmphasisStyle:String(style),textEmphasisColor:cssValue(color,"text-emphasis-color"),textEmphasisPosition:position});
+}
+export function corePaintMask(value) { return Object.freeze({mask:cssValue(value,"mask")}); }
+export function corePaintClipPath(value) {
+  const v=cssValue(value,"clip-path");
+  if(!/^(?:none|inset\\(|circle\\(|ellipse\\(|polygon\\(|path\\(|url\\(|xywh\\()/i.test(v)) throw new CoreWebAuthoringError("Unsupported clip-path form.","CORE_WEB_INVALID_CLIP_PATH");
+  return Object.freeze({clipPath:v});
+}
+
+export function coreWebHgroup(content,attributes={}) { return coreWebElement("hgroup",content,attributes); }
+export function coreWebBdi(content,attributes={}) { return coreWebElement("bdi",content,attributes); }
+export function coreWebBdo(direction,content,attributes={}) {
+  const dir=String(direction).toLowerCase();
+  if(!["ltr","rtl"].includes(dir)) throw new CoreWebAuthoringError("Bdo direction must be ltr or rtl.","CORE_WEB_INVALID_BDO_DIRECTION");
+  return coreWebElement("bdo",content,{...attributes,dir});
+}
+export function coreWebCite(content,attributes={}) { return coreWebElement("cite",content,attributes); }
+export function coreWebDeleted(content,attributes={}) { return coreWebElement("del",content,attributes); }
+export function coreWebInserted(content,attributes={}) { return coreWebElement("ins",content,attributes); }
+export function coreWebSummary(content,attributes={}) { return coreWebElement("summary",content,attributes); }
+export function coreWebOption(value,label,attributes={}) { return coreWebElement("option",label,{...attributes,value:String(value)}); }
+export function coreWebOptGroup(label,options,attributes={}) {
+  if(!Array.isArray(options)||options.some(option=>!option||option.type!=="element"||option.tag!=="option")) throw new TypeError("Option groups accept CORE option nodes only.");
+  return htmlElement("optgroup",{...attributes,label:String(label)},options);
+}
+export function coreWebRubyText(content,attributes={}) { return coreWebElement("rt",content,attributes); }
