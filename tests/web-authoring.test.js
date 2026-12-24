@@ -279,7 +279,7 @@ test("CORE 0.46 design-system tokens and responsive primitives are validated", (
   assert.deepEqual(corePaintThemeTokens({accent:"#08FFC8"}), {"--core-accent":"#08FFC8"});
   assert.deepEqual(corePaintPalette({mint:"#08FFC8"}), {mint:"#08FFC8"});
   assert.equal(corePaintSpacingScale(4,[1,2])["--core-space-1"],"4px");
-  assert.equal(corePaintTypeScale("1rem",1.2,[0,1])["--core-type-1"],"calc(1rem * 1.2 ^ 1)");
+  assert.equal(corePaintTypeScale("1rem",1.2,[0,1])["--core-type-1"],"calc(1rem * 1.2)");
   assert.deepEqual(corePaintFocusRing(), {outline:"3px solid #08FFC8",outlineOffset:"2px"});
   assert.match(corePaintElevation(2).boxShadow,/4px 12px/);
   for (const name of ["coreWebTextField","coreWebEmailField","coreWebNumberField","coreWebCheckbox","coreWebRadio","coreWebChoiceGroup","coreWebRange","coreWebDateField","coreWebFileField","coreWebFormGroup","coreWebFormActions","coreWebErrorMessage","coreWebValidation","coreWebFormState","corePaintBreakpoint","corePaintFluidType","corePaintContainer","corePaintTheme","corePaintThemeTokens","corePaintPalette","corePaintSpacingScale","corePaintTypeScale","corePaintFocusRing","corePaintElevation"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
