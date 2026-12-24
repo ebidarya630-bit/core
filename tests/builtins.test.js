@@ -41,3 +41,29 @@ test("host functions can explicitly override built-ins", () => {
   const result = run('<core><emit value="{{ numAbs(-2) }}"/></core>', { functions: { numAbs: value => value + 100 } });
   assert.deepEqual(result.output, [98]);
 });
+
+test("provides bounded numeric ranges and advanced array helpers", () => {
+  const result = run('<core><emit value="{{ range(1, 6) }}"/><emit value="{{ range(5, 0, -2) }}"/><array name="nested"><item value="{{ 1 }}"/><item value="{{ inner }}"/></array><emit value="{{ arrayChunk(range(1, 6), 2) }}"/><emit value="{{ arrayFlatten(nested, 2) }}"/><emit value="{{ arrayCount(range(1, 6), 3) }}"/></core>', { variables: { inner: [2, [3, 4]] } });
+  assert.deepEqual(result.output, [[1, 2, 3, 4, 5], [5, 3, 1], [[1, 2], [3, 4], [5]], [1, 2, 3, 4], 1]);
+  assert.throws(() => CORE_BUILTIN_FUNCTIONS.range(0, 1, 0), /step cannot be zero/);
+  assert.throws(() => CORE_BUILTIN_FUNCTIONS.range(0, 10001), /10000 items/);
+  assert.throws(() => CORE_BUILTIN_FUNCTIONS.arrayChunk([1], 0), /at least 1/);
+});
+
+test("provides deterministic UTC date helpers", () => {
+  const result = run('<core><emit value="{{ dateIsValid(\'2024-02-29T12:00:00Z\') }}"/><emit value="{{ dateIsValid(\'not-a-date\') }}"/><emit value="{{ dateToISO(\'2024-02-29T12:00:00Z\') }}"/><emit value="{{ dateAdd(\'2024-02-29T12:00:00Z\', 1, \'days\') }}"/><emit value="{{ dateDiff(\'2024-02-28T00:00:00Z\', \'2024-03-01T00:00:00Z\', \'days\') }}"/><emit value="{{ dateParts(\'2024-02-29T12:34:56Z\') }}"/></core>');
+  assert.deepEqual(result.output, [
+    true, false, "2024-02-29T12:00:00.000Z", "2024-03-01T12:00:00.000Z", 2,
+    Object.assign(Object.create(null), { year: 2024, month: 2, day: 29, hour: 12, minute: 34, second: 56, millisecond: 0, weekday: 4 })
+  ]);
+  assert.throws(() => CORE_BUILTIN_FUNCTIONS.dateAdd("2024-01-01", 1, "weeks"), /unit must be/);
+});
+
+test("adds safe object entry, pick and omit helpers", () => {
+  const result = run('<core><object name="record"><property name="name" value="Ada"/><property name="age" value="{{ 12 }}"/><property name="active" value="{{ true }}"/></object><emit value="{{ objectEntries(record) }}"/><emit value="{{ objectPick(record, keys) }}"/><emit value="{{ objectOmit(record, keys) }}"/></core>', { variables: { keys: ["name", "age"] } });
+  assert.deepEqual(result.output, [
+    [["name", "Ada"], ["age", 12], ["active", true]],
+    Object.assign(Object.create(null), { name: "Ada", age: 12 }),
+    Object.assign(Object.create(null), { active: true })
+  ]);
+});
