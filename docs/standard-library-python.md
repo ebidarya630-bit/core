@@ -81,6 +81,35 @@ CORE provides a structured `<using object="manager" as="resource">` block for de
 
 The runtime calls `enter()` before the body and `exit(null)` after normal completion. If the body throws, `exit(error)` runs; returning a truthy value suppresses that error, while a falsey value rethrows it. Both sync and async runtimes support the protocol and await asynchronous methods in async mode. Cleanup is not called if `enter()` itself fails.
 
+## Variable declarations and mutation
+
+CORE variables are native runtime bindings. Synchronous and asynchronous execution use the same rules.
+
+- `<let name="score" value="{{ 10 }}"/>` declares a mutable variable.
+- `<var name="pending"/>` is a mutable declaration that starts as `undefined`. An uninitialized `<let>` behaves the same way.
+- `<const name="limit" value="{{ 100 }}"/>` declares an immutable binding and must have an initial value.
+- `<set name="score" value="{{ score + 5 }}"/>` assigns a new value while preserving any declared type.
+- `<unset name="pending"/>` removes a mutable binding from the nearest lexical scope. Constants cannot be unset.
+- Optional `type` annotations are checked on declaration and assignment. An uninitialized typed variable must accept `undefined` (or use `any`) before it can be assigned another value.
+
+Variable updates are explicit:
+
+```xml
+<core>
+  <var name="count"/>
+  <set name="count" value="{{ 4 }}"/>
+  <increment name="count"/>
+  <decrement name="count" by="{{ 2 }}"/>
+  <update name="count" operation="multiply" value="{{ 3 }}"/>
+  <var name="message" value="CORE"/>
+  <update name="message" operation="append" value=" language"/>
+  <print value="{{ count }}"/>
+  <print value="{{ message }}"/>
+</core>
+```
+
+Supported `operation` values: `add`, `subtract`, `multiply`, `divide`, `modulo`, and `append`. Append accepts two strings or two arrays and returns a new array rather than mutating the original. Division/modulo by zero and non-finite numeric results are rejected. Increment/decrement default to a step of 1 and accept an optional `by` attribute.
+
 ## Native function decorators
 
 A CORE function declaration may specify `decorator="wrapperName"`. The wrapper receives the original function as its first parameter, followed by the decorated function's normal arguments. Its parameter count must therefore be exactly one greater than the target function's parameter count. The wrapper can call the original function by name as an ordinary CORE function value.
