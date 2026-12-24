@@ -1,0 +1,14 @@
+<core>
+  <html>
+    <main class="panel">
+      <h1>Recipe Scaler</h1><label>Original servings <input id="base" type="number" min="1" value="4"></label><label>New servings <input id="target" type="number" min="1" value="6"></label><div id="ingredients"></div>
+      <footer class="muted">Built with AXT CORE · Recipe Scaler</footer>
+    </main>
+  </html>
+  <css>
+:root{color-scheme:dark;font-family:system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at top,#163c38,#0d1114 65%);color:#eaf7f4}.panel{width:min(100%,620px);padding:26px;border:1px solid #285d55;border-radius:20px;background:#111b1c;box-shadow:0 20px 60px #0008}h1{color:#08ffc8;margin-top:0}button,input,select,textarea{font:inherit;border:1px solid #37635c;border-radius:9px;padding:10px;background:#0b1415;color:#effffb;margin:4px}button{background:#08ffc8;color:#06231e;border:0;font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:default}input,textarea{max-width:100%}output{display:block;color:#08ffc8;font-size:1.8rem;margin:14px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}li{padding:8px;border-bottom:1px solid #29413e}small,.muted{color:#9bbab2}.card{padding:12px;border-radius:12px;background:#0a2521;margin:10px 0}label{display:block;margin:10px 0}
+  </css>
+  <javascript>
+const ingredients=[["Flour",200,"g"],["Milk",250,"ml"],["Sugar",50,"g"],["Eggs",2,""]];const root=document.querySelector("#ingredients");function draw(){root.innerHTML="";const b=Math.max(1,Number(document.querySelector("#base").value)||1),t=Math.max(1,Number(document.querySelector("#target").value)||1);ingredients.forEach(([name,amount,unit])=>{const p=document.createElement("p");p.textContent=name+": "+(amount*t/b).toFixed(2).replace(/\.00$/,"")+" "+unit;root.append(p)})}document.querySelector("#base").oninput=draw;document.querySelector("#target").oninput=draw;draw();
+  </javascript>
+</core>
