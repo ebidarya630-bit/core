@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added `<switch value="{{ ... }}">` with strict `case` matching and an optional `default` branch.
+- Implemented and tested `<break/>` and `<continue/>` across `for`, `while`, and `repeat`, scoped to the nearest loop.
+
 - Added `<break/>` and `<continue/>` for loop control, with errors outside loops and function-boundary isolation.
 
 - Added condition-controlled `<while test="{{ ... }}">` loops to the CORE interpreter.
