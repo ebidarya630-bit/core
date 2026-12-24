@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.19.0 - CORE CLI and interactive REPL
+
+- Added `core run`, `core check`, `core format`, and `core package check` commands.
+- Added an interactive REPL with multiline CORE submissions and built-in help/exit commands.
+- Added `--help` and `--version`, readable source diagnostics, and optional in-place formatting.
+- Registered the `core` executable and added CLI integration tests.
+- Preserved the runtime's explicit host-capability security model; file access belongs to explicit CLI commands.
+
+
 ## 0.18.0 - Package system and dependency management
 
 - Added validated JSON package manifests with stable semantic versions and dependency declarations.
