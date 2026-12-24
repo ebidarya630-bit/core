@@ -107,7 +107,7 @@ function randomUnit(seed) {
 }
 const normalizePosixPath = (value, label) => {
   const input = text(value, label);
-  if (input.includes("\\0")) throw new TypeError("Paths cannot contain null bytes.");
+  if (input.includes("\0")) throw new TypeError("Paths cannot contain null bytes.");
   const absolute = input.startsWith("/");
   const parts = [];
   for (const part of input.split("/")) {
@@ -214,7 +214,7 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
     let joined = "";
     for (const value of values) {
       const part = text(value, "pathJoin");
-      if (part.includes("\\0")) throw new TypeError("Paths cannot contain null bytes.");
+      if (part.includes("\0")) throw new TypeError("Paths cannot contain null bytes.");
       if (part.startsWith("/")) joined = part;
       else if (part) joined = joined ? joined.replace(/\\/+$/, "") + "/" + part : part;
     }
