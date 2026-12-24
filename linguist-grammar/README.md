@@ -15,8 +15,19 @@ The embedded-language scopes reflect the currently supported browser bridge. Oth
 
 ## Validation
 
-The grammar is JSON and can be loaded by TextMate-compatible editors. Run `node test/validate.mjs` from this directory to validate JSON structure, required scopes, and regular-expression compilation.
+Run:
 
-## Linguist publication note
+```sh
+npm test
+```
 
-GitHub Linguist vendors grammar **repositories**, not individual files. This directory is a prepared source package inside the main AXT CORE repository; it is not yet a standalone grammar repository and must be published separately before `script/add-grammar` can consume it. Keep this package focused on the grammar and its license when publishing it as its own public repository.
+This validates the grammar JSON, required repository entries, and regular-expression compilation.
+
+## GitHub Linguist
+
+This is the standalone public grammar repository intended for use with GitHub Linguist's documented `script/add-grammar` workflow. The grammar is MIT-licensed and its primary file extension is `.xtcr`.
+
+Repository: https://github.com/ebidarya630-bit/axt-core-grammar
+Language implementation: https://github.com/ebidarya630-bit/core
+
+The grammar provides syntax highlighting only. It does not implement or replace the CORE parser, interpreter, or browser runtime.
