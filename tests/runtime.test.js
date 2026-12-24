@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { run, CoreRuntime } from "../src/runtime.js";
 
 test("declares mutable and constant variables", () => {
-  const result = run('<core><let name="count" value="{{ 2 + 3 }}"/><const name="limit" value="10"/><set name="count" value="{{ count * 2 }}"/></core>');
+  const result = run('<core><let name="count" value="{{ 2 + 3 }}"/><const name="limit" value="{{ 10 }}"/><set name="count" value="{{ count * 2 }}"/></core>');
   assert.equal(result.variables.count, 10);
   assert.equal(result.variables.limit, 10);
 });
@@ -22,7 +22,7 @@ test("uses lexical scopes in array loops", () => {
 });
 
 test("executes if and else branches", () => {
-  const yes = run('<core><let name="answer" value="0"/><if test="{{ 5 > 3 }}"><then><set name="answer" value="1"/></then><else><set name="answer" value="2"/></else></if></core>');
+  const yes = run('<core><let name="answer" value="{{ 0 }}"/><if test="{{ 5 > 3 }}"><then><set name="answer" value="{{ 1 }}"/></then><else><set name="answer" value="{{ 2 }}"/></else></if></core>');
   const no = run('<core><let name="answer" value="0"/><if test="{{ false }}"><then><set name="answer" value="1"/></then><else><set name="answer" value="2"/></else></if></core>');
   assert.equal(yes.variables.answer, 1);
   assert.equal(no.variables.answer, 2);
