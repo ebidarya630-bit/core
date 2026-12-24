@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.26.0 - Native function decorators
+
+- Added named wrapper decorators through the `decorator` attribute on function declarations.
+- Decorated functions preserve their original parameter contract and invoke the wrapper with the original function plus call arguments.
+- Added synchronous and asynchronous decorator execution and validation for wrapper signatures.
+- Added tests for wrapped return values, async wrappers, and invalid decorator signatures.
+
 ## 0.25.0 - First-class functions and functional collections
 
 - Enabled CORE function values as callbacks for higher-order collection operations.
