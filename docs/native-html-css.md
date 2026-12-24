@@ -90,3 +90,8 @@ Inputs are built with safe attribute handling, generated IDs where needed, and s
 ## CORE 0.47: interaction vocabulary
 
 This release adds ten APIs: `coreWebAction`, `coreWebEvent`, `coreWebState`, `coreWebToggle`, `coreWebTabs`, `coreWebAccordion`, `coreWebToast`, `coreWebTooltip`, `coreWebMenu`, and `coreWebPopover`. Actions and events are serializable descriptors with allowlisted names. UI builders produce semantic HTML with accessibility roles and safe text/attribute handling. Browser-side event dispatch and live state updates remain a separate runtime milestone.
+
+
+## CORE 0.48: CSS behavior, responsive queries, and motion
+
+This batch adds 12 APIs: `corePaintStateRule`, `corePaintPseudoRule`, `corePaintMediaQuery`, `corePaintContainerQuery`, `corePaintReducedMotion`, `corePaintKeyframes`, `corePaintAnimationPreset`, `corePaintTransitionPreset`, `corePaintScrollSnap`, `corePaintGridAutoFlow`, `corePaintTextWrap`, and `corePaintColorScheme`. These helpers create structured CSS rules or validated declarations using CORE's existing CSS safety layer.
