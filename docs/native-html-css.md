@@ -165,3 +165,8 @@ Added HTML APIs: coreWebDataTerm, coreWebDataDescription, coreWebFigureCaption, 
 ## CORE 0.60: typography and SVG graphics
 
 Added 30 CSS presentation helpers for text stroke, font selection and alternates, whitespace collapsing, text wrapping, vertical alignment, SVG fill/stroke geometry, opacity, vector effects, baselines, and paint order. Numeric opacity values are restricted to the inclusive 0-1 range; enum-driven SVG properties use explicit allowlists. Added `coreWebRubyParenthesis` and `coreWebQuotation` for ruby fallback parentheses and inline quotations.
+
+
+## CORE 0.61: motion, transforms, and semantic content
+
+Added 25 CSS helpers for transition timing and behavior, animation lifecycle controls, independent 2D/3D transform properties, and text emphasis styling/placement. Added 16 semantic HTML builders for search landmarks, disclosure, ruby annotations, definition lists, quotations, code/preformatted content, keyboard and sample output, variables, abbreviations, revisions, and time elements. Discrete enum values and numeric animation iteration counts are validated before serialization.
