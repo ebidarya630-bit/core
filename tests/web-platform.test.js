@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {CoreWebPlatformError,CORE_WEB_FUNCTIONS,webUrlParse,webQueryGet,webQueryAll,webQueryBuild,webRouteMatch,webRequest,webHeaders,webCookieParse,webResponse} from "../src/web-platform.js";
+test("URL parsing returns immutable data",()=>{const u=webUrlParse("/items?id=1&id=2","https://example.test/base");assert.equal(u.pathname,"/items");assert.deepEqual(u.query.id,["1","2"]);assert.ok(Object.isFrozen(u));});
+test("invalid URL has stable error",()=>assert.throws(()=>webUrlParse("://bad"),e=>e.code==="CORE_WEB_INVALID_URL"));
+test("query helpers support repeated values and encoding",()=>{assert.equal(webQueryGet("?q=core","q"),"core");assert.deepEqual(webQueryAll("q=a&q=b","q"),["a","b"]);assert.equal(webQueryBuild({q:"hello world",tag:["a","b"],skip:null}),"q=hello+world&tag=a&tag=b");});
+test("routes support named and wildcard params",()=>{assert.equal(webRouteMatch("/users/:id","/users/42").params.id,"42");assert.equal(webRouteMatch("/users/:id","/users"),null);assert.equal(webRouteMatch("/assets/*file","/assets/a/b.svg").params.file,"a/b.svg");});
+test("routes reject unsafe definitions and methods",()=>{assert.throws(()=>webRouteMatch("/x/:__proto__","/x/a"),CoreWebPlatformError);assert.throws(()=>webRouteMatch("/x/:id/:id","/x/a/a"),CoreWebPlatformError);assert.throws(()=>webRouteMatch("/x","/x","TRACE"),CoreWebPlatformError);});
+test("requests normalize method URL and headers",()=>{const r=webRequest({method:"post",url:"/api?q=1",headers:{"Content-Type":"application/json"}});assert.equal(r.method,"POST");assert.equal(r.url.pathname,"/api");assert.equal(r.headers["content-type"],"application/json");});
+test("headers are case-insensitive and block CRLF injection",()=>{const h=webHeaders({"X-Trace":"abc"});assert.equal(h.get("x-trace"),"abc");assert.equal(h.has("X-TRACE"),true);assert.throws(()=>webHeaders({"x-test":"ok\r\nInjected: yes"}),CoreWebPlatformError);});
+test("cookies reject prototype keys and preserve first duplicate",()=>{const c=webCookieParse("theme=dark;token=a%20b;theme=light;__proto__=x");assert.equal(c.theme,"dark");assert.equal(c.token,"a b");assert.equal(Object.hasOwn(c,"__proto__"),false);});
+test("responses validate status",()=>{assert.deepEqual({...webResponse("created",{status:201,headers:{"Content-Type":"text/plain"}})},{status:201,headers:{"content-type":"text/plain"},body:"created"});assert.throws(()=>webResponse("bad",{status:700}),CoreWebPlatformError);});
+test("exports stable web functions",()=>assert.deepEqual(Object.keys(CORE_WEB_FUNCTIONS).sort(),["webCookieParse","webQueryAll","webQueryBuild","webQueryGet","webRouteMatch","webUrlParse"]));
