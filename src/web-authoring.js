@@ -125,7 +125,7 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   corePaintFontFamily, corePaintFontWeight, corePaintLineHeight, corePaintTextTransform, corePaintTextIndent, corePaintListStyle, corePaintBorderStyle, corePaintBoxSizing, corePaintObjectPosition, corePaintScrollBehavior, corePaintPointerEvents, corePaintUserSelect, corePaintVisibility, corePaintZIndex, corePaintOutlineOffset,
   coreWebTableCell, coreWebTableHeaderCell, coreWebTableCaption, coreWebTableHead, coreWebTableBody, coreWebTableFoot, coreWebDataTable, coreWebAbbreviation, coreWebKeyboard, coreWebSample, coreWebVariable, coreWebRuby, coreWebWordBreak, coreWebLineBreak,
   corePaintFlexBasis, corePaintFlexGrow, corePaintFlexShrink, corePaintFlexOrder, corePaintAlignSelf, corePaintJustifySelf, corePaintPlaceItems, corePaintGridAutoRows, corePaintGridAutoColumns, corePaintGridTemplateAreas, corePaintPlaceContent,
-  coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation, corePaintProperty, corePaintScope, corePaintStartingStyle
+  coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation, corePaintProperty, corePaintScope, corePaintStartingStyle, corePaintPage, corePaintCounterStyle, corePaintScrollTimeline, corePaintTimelineScope, corePaintViewTransition, corePaintAnchorName, corePaintPositionAnchor, corePaintPositionArea, corePaintPositionTry
 });
 
 
@@ -1195,7 +1195,7 @@ export function corePaintProperty(name, syntax, inherits, initialValue) {
 /** Build a scoped CSS rule block from validated rules. */
 export function corePaintScope(startSelector, endSelector, rules) {
   const start = cssBlockHeader("scope start", String(startSelector));
-  const end = endSelector == null ? "" : " to " + cssBlockHeader("scope end", String(endSelector));
+  const end = endSelector == null ? "" : " to (" + cssBlockHeader("scope end", String(endSelector)) + ")";
   if (!Array.isArray(rules) || rules.some(rule => !rule || typeof rule.selector !== "string" || !Array.isArray(rule.declarations))) throw new TypeError("CSS scope expects validated cssRule results.");
   const safeRules = rules.map(rule => cssRule(rule.selector, Object.fromEntries(rule.declarations)));
   return "@scope (" + start + ")" + end + " {\n" + cssRender(safeRules) + "\n}";
@@ -1206,4 +1206,112 @@ export function corePaintStartingStyle(rules) {
   if (!Array.isArray(rules) || !rules.length || rules.some(rule => !rule || typeof rule.selector !== "string" || !Array.isArray(rule.declarations))) throw new TypeError("Starting-style requires validated CSS rules.");
   const safeRules = rules.map(rule => cssRule(rule.selector, Object.fromEntries(rule.declarations)));
   return "@starting-style {\n" + cssRender(safeRules) + "\n}";
+}
+
+
+const CORE_PAGE_DESCRIPTORS = new Set(["size","marks","bleed","page-orientation","margin","margin-top","margin-right","margin-bottom","margin-left","margin-block","margin-inline","margin-header","margin-footer"]);
+export function corePaintPage(name, descriptors) {
+  const pageName = name == null || name === "" ? "" : " " + cssBlockHeader("page name", String(name));
+  const entries = ownEntries(descriptors, "Page descriptors");
+  if (!entries.length) throw new CoreWebAuthoringError("A page rule needs at least one descriptor.", "CORE_WEB_EMPTY_PAGE");
+  const lines = entries.map(([key,value]) => {
+    const prop = key.replace(/[A-Z]/g,c=>"-"+c.toLowerCase()).toLowerCase();
+    if (!CORE_PAGE_DESCRIPTORS.has(prop)) throw new CoreWebAuthoringError("Unsupported page descriptor: "+prop, "CORE_WEB_INVALID_PAGE_DESCRIPTOR");
+    return "  "+prop+": "+cssValue(value,prop)+";";
+  });
+  return "@page"+pageName+" {\\n"+lines.join("\\n")+"\\n}";
+}
+const CORE_COUNTER_DESCRIPTORS = new Set(["system","symbols","additive-symbols","negative","prefix","suffix","range","pad","fallback"," speak-as"]);
+export function corePaintCounterStyle(name, descriptors) {
+  const key=String(name);
+  if (!/^[-_A-Za-z][-_A-Za-z0-9]*$/.test(key) || key.startsWith("--")) throw new CoreWebAuthoringError("Invalid counter-style name.","CORE_WEB_INVALID_COUNTER_NAME");
+  const entries=ownEntries(descriptors,"Counter-style descriptors");
+  if (!entries.some(([k])=>k==="system")) throw new CoreWebAuthoringError("Counter styles require a system descriptor.","CORE_WEB_MISSING_COUNTER_SYSTEM");
+  const lines=entries.map(([raw,value])=>{
+    const prop=raw.replace(/[A-Z]/g,c=>"-"+c.toLowerCase()).toLowerCase();
+    if (!CORE_COUNTER_DESCRIPTORS.has(prop)) throw new CoreWebAuthoringError("Unsupported counter descriptor: "+prop,"CORE_WEB_INVALID_COUNTER_DESCRIPTOR");
+    return "  "+prop+": "+cssValue(value,prop)+";";
+  });
+  return "@counter-style "+key+" {\\n"+lines.join("\\n")+"\\n}";
+}
+export function corePaintScrollTimeline(name, options={}) {
+  const key=String(name);
+  if (!/^[-_A-Za-z][-_A-Za-z0-9]*$/.test(key)) throw new CoreWebAuthoringError("Invalid scroll timeline name.","CORE_WEB_INVALID_TIMELINE_NAME");
+  const axis=options.axis ?? "block", source=options.source ?? "nearest";
+  if (!["block","inline","x","y"].includes(axis)) throw new CoreWebAuthoringError("Invalid scroll timeline axis.","CORE_WEB_INVALID_TIMELINE_AXIS");
+  if (!["nearest","root","self"].includes(source)) throw new CoreWebAuthoringError("Invalid scroll timeline source.","CORE_WEB_INVALID_TIMELINE_SOURCE");
+  const range=options.range == null ? null : cssValue(options.range,"scroll-timeline");
+  return Object.freeze({"scroll-timeline-name":key,"scroll-timeline-axis":axis,...(range?{"scroll-timeline":key+" "+source+" "+range}:{})});
+}
+export function corePaintTimelineScope(names) {
+  const list=(Array.isArray(names)?names:[names]).map(String);
+  if (!list.length || list.some(x=>!/^[-_A-Za-z][-_A-Za-z0-9]*$/.test(x))) throw new CoreWebAuthoringError("Invalid timeline scope names.","CORE_WEB_INVALID_TIMELINE_SCOPE");
+  return Object.freeze({timelineScope:list.join(" ")});
+}
+export function corePaintViewTransition(name) {
+  const value=String(name);
+  if (!/^[-_A-Za-z][-_A-Za-z0-9]*$/.test(value) || value==="none") throw new CoreWebAuthoringError("Invalid view-transition name.","CORE_WEB_INVALID_VIEW_TRANSITION");
+  return Object.freeze({viewTransitionName:value});
+}
+export function corePaintAnchorName(names) {
+  const list=(Array.isArray(names)?names:[names]).map(String);
+  if (!list.length || list.some(x=>!/^[-_A-Za-z][-_A-Za-z0-9]*$/.test(x))) throw new CoreWebAuthoringError("Invalid anchor names.","CORE_WEB_INVALID_ANCHOR_NAME");
+  return Object.freeze({anchorName:list.join(" ")});
+}
+export function corePaintPositionAnchor(name) {
+  const value=String(name);
+  if (!/^[-_A-Za-z][-_A-Za-z0-9]*$/.test(value)) throw new CoreWebAuthoringError("Invalid position anchor name.","CORE_WEB_INVALID_POSITION_ANCHOR");
+  return Object.freeze({positionAnchor:value});
+}
+export function corePaintPositionArea(area) {
+  const value=String(area);
+  const allowed=new Set(["center","top","top left","top center","top right","left","left center","right","right center","bottom","bottom left","bottom center","bottom right","span-all","span-top","span-bottom","span-left","span-right"]);
+  if (!allowed.has(value)) throw new CoreWebAuthoringError("Unsupported position-area value.","CORE_WEB_INVALID_POSITION_AREA");
+  return Object.freeze({positionArea:value});
+}
+export function corePaintPositionTry(name, declarations) {
+  const key=String(name);
+  if (!/^--[-_A-Za-z][-_A-Za-z0-9]*$/.test(key)) throw new CoreWebAuthoringError("Position-try names must begin with --.","CORE_WEB_INVALID_POSITION_TRY");
+  const entries=ownEntries(declarations,"Position-try declarations");
+  if (!entries.length) throw new CoreWebAuthoringError("Position-try requires declarations.","CORE_WEB_EMPTY_POSITION_TRY");
+  const safe=cssRule(".core-position-try",Object.fromEntries(entries));
+  return "@position-try "+key+" {\\n"+safe.declarations.map(([k,v])=>"  "+k+": "+v+";").join("\\n")+"\\n}";
+}
+
+export function coreWebSource(attributes={}) {
+  const attrs={...attributes};
+  if (attrs.src != null) attrs.src=validateUrl(attrs.src,"src");
+  if (attrs.srcset != null && /(?:javascript|vbscript|data):/i.test(String(attrs.srcset))) throw new CoreWebAuthoringError("Unsafe source set URL.","CORE_WEB_UNSAFE_URL");
+  return htmlElement("source",attrs);
+}
+export function coreWebCanvas(width,height,fallback="",attributes={}) {
+  const w=Number(width),h=Number(height);
+  if (!Number.isInteger(w)||w<=0||!Number.isInteger(h)||h<=0) throw new CoreWebAuthoringError("Canvas dimensions must be positive integers.","CORE_WEB_INVALID_CANVAS_SIZE");
+  return coreWebElement("canvas",fallback,{...attributes,width:w,height:h});
+}
+export function coreWebMap(name,areas=[],attributes={}) {
+  const key=htmlId(name);
+  if (!Array.isArray(areas)||areas.some(area=>!area||area.type!=="element"||area.tag!=="area")) throw new TypeError("Image maps accept CORE area nodes only.");
+  return htmlElement("map",{...attributes,name:key},areas);
+}
+export function coreWebArea(shape,coords,href,alt,attributes={}) {
+  const normalized=String(shape).toLowerCase(), allowed=new Set(["rect","circle","poly","default"]);
+  if (!allowed.has(normalized)) throw new CoreWebAuthoringError("Invalid image-map shape.","CORE_WEB_INVALID_AREA_SHAPE");
+  const numbers=Array.isArray(coords)?coords.map(Number):String(coords??"").split(",").map(Number);
+  if (normalized!=="default" && (!numbers.length||numbers.some(n=>!Number.isFinite(n)))) throw new CoreWebAuthoringError("Image-map coordinates must be finite numbers.","CORE_WEB_INVALID_AREA_COORDS");
+  if (normalized==="rect"&&numbers.length!==4 || normalized==="circle"&&numbers.length!==3 || normalized==="poly"&&(numbers.length<6||numbers.length%2!==0)) throw new CoreWebAuthoringError("Image-map coordinate count does not match its shape.","CORE_WEB_INVALID_AREA_COORDS");
+  const attrs={...attributes,shape:normalized,...(normalized==="default"?{}:{coords:numbers.join(",")}),alt:String(alt??"")};
+  if (href!=null) attrs.href=validateUrl(href,"href");
+  return htmlElement("area",attrs);
+}
+export function coreWebData(value,content,attributes={}) {
+  return coreWebElement("data",content,{...attributes,value:String(value)});
+}
+export function coreWebSlot(name="",fallback="",attributes={}) {
+  const slotName=String(name);
+  if (slotName && !/^[A-Za-z0-9_-]+$/.test(slotName)) throw new CoreWebAuthoringError("Invalid slot name.","CORE_WEB_INVALID_SLOT_NAME");
+  return coreWebElement("slot",fallback,{...attributes,...(slotName?{name:slotName}:{})});
+}
+export function coreWebTemplate(content,attributes={}) {
+  return coreWebElement("template",content,attributes);
 }
