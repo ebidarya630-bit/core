@@ -58,6 +58,27 @@ CORE function declarations are first-class values. A declared function can be pa
 
 Available operations: `functionalMap`, `functionalFilter`, `functionalReduce`, `functionalFind`, `functionalEvery`, `functionalSome`, and `functionalFlatMap`. Callbacks receive the current value and may optionally declare index and source-array parameters. Reduction callbacks receive accumulator, current value, index, and source array. Both sync and async runtimes support CORE callbacks; the async runtime awaits asynchronous work performed inside a callback. Inputs and outputs are bounded by runtime execution limits.
 
+## Native function decorators
+
+A CORE function declaration may specify `decorator="wrapperName"`. The wrapper receives the original function as its first parameter, followed by the decorated function's normal arguments. Its parameter count must therefore be exactly one greater than the target function's parameter count. The wrapper can call the original function by name as an ordinary CORE function value.
+
+```xml
+<core>
+  <function name="withPrefix">
+    <param name="original"/>
+    <param name="value"/>
+    <return value="{{ 'CORE: ' + original(value) }}"/>
+  </function>
+  <function name="message" decorator="withPrefix">
+    <param name="name"/>
+    <return value="{{ 'Hello ' + name }}"/>
+  </function>
+  <print value="{{ message('Ada') }}"/>
+</core>
+```
+
+Decorators work in synchronous and asynchronous execution. This initial design supports one named wrapper per function declaration; decorator stacking, metadata preservation, parameter forwarding/spread, and annotation syntax are future work.
+
 ## Native object-oriented programming
 
 CORE now supports native class declarations and instance creation in both synchronous and asynchronous runtimes:
