@@ -115,3 +115,8 @@ This release adds 15 helpers: `corePaintFontFamily`, `corePaintFontWeight`, `cor
 ## CORE 0.52: structured tables and semantic text
 
 This release adds 14 APIs: `coreWebTableCell`, `coreWebTableHeaderCell`, `coreWebTableCaption`, `coreWebTableHead`, `coreWebTableBody`, `coreWebTableFoot`, `coreWebDataTable`, `coreWebAbbreviation`, `coreWebKeyboard`, `coreWebSample`, `coreWebVariable`, `coreWebRuby`, `coreWebWordBreak`, and `coreWebLineBreak`. Table composition uses CORE row/section nodes and validates header scope values for accessibility.
+
+
+## CORE 0.53: grid and flex layout controls
+
+This release adds 11 helpers: `corePaintFlexBasis`, `corePaintFlexGrow`, `corePaintFlexShrink`, `corePaintFlexOrder`, `corePaintAlignSelf`, `corePaintJustifySelf`, `corePaintPlaceItems`, `corePaintGridAutoRows`, `corePaintGridAutoColumns`, `corePaintGridTemplateAreas`, and `corePaintPlaceContent`. The helpers validate sizing values, alignment keywords, integer ordering, and equal-width named grid rows.
