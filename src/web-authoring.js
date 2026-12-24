@@ -831,7 +831,7 @@ export function coreWebTabs(tabs, options = {}) {
   const selected=options.selected==null?0:Number(options.selected);
   if(!Number.isInteger(selected)||selected<0||selected>=tabs.length) throw new CoreWebAuthoringError("Invalid selected tab.","CORE_WEB_INVALID_TAB");
   const ids=tabs.map((tab,i)=>{if(!tab||tab.label==null||tab.content==null) throw new TypeError("Tabs need label and content.");return {id:String(tab.id||"core-tab-"+i),label:String(tab.label),content:tab.content};});
-  const buttons=ids.map((tab,i)=>htmlElement("button",{type:"button",role:"tab",id:tab.id+"-button","aria-controls":tab.id,"aria-selected":i===selected,tabindex:i===selected?0:-1},[htmlText(tab.label)]));
+  const buttons=ids.map((tab,i)=>htmlElement("button",{type:"button",role:"tab",id:tab.id+"-button","aria-controls":tab.id,"aria-selected":String(i===selected),tabindex:i===selected?0:-1},[htmlText(tab.label)]));
   const panels=ids.map((tab,i)=>htmlElement("section",{role:"tabpanel",id:tab.id,"aria-labelledby":tab.id+"-button",...(i===selected?{}:{hidden:true})},coreWebChildren(tab.content)));
   return htmlElement("div",{class:"core-tabs"},[htmlElement("div",{role:"tablist","aria-label":String(options.label||"Sections")},buttons),...panels]);
 }
