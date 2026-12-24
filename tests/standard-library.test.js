@@ -160,6 +160,6 @@ test("provides safe, normalized POSIX path utilities", () => {
   assert.equal(std.pathIsWithin("/safe", "/safe/file.txt"), true);
   assert.equal(std.pathIsWithin("/safe", "/safeevil/file.txt"), false);
   assert.equal(std.pathIsWithin("/safe", "/safe/../secret"), false);
-  assert.throws(() => std.pathNormalize("bad\\0path"), /null bytes/);
+  assert.throws(() => std.pathNormalize("bad\0path"), /null bytes/);
   assert.throws(() => std.pathRelative("/a", "a/b"), /same absolute/);
 });
