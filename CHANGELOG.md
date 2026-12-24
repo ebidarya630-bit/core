@@ -2,7 +2,7 @@
 
 ## 0.9.0
 
-- Added lazy WebAssembly formatting for Zig and WGSL.
+- Added lazy WebAssembly formatting for Zig.
 - Added Protocol Buffers formatting through the existing Clang-Format WASM engine.
 - Extended CORE foreign-block recognition, aliases, formatter registry tests, and MCI documentation.
 - Updated the release version to 0.9.0.
