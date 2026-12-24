@@ -1,0 +1,84 @@
+<core>
+  <html>
+    <main class="app">
+      <p class="eyebrow">AXT CORE · SHOWCASE 02</p><h1>Expense Tracker</h1>
+      <section class="summary"><span>Total recorded</span><strong id="total">$0.00</strong><small id="count">0 expenses</small></section>
+      <form id="form">
+        <label>Description<input id="description" maxlength="60" required placeholder="Train ticket"></label>
+        <label>Amount<input id="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+        <button type="submit">Add expense</button>
+      </form>
+      <h2>Recent expenses</h2><ul id="items" aria-live="polite"></ul><p id="status" role="status"></p>
+    </main>
+  </html>
+  <css>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 25px 15px; background: #f1f6f3; color: #18312a; font-family: system-ui, sans-serif; }
+    .app { max-width: 550px; margin: auto; padding: 27px; border-radius: 20px; background: white; }
+    .eyebrow { color: #008b69; font-size: 11px; font-weight: 800; letter-spacing: .15em; }
+    .summary { display: grid; gap: 6px; margin: 22px 0; padding: 19px; border-radius: 14px; background: #e6faf2; }
+    .summary strong { font-size: 32px; }
+    form { display: grid; gap: 12px; }
+    label { display: grid; gap: 6px; font-size: 13px; font-weight: 650; }
+    input { width: 100%; padding: 12px; border: 1px solid #cfddd6; border-radius: 9px; font: inherit; }
+    button { padding: 12px; border: 0; border-radius: 9px; background: #087c5d; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    li { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid #e8efeb; }
+    #status, small { color: #64776f; }
+  </css>
+  <javascript>
+    const form = document.getElementById("form");
+    const description = document.getElementById("description");
+    const amount = document.getElementById("amount");
+    const list = document.getElementById("items");
+    const totalNode = document.getElementById("total");
+    const countNode = document.getElementById("count");
+    const status = document.getElementById("status");
+    const storageKey = "axt-core-expenses-v1";
+    let expenses = [];
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      if (Array.isArray(saved)) expenses = saved.filter(x => x && typeof x.description === "string" && Number.isFinite(x.amount) && x.amount > 0);
+    } catch { expenses = []; }
+
+    function money(value) {
+      return new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" }).format(value);
+    }
+    function save() {
+      try { localStorage.setItem(storageKey, JSON.stringify(expenses)); status.textContent = "Saved in this browser."; }
+      catch { status.textContent = "Browser storage is unavailable."; }
+    }
+    function render() {
+      list.replaceChildren();
+      const total = expenses.reduce((sum, item) => sum + item.amount, 0);
+      totalNode.textContent = money(total);
+      countNode.textContent = expenses.length + (expenses.length === 1 ? " expense" : " expenses");
+      expenses.forEach(item => {
+        const row = document.createElement("li");
+        const name = document.createElement("span");
+        const price = document.createElement("strong");
+        name.textContent = item.description;
+        price.textContent = money(item.amount);
+        row.append(name, price);
+        list.append(row);
+      });
+      if (!expenses.length) {
+        const empty = document.createElement("li");
+        empty.textContent = "No expenses yet. Add your first record above.";
+        list.append(empty);
+      }
+    }
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const value = Number(amount.value);
+      const name = description.value.trim();
+      if (!name || !Number.isFinite(value) || value <= 0) {
+        status.textContent = "Enter a description and a positive amount.";
+        return;
+      }
+      expenses.unshift({ description: name, amount: Math.round(value * 100) / 100 });
+      save(); render(); form.reset(); description.focus();
+    });
+    render();
+  </javascript>
+</core>
