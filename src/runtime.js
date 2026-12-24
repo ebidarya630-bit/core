@@ -5,6 +5,7 @@ import { CORE_STRING_FUNCTIONS } from "./strings.js";
 import { CORE_BUILTIN_FUNCTIONS } from "./builtins.js";
 import { CORE_PYTHON_INSPIRED_FUNCTIONS } from "./python-stdlib.js";
 import { CORE_STANDARD_LIBRARY } from "./standard-library.js";
+import { CORE_WEB_AUTHORING_FUNCTIONS } from "./web-authoring.js";
 import { parseCoreType, assertCoreType, matchesCoreType } from "./types.js";
 
 export class CoreRuntimeError extends Error {
@@ -174,7 +175,7 @@ export class CoreRuntime {
     if (++this.steps > this.maxSteps) throw new CoreRuntimeError("Execution step limit exceeded.", node);
   }
   context(env) {
-    const functions = Object.assign(Object.create(null), CORE_BUILTIN_FUNCTIONS, CORE_STRING_FUNCTIONS, CORE_PYTHON_INSPIRED_FUNCTIONS, CORE_STANDARD_LIBRARY, this.hostFunctions);
+    const functions = Object.assign(Object.create(null), CORE_BUILTIN_FUNCTIONS, CORE_STRING_FUNCTIONS, CORE_PYTHON_INSPIRED_FUNCTIONS, CORE_STANDARD_LIBRARY, CORE_WEB_AUTHORING_FUNCTIONS, this.hostFunctions);
     // print() is a CORE-native output function. It writes to the runtime output
     // buffer, never to an ambient host console.
     functions.print = (...values) => {
