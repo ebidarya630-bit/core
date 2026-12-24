@@ -3,7 +3,7 @@
 > Update 2026-12-24: AXT has selected `.xtcr` as the primary file extension. The former `.core` extension remains supported only for backward compatibility and is not proposed for Linguist registration.
 
 **Audit date:** 2026-12-24  
-**Purpose:** Check whether the existing `.core` extension is safe and sufficiently established for a new CORE language entry in GitHub Linguist.
+**Purpose:** Compare the retired `.core` extension with the new `.xtcr` primary extension for GitHub Linguist suitability.
 
 ## Search results
 
@@ -34,7 +34,7 @@ The searches for CORE's distinctive opening and closing tags did not show a mean
 - The raw 40,256 result count must **not** be presented as adoption of the AXT CORE language.
 - The legacy `.core` extension should not be registered as a normal, unconditional language mapping. The new `.xtcr` extension has no observed code-search collisions, but it also has no observed adoption yet, so it is not ready for Linguist registration.
 - A heuristic may be necessary if Linguist maintainers accept the language, but it must be based on stable syntax features and tested against real unrelated `.core` files. We should not invent a heuristic before assembling a representative negative sample set.
-- A more distinctive extension such as `.corelang` could reduce collisions, but changing the language's official extension is a product decision and is not being made in this audit.
+- The extension decision is now made: `.xtcr` is the primary extension, and `.core` remains supported only for backward compatibility.
 
 ## Evidence and reproducibility
 
@@ -53,4 +53,4 @@ GitHub code search was queried for `extension:xtcr` and `extension:xtcr "<core>"
 
 ## Decision
 
-**Do not submit a Linguist pull request yet.** The current evidence does not establish eligible adoption of AXT CORE, and the extension has substantial naming collisions. First choose a license for CORE and its grammar, publish a stable grammar, build independent real-world usage, and collect positive and negative samples. Then reassess whether `.xtcr` has achieved sufficient independent adoption for registration.
+**Do not submit a Linguist pull request yet.** The current evidence does not establish eligible adoption of AXT CORE, and the extension has substantial naming collisions. The project has selected and published the MIT license. Next, publish a stable grammar in a Linguist-acceptable location, build independent real-world `.xtcr` usage, and collect positive and negative samples. Then reassess whether `.xtcr` has achieved sufficient independent adoption for registration.
