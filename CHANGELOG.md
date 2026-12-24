@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.27.0 - Native context managers
+
+- Added `<using>` resource blocks using class `enter()` and `exit(error)` methods.
+- Added deterministic cleanup on normal completion and exceptions, including optional exception suppression.
+- Added sync and async context manager support with awaited enter/exit methods in async runtime.
+- Added tests for cleanup, suppression, async resources, and invalid manager objects.
+
 ## 0.26.0 - Native function decorators
 
 - Added named wrapper decorators through the `decorator` attribute on function declarations.
