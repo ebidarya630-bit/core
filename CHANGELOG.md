@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.32.0 - Native language constructs
+
+- Added named lambda declarations as first-class CORE function values.
+- Added safe array/object destructuring with optional rest bindings.
+- Added filtered array and object comprehensions with bounded execution.
+- Added strict value/type pattern matching with scoped immutable bindings.
+- Implemented matching behavior in synchronous and asynchronous runtimes.
+- Added feature tests and a dedicated syntax/safety guide.
+
+## 0.31.3 - Runtime and CI corrections
+
+- Added explicit output handling for `<print>` and `<println>` in the async runtime.
+- Made bounded iterator collection reject output that exceeds its requested limit.
+- Updated release metadata and corrected a test that compared a null-prototype dictionary with a plain object.
+- Removed a stale hard-coded CLI version expectation.
+
 ## 0.31.1 - Iterator export syntax fix
 
 - Corrected the standard-library export closure detected by CI before the test stage.
