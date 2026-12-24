@@ -1,58 +1,46 @@
-# CORE Standard Library: Python-inspired foundation
+# CORE Standard Library and Python-Inspired Systems
 
-This document is the central inventory for CORE's general-purpose language features. The first implementation phase is intentionally focused on programming-language and standard-library capabilities. HTML, CSS, DOM, browser UI, and web-framework features belong to a later phase and are out of scope here.
+This is the general-purpose language phase of AXT CORE. The scope is language/runtime functionality and standard programming libraries. HTML, CSS, DOM, browser UI, and web-framework work are deliberately deferred to a later phase.
 
-CORE is not Python syntax translated into tags. It is an independent tag-based language that adopts useful ideas from Python and gives them CORE-native names, semantics, runtime behavior, safety limits, tests, and documentation.
+CORE is an independent language, not a Python interpreter. The APIs below use CORE naming and semantics while adopting useful ideas from Python and other general-purpose languages. Similarity does not imply Python source compatibility.
 
-## Current language foundation
+## Language features already present in the runtime
 
-The runtime already provides variables and constants, typed declarations, expressions and operators, native output, conditionals, switch branches, counted/array/conditional loops, loop control, functions, returns, arrays, objects, imports/exports, namespaces, exceptions, async execution, host capabilities, and execution/call-depth limits.
+- Mutable and constant bindings, typed declarations, assignment, expressions, operators, and lexical scopes.
+- Native output through `print(...)`, `<print>`, `<println>`, and backward-compatible `<emit>`.
+- `if/then/else`, `switch/case/default`, counted `repeat`, array `for`, conditional `while`, `break`, and `continue`.
+- Named functions, parameters, calls, return values, recursion limits, and host functions.
+- Arrays, objects, namespaces, imports/exports, and package manifest/version resolution.
+- `try/catch`, thrown errors, async runtime, awaited host functions, and explicit read/write/delete capabilities.
+- Runtime step limits, call-depth limits, typed bindings, and guarded host-value access.
 
-## Existing standard-library modules
+## Standard library modules
 
-| Area | Existing CORE APIs |
-|---|---|
-| Numeric | `numAbs`, `numCeil`, `numFloor`, `numRound`, `numTrunc`, `numSqrt`, `numPow`, `numMin`, `numMax`, `numClamp`, `numMod`, `numLog`, `numSin`, `numCos`, `numTan` |
-| Types and conversion | `typeOf`, `isArray`, `isString`, `isNumber`, `isBoolean`, `isNull`, `isObject`, `toNumber`, `toInteger`, `toBoolean` |
-| Arrays | `arrayLength`, `arrayIncludes`, `arrayIndexOf`, `arraySlice`, `arrayConcat`, `arrayReverse`, `arrayUnique`, `arrayAt`, `arrayChunk`, `arrayFlatten`, `arrayCount`, `range` |
-| Objects | `objectKeys`, `objectValues`, `objectHas`, `objectSize`, `objectEntries`, `objectPick`, `objectOmit`, `objectMerge` |
-| Strings | `str`, `strLength`, `strUpper`, `strLower`, `strTrim`, `strIncludes`, `strStartsWith`, `strEndsWith`, `strReplace`, `strReplaceAll`, `strSlice`, `strSplit`, `strJoin` |
-| Dates | `dateIsValid`, `dateToISO`, `dateAdd`, `dateDiff`, `dateParts` |
+### Existing foundation
+- Numeric helpers: absolute value, rounding, square root, powers, min/max, clamp, modulo, logarithms, and trigonometry.
+- Type inspection and conversions.
+- Array helpers: length, includes, index, slicing, concatenation, reverse, uniqueness, indexing, chunking, flattening, counting, and ranges.
+- Object helpers: keys, values, entries, membership, size, pick, omit, and merge.
+- String helpers: conversion, length, case conversion, trimming, searching, replacement, slicing, splitting, and joining.
+- Date helpers: validation, ISO conversion, addition, difference, and parts.
 
-## Python-inspired CORE additions in this release
+### Python-inspired extension (`src/python-stdlib.js`)
+- Math: factorial, GCD, LCM, hypot, logarithms, exponential, degree/radian conversion, parity and integer checks.
+- Strings: capitalize/title, count/find/rfind, reverse/repeat/padding, and character-class checks.
+- Arrays: sum/product/average, first/last, enumerate, zip, compact, and sorting.
+- Dictionaries: get/default, construction from entries, and update.
 
-Implemented in `src/python-stdlib.js`, exported as `CORE_PYTHON_INSPIRED_FUNCTIONS`, and available in both synchronous and asynchronous runtimes.
+### General-purpose standard library (`src/standard-library.js`)
+- **Math and statistics:** combinations, permutations, finite/NaN checks, sign, cube root, exp/log helpers, closeness, sum, mean, median, mode, variance, standard deviation, percentile.
+- **Text and encoding:** swap case, centering, partition/rpartition, prefix/suffix removal, URI encoding, UTF-8 Base64.
+- **Sets and sequences:** union, intersection, difference, symmetric difference, take/drop, sliding windows, partitioning, grouping, and seeded/unseeded shuffle.
+- **Dictionaries:** has, keys, values, entries, pop-with-rest, and clear.
+- **Structured data:** JSON parse/stringify with defensive copying; CSV parse/stringify and header-based object conversion.
+- **Regular expressions:** test, first match, find-all, replace, with pattern length and result-count limits plus rejection of selected risky constructs.
+- **Dates and time:** current UTC timestamp, parse, epoch milliseconds, ISO conversion, and UTC date parts.
+- **Explicit iterators:** create, next, and bounded collect over finite arrays.
 
-### Mathematics
-
-- `mathFactorial(n)`
-- `mathGcd(...integers)`
-- `mathLcm(...integers)`
-- `mathHypot(...numbers)`
-- `mathLog(value, base?)`
-- `mathLog2(value)`, `mathLog10(value)`, `mathExp(value)`
-- `mathDegrees(radians)`, `mathRadians(degrees)`
-- `mathIsInteger(value)`, `mathIsEven(integer)`, `mathIsOdd(integer)`
-
-### Strings
-
-- `strCapitalize(value)`, `strTitle(value)`
-- `strCount(value, search)`, `strFind(value, search)`, `strRFind(value, search)`
-- `strReverse(value)`, `strRepeat(value, count)`
-- `strPadStart(value, width, fill?)`, `strPadEnd(value, width, fill?)`
-- `strIsAlpha(value)`, `strIsDigit(value)`, `strIsAlnum(value)`, `strIsWhitespace(value)`
-
-### Sequences
-
-- `arraySum(values)`, `arrayProduct(values)`, `arrayAverage(values)`
-- `arrayFirst(values)`, `arrayLast(values)`
-- `arrayEnumerate(values, start?)`, `arrayZip(left, right)`
-- `arrayCompact(values)`, `arraySorted(values)`
-
-### Dictionaries
-
-- `dictGet(object, key)`, `dictGetDefault(object, key, fallback)`
-- `dictFromEntries(pairs)`, `dictUpdate(object, patch)`
+All these helpers are registered in the synchronous runtime and inherited by the asynchronous runtime. They are exported as `CORE_STANDARD_LIBRARY` from the package root and the `@axt/core/standard-library` subpath.
 
 ## Example
 
@@ -63,46 +51,42 @@ Implemented in `src/python-stdlib.js`, exported as `CORE_PYTHON_INSPIRED_FUNCTIO
     <item value="{{ 18 }}"/>
     <item value="{{ 20 }}"/>
   </array>
-
-  <let name="average" value="{{ arrayAverage(scores) }}"/>
-  <let name="total" value="{{ arraySum(scores) }}"/>
-
-  <print value="{{ strTitle('core standard library') }}"/>
-  <print value="{{ mathFactorial(5) }}"/>
-  <print value="{{ average }}"/>
-  <print value="{{ total }}"/>
+  <let name="average" value="{{ statsMean(scores) }}"/>
+  <let name="report" value="{{ jsonStringify({ average: average, passed: average >= 15 }) }}"/>
+  <print value="{{ report }}"/>
+  <print value="{{ mathComb(5, 2) }}"/>
 </core>
 ```
 
-## Safety and semantics
+## Safety and execution model
 
-- Built-ins validate argument types instead of silently coercing arbitrary values.
-- Array helpers reject sparse arrays and accessor-backed elements.
-- Dictionary helpers read own data properties only and reject prototype-sensitive keys.
-- Helpers that conceptually transform arrays return new arrays and do not mutate caller-owned inputs.
-- Potentially expensive operations have explicit upper bounds.
-- No ambient filesystem, process, network, or console access is introduced by this library.
-- The same standard-library functions are available to the sync and async runtimes.
+- Standard-library functions validate argument types and enforce limits for potentially large operations.
+- Arrays must be dense and data-property-backed; accessor-backed values are rejected by helpers that inspect input.
+- Dictionary/JSON copying rejects prototype-sensitive keys and accessor properties.
+- Array transforms return new arrays unless an API explicitly documents stateful behavior (the finite iterator object advances its own index).
+- CORE does not gain ambient filesystem, process, network, or console access from this standard library.
+- File access and external I/O must be provided through explicitly granted host capabilities. The runtime does not silently expose the host machine.
+- Regex restrictions reduce several known risk patterns but are not a formal execution-time guarantee. Do not treat arbitrary user-supplied regex as safe for untrusted server workloads.
+- Date helpers use UTC/ISO semantics unless an API explicitly states otherwise.
 
-## Remaining Python-inspired roadmap
+## Python concepts not yet equivalent in CORE
 
-The following are planned, not claimed as implemented:
+These remain separate language/runtime projects and are not claimed as implemented by the helper library:
 
-1. Class/object model: classes, instances, constructors, methods, inheritance, properties, encapsulation, polymorphism, static/class methods.
-2. Iteration protocol: iterators, generators, lazy iteration, and generator control.
-3. Functional tools: first-class CORE function values, map/filter/reduce, sorting keys, and callbacks.
-4. Context management: deterministic resource scopes and cleanup.
-5. Decorator-like function metadata and wrappers.
-6. Rich exception taxonomy, chained causes, and structured tracebacks.
-7. File and path APIs through explicitly granted host capabilities.
-8. JSON parsing/serialization, CSV, and safe text/binary codecs.
-9. Regular expressions with bounded execution.
-10. Package manager and standard module import conventions.
-11. Type aliases, generic/container types, and richer static checking.
-12. Concurrency primitives, task groups, cancellation, and async iteration.
+1. Full class syntax and object model: constructors, instance methods, inheritance, method dispatch, properties, encapsulation, and polymorphism.
+2. First-class CORE function values and higher-order callbacks with consistent sync/async semantics.
+3. Lazy iterators and generators with yield/resume state.
+4. Decorators and function wrappers/metadata.
+5. Context managers and deterministic resource cleanup.
+6. Rich exception classes, chained causes, traceback frames, and custom exception declarations.
+7. File/path APIs backed by opt-in host capabilities, plus safe binary streams.
+8. Complete codecs, CSV dialect support, date/time zones, locale-aware formatting, and cryptographic primitives.
+9. Static type aliases, generics, protocols/interfaces, and stronger compile-time checking.
+10. Task groups, cancellation, async iterators, and concurrency primitives.
+11. A complete standard module/package ecosystem and lockfile-based dependency installation.
 
-These are language/runtime work items. They must be implemented and tested before being described as supported CORE features.
+These require dedicated syntax, runtime semantics, security design, tests, and documentation. A similarly named helper is not a substitute for the full Python feature.
 
 ## Phase boundary
 
-This phase completes CORE as a general-purpose language first. Web-specific features such as HTML templates, CSS styling, DOM access, browser events, routing, and UI components are deliberately postponed until the general-purpose language and standard library are substantially complete.
+Complete the general-purpose CORE language and its standard library before beginning the HTML/CSS/web-development phase.
