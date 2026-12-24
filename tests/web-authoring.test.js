@@ -427,3 +427,13 @@ test("CORE 0.53 completes essential CSS grid and flex layout controls", () => {
   assert.throws(()=>corePaintFlexGrow(-1),e=>e.code==="CORE_WEB_INVALID_FLEX_GROW");
   for(const name of ["corePaintFlexBasis","corePaintFlexGrow","corePaintFlexShrink","corePaintFlexOrder","corePaintAlignSelf","corePaintJustifySelf","corePaintPlaceItems","corePaintGridAutoRows","corePaintGridAutoColumns","corePaintGridTemplateAreas","corePaintPlaceContent"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name],"function");
 });
+
+test("CORE 0.54 hardens component classes and fixed semantic input/button types", () => {
+  assert.match(htmlRender(coreWebCard("Content",{class:"featured"})),/class="core-card featured"/);
+  assert.match(htmlRender(coreWebVisuallyHidden("Hidden",{class:"extra"})),/class="core-visually-hidden extra"/);
+  assert.match(htmlRender(coreWebSkipLink("Skip","#main",{class:"custom"})),/class="core-skip-link custom"/);
+  assert.equal(htmlRender(coreWebHiddenField("secret","x",{type:"text"})),'<input type="hidden" name="secret" value="x">');
+  assert.match(htmlRender(coreWebSubmitButton("Send",{type:"button"})),/type="submit"/);
+  assert.match(htmlRender(coreWebResetButton("Clear",{type:"submit"})),/type="reset"/);
+  assert.match(htmlRender(coreWebRequiredMark("Must fill",{title:"wrong"})),/title="Must fill"/);
+});
