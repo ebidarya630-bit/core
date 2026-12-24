@@ -168,6 +168,127 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
   dateFromTimestamp(value) { const n=finiteNumber(value,"dateFromTimestamp"); const d=new Date(n); if(!Number.isFinite(d.getTime())) throw new RangeError("Timestamp is outside supported range."); return d.toISOString(); },
   dateFormatParts(value) { const d=new Date(value); if(!Number.isFinite(d.getTime())) throw new RangeError("Invalid date."); return {year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate(),weekday:d.getUTCDay(),hour:d.getUTCHours(),minute:d.getUTCMinutes(),second:d.getUTCSeconds(),millisecond:d.getUTCMilliseconds()}; },
 
+  randomFloat(seed) {
+    if (seed === undefined) return Math.random();
+    let state = safeInteger(seed, "randomFloat seed") >>> 0; if (!state) state = 0x6d2b79f5;
+    state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
+    return (state >>> 0) / 4294967296;
+  },
+  randomInt(min, max, seed) {
+    min = safeInteger(min, "randomInt min"); max = safeInteger(max, "randomInt max");
+    if (max < min || max - min > 1000000000) throw new RangeError("randomInt requires an ordered range no wider than one billion.");
+    return min + Math.floor(this.randomFloat(seed) * (max - min + 1));
+  },
+  randomChoice(values, seed) {
+    const a = denseArray(values, "randomChoice"); if (!a.length) throw new RangeError("randomChoice requires a non-empty array.");
+    return a[Math.floor(this.randomFloat(seed) * a.length)];
+  },
+  randomSample(values, count, seed) {
+    const a = denseArray(values, "randomSample"), n = checkedRange(count, "randomSample", a.length);
+    let state = seed === undefined ? null : safeInteger(seed, "randomSample seed") >>> 0;
+    const random = () => {
+      if (state === null) return Math.random();
+      if (!state) state = 0x6d2b79f5;
+      state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
+      return (state >>> 0) / 4294967296;
+    };
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a.slice(0, n);
+  },
+
+  iterChain(...collections) {
+    const out = [];
+    for (const collection of collections) { out.push(...denseArray(collection, "iterChain")); if (out.length > 10000) throw new RangeError("iterChain output limit exceeded."); }
+    return out;
+  },
+  iterRepeat(value, count) { const n = checkedRange(count, "iterRepeat", 10000); return Array.from({length:n},()=>value); },
+  iterCount(start, step, count) {
+    start = finiteNumber(start, "iterCount start"); step = finiteNumber(step, "iterCount step");
+    const n = checkedRange(count, "iterCount", 10000); return Array.from({length:n},(_,i)=>start+i*step);
+  },
+  iterProduct(...collections) {
+    const inputs = collections.map(value => denseArray(value, "iterProduct"));
+    if (!inputs.length) return [[]];
+    let out = [[]];
+    for (const values of inputs) {
+      const next = [];
+      for (const prefix of out) for (const value of values) { next.push([...prefix, value]); if (next.length > 10000) throw new RangeError("iterProduct output limit exceeded."); }
+      out = next;
+    }
+    return out;
+  },
+  iterCombinations(values, size) {
+    const a = denseArray(values, "iterCombinations"), k = checkedRange(size, "iterCombinations", a.length), out = [], path = [];
+    const visit = start => {
+      if (path.length === k) { out.push([...path]); if (out.length > 10000) throw new RangeError("iterCombinations output limit exceeded."); return; }
+      for (let i = start; i <= a.length - (k - path.length); i++) { path.push(a[i]); visit(i + 1); path.pop(); }
+    };
+    visit(0); return out;
+  },
+  iterPermutations(values, size) {
+    const a = denseArray(values, "iterPermutations"), k = checkedRange(size, "iterPermutations", a.length), out = [], path = [], used = new Array(a.length).fill(false);
+    const visit = () => {
+      if (path.length === k) { out.push([...path]); if (out.length > 10000) throw new RangeError("iterPermutations output limit exceeded."); return; }
+      for (let i = 0; i < a.length; i++) if (!used[i]) { used[i] = true; path.push(a[i]); visit(); path.pop(); used[i] = false; }
+    };
+    visit(); return out;
+  },
+  iterGroupBy(values) {
+    const a = denseArray(values, "iterGroupBy"), groups = [];
+    for (const value of a) {
+      const last = groups[groups.length - 1];
+      if (last && Object.is(last.value, value)) last.items.push(value);
+      else groups.push({value, items:[value]});
+    }
+    return groups;
+  },
+
+  counterCreate(values) {
+    const out = Object.create(null);
+    for (const value of denseArray(values, "counterCreate")) {
+      const key = String(value); if (forbidden.has(key)) throw new TypeError("counterCreate rejects unsafe keys.");
+      out[key] = (out[key] ?? 0) + 1;
+    }
+    return out;
+  },
+  counterMostCommon(counter, limit = 0) {
+    const entries = ownEntries(counter, "counterMostCommon").map(([key,value]) => [key, finiteNumber(value, "counterMostCommon")]);
+    const n = checkedRange(limit, "counterMostCommon limit", entries.length);
+    entries.sort((a,b)=>b[1]-a[1]); return n ? entries.slice(0,n) : entries;
+  },
+  dequeAppend(values, value) { return [...denseArray(values, "dequeAppend"), value]; },
+  dequeAppendLeft(values, value) { return [value, ...denseArray(values, "dequeAppendLeft")]; },
+  dequePop(values) { const a=denseArray(values,"dequePop"); if(!a.length) throw new RangeError("Cannot pop an empty deque."); return {value:a[a.length-1],rest:a.slice(0,-1)}; },
+  dequePopLeft(values) { const a=denseArray(values,"dequePopLeft"); if(!a.length) throw new RangeError("Cannot pop an empty deque."); return {value:a[0],rest:a.slice(1)}; },
+  dequeRotate(values, steps = 1) {
+    const a=denseArray(values,"dequeRotate"); if(!a.length) return a;
+    const n=safeInteger(steps,"dequeRotate steps")%a.length, shift=(n+a.length)%a.length;
+    return shift ? [...a.slice(-shift),...a.slice(0,-shift)] : a;
+  },
+
+  bisectLeft(values, target) {
+    const a=denseArray(values,"bisectLeft"); let lo=0,hi=a.length;
+    while(lo<hi){const mid=(lo+hi)>>1;if(a[mid]<target)lo=mid+1;else hi=mid;} return lo;
+  },
+  bisectRight(values, target) {
+    const a=denseArray(values,"bisectRight"); let lo=0,hi=a.length;
+    while(lo<hi){const mid=(lo+hi)>>1;if(a[mid]<=target)lo=mid+1;else hi=mid;} return lo;
+  },
+  heapify(values) {
+    const a=denseArray(values,"heapify").map(v=>finiteNumber(v,"heapify"));
+    const down = i => { while(true){let smallest=i,l=i*2+1,r=l+1;if(l<a.length&&a[l]<a[smallest])smallest=l;if(r<a.length&&a[r]<a[smallest])smallest=r;if(smallest===i)break;[a[i],a[smallest]]=[a[smallest],a[i]];i=smallest;} };
+    for(let i=Math.floor(a.length/2)-1;i>=0;i--)down(i); return a;
+  },
+  heapPush(values, value) {
+    const a=denseArray(values,"heapPush").map(v=>finiteNumber(v,"heapPush")); let i=a.length; a.push(finiteNumber(value,"heapPush value"));
+    while(i>0){const p=Math.floor((i-1)/2);if(a[p]<=a[i])break;[a[p],a[i]]=[a[i],a[p]];i=p;} return a;
+  },
+  heapPop(values) {
+    const a=denseArray(values,"heapPop").map(v=>finiteNumber(v,"heapPop")); if(!a.length) throw new RangeError("Cannot pop an empty heap.");
+    const value=a[0],last=a.pop();
+    if(a.length){a[0]=last;let i=0;while(true){let s=i,l=i*2+1,r=l+1;if(l<a.length&&a[l]<a[s])s=l;if(r<a.length&&a[r]<a[s])s=r;if(s===i)break;[a[i],a[s]]=[a[s],a[i]];i=s;}}
+    return {value,rest:a};
+  },
   iterCreate(values) { return {__coreIterator:true,values:denseArray(values,"iterCreate"),index:0}; },
   iterNext(iterator) { if(!iterator||iterator.__coreIterator!==true||!Array.isArray(iterator.values)) throw new TypeError("iterNext expects a CORE iterator."); if(iterator.index>=iterator.values.length) return {done:true,value:null}; return {done:false,value:iterator.values[iterator.index++]}; },
   iterCollect(iterator,limit=10000) { if(!iterator||iterator.__coreIterator!==true) throw new TypeError("iterCollect expects a CORE iterator."); const max=checkedRange(limit,"iterCollect limit",100000),out=[]; while(iterator.index<iterator.values.length){if(out.length>=max) throw new RangeError("Iterator collection limit exceeded.");out.push(iterator.values[iterator.index++]);} return out; }
