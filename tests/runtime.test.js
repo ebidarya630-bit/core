@@ -28,6 +28,35 @@ test("executes if and else branches", () => {
   assert.equal(no.variables.answer, 2);
 });
 
+test("supports while loops and stops when the condition becomes false", () => {
+  const result = run('<core><let name="count" value="{{ 0 }}"/><while test="{{ count < 4 }}"><set name="count" value="{{ count + 1 }}"/></while></core>');
+  assert.equal(result.variables.count, 4);
+});
+
+test("bounds recursive function calls before the host stack overflows", () => {
+  const source = '<core><function name="again"><call name="again"/></function><call name="again"/></core>';
+  assert.throws(() => run(source, { maxCallDepth: 8 }), error => {
+    assert.equal(error.code, "CORE_CALL_DEPTH_LIMIT");
+    return true;
+  });
+});
+
+test("rejects accessor-backed host functions and initial variables without invoking getters", () => {
+  let invoked = false;
+  const functions = {};
+  Object.defineProperty(functions, "danger", { enumerable: true, get() { invoked = true; return () => 1; } });
+  assert.throws(() => run("<core/>", { functions }), /accessor properties/);
+  const variables = {};
+  Object.defineProperty(variables, "danger", { enumerable: true, get() { invoked = true; return 1; } });
+  assert.throws(() => run("<core/>", { variables }), /accessor properties/);
+  assert.equal(invoked, false);
+});
+
+test("validates runtime resource limits", () => {
+  assert.throws(() => new CoreRuntime({ maxSteps: 0 }), /maxSteps/);
+  assert.throws(() => new CoreRuntime({ maxCallDepth: -1 }), /maxCallDepth/);
+});
+
 test("supports bounded repeat with a local index", () => {
   const result = run('<core><let name="total" value="{{ 0 }}"/><repeat count="{{ 3 }}"><set name="total" value="{{ total + index + 1 }}"/></repeat></core>');
   assert.equal(result.variables.total, 6);
