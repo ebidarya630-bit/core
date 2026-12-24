@@ -17,7 +17,7 @@ function getFormatFunction(module, packageName) {
 
 export const wasmLanguages = Object.freeze([
   "python", "rust", "ruby", "kotlin", "swift", "go",
-  "c", "cpp", "csharp", "objectivec"
+  "c", "cpp", "csharp", "objectivec", "lua", "astro", "jinja", "twig"
 ]);
 
 /**
@@ -37,12 +37,23 @@ export async function formatWithWasm(language, source, options = {}) {
     cpp: "@wasm-fmt/clang-format",
     csharp: "@wasm-fmt/clang-format",
     objectivec: "@wasm-fmt/clang-format",
+    lua: "@wasm-fmt/lua_fmt",
+    astro: "@wasm-fmt/web_fmt",
+    jinja: "@wasm-fmt/web_fmt",
+    twig: "@wasm-fmt/web_fmt",
   };
   const packageName = packageByLanguage[language];
   if (!packageName) throw new RangeError("No built-in WASM formatter for " + language + ".");
   const module = await loadFormatter(packageName);
   const format = getFormatFunction(module, packageName);
 
+  if (language === "lua") {
+    return format(source);
+  }
+  if (language === "astro" || language === "jinja" || language === "twig") {
+    const extension = { astro: "astro", jinja: "jinja", twig: "twig" }[language];
+    return format(source, "template." + extension);
+  }
   if (language === "python") {
     return format(source, "main.py", {
       indent_style: options.useTabs ? "tab" : "space",
