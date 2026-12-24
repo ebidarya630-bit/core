@@ -45,6 +45,13 @@
         "language": "core",
         "path": "./snippets/core.json"
       }
+    ],
+    "themes": [
+      {
+        "label": "CORE Mint",
+        "uiTheme": "vs-dark",
+        "path": "./themes/core-mint-color-theme.json"
+      }
     ]
   }
 }
