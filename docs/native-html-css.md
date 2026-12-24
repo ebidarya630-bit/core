@@ -85,3 +85,8 @@ This release adds 24 CORE-native APIs:
 - Responsive and design-system primitives: `corePaintBreakpoint`, `corePaintFluidType`, `corePaintContainer`, `corePaintTheme`, `corePaintThemeTokens`, `corePaintPalette`, `corePaintSpacingScale`, `corePaintTypeScale`, `corePaintFocusRing`, and `corePaintElevation`.
 
 Inputs are built with safe attribute handling, generated IDs where needed, and semantic labels. Validation and form-state APIs return immutable descriptors; they do not pretend to run browser-side event handling yet. All APIs are available through the runtime registry and package exports.
+
+
+## CORE 0.47: interaction vocabulary
+
+This release adds ten APIs: `coreWebAction`, `coreWebEvent`, `coreWebState`, `coreWebToggle`, `coreWebTabs`, `coreWebAccordion`, `coreWebToast`, `coreWebTooltip`, `coreWebMenu`, and `coreWebPopover`. Actions and events are serializable descriptors with allowlisted names. UI builders produce semantic HTML with accessibility roles and safe text/attribute handling. Browser-side event dispatch and live state updates remain a separate runtime milestone.
