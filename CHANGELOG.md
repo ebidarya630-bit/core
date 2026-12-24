@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+
+- Added lazy WebAssembly formatting for Lua through StyLua.
+- Added Astro, Jinja, and Twig template formatting through the web formatter engine.
+- Extended CORE foreign-block recognition, aliases, and integration tests for all four languages.
+- Updated the MCI language catalog and release version to 0.8.0.
+
 ## 0.7.0
 
 - Expanded built-in MCI coverage with Prettier plugins for PHP, XML, Java, shell, SQL, Svelte, and TOML.
