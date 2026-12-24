@@ -28,7 +28,7 @@ const text = (value, label) => {
   if (typeof value !== "string") throw new TypeError(label + " expects a string.");
   return value;
 };
-const iteratorNext = (iterator, label) => {
+const getIteratorNext = (iterator, label) => {
   if (!iterator || (typeof iterator !== "object" && typeof iterator !== "function")) throw new TypeError(label + " expects a CORE iterator.");
   const marker = Object.getOwnPropertyDescriptor(iterator, "__coreIterator");
   const next = Object.getOwnPropertyDescriptor(iterator, "next");
@@ -36,8 +36,9 @@ const iteratorNext = (iterator, label) => {
       !next || !Object.hasOwn(next, "value") || typeof next.value !== "function") {
     throw new TypeError(label + " expects a safe CORE iterator.");
   }
-  return next.value.call(iterator);
+  return next.value;
 };
+const iteratorNext = (iterator, label) => getIteratorNext(iterator, label).call(iterator);
 const checkedRange = (value, label, max = 100000) => {
   const n = safeInteger(value, label);
   if (n < 0 || n > max) throw new RangeError(label + " is outside the supported range.");
@@ -357,7 +358,7 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
     return {__coreIterator:true,current:start,stop,step,done:step>0?start>=stop:start<=stop,next(){if(this.done)return {done:true,value:null};const value=this.current;this.current+=this.step;if(this.step>0?this.current>=this.stop:this.current<=this.stop)this.done=true;return {done:false,value};}};
   },
   iterTake(iterator, count) {
-    iteratorNext(iterator,"iterTake"); iterator.index = iterator.index;
+    getIteratorNext(iterator,"iterTake");
     let remaining=checkedRange(count,"iterTake count",100000);
     return {__coreIterator:true,next(){if(remaining<=0)return {done:true,value:null};remaining--;return iteratorNext(iterator,"iterTake");}};
   },
@@ -367,9 +368,9 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
     return {__coreIterator:true,next(){const item=iteratorNext(iterator,"iterEnumerate");if(item.done)return item;return {done:false,value:[index++,item.value]};}};
   },
   iterZip(...iterators) {
-    if(!iterators.length) throw new TypeError("iterZip expects one or more CORE iterators."); iterators.forEach(item=>iteratorNext(item,"iterZip"));
+    if(!iterators.length) throw new TypeError("iterZip expects one or more CORE iterators."); iterators.forEach(item=>getIteratorNext(item,"iterZip"));
     return {__coreIterator:true,next(){const values=[];for(const iterator of iterators){const item=iteratorNext(iterator,"iterZip");if(item.done)return {done:true,value:null};values.push(item.value);}return {done:false,value:values};}};
   },
   iterNext(iterator) { return iteratorNext(iterator,"iterNext"); },
-  iterCollect(iterator,limit=10000) { const max=checkedRange(limit,"iterCollect limit",100000),out=[]; while(true){if(out.length>=max) { const marker=Object.getOwnPropertyDescriptor(iterator,"__coreIterator"); if(!marker||!Object.hasOwn(marker,"value")||marker.value!==true) throw new TypeError("iterCollect expects a CORE iterator."); const next=Object.getOwnPropertyDescriptor(iterator,"next"); if(!next||!Object.hasOwn(next,"value")||typeof next.value!=="function") throw new TypeError("iterCollect expects a safe CORE iterator."); return out; } const item=iteratorNext(iterator,"iterCollect");if(item.done)return out;out.push(item.value);} }
+  iterCollect(iterator,limit=10000) { getIteratorNext(iterator,"iterCollect"); const max=checkedRange(limit,"iterCollect limit",100000),out=[]; while(out.length<max){const item=iteratorNext(iterator,"iterCollect");if(item.done)return out;out.push(item.value);} return out; }
 });
