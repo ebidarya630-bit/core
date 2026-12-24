@@ -43,6 +43,14 @@ test("reports invalid embedded JSON without destroying its source", () => {
   assert.match(result.skipped[0].reason, /JSON|position|property/i);
 });
 
+test("does not mistake MCI-looking text inside foreign code for a directive", () => {
+  const source = '<core><python>print(\'<mci "all"/ >\')</python><json>{"a":1}</json></core>';
+  const result = formatMci(source);
+  assert.ok(result.code.includes('<mci "all"/ >'));
+  assert.ok(result.code.includes('"a": 1'));
+  assert.deepEqual(result.formatted, ["json"]);
+});
+
 test("lists the built-in MCI formatter registry", () => {
   assert.ok(getMciLanguages().includes("json"));
 });
