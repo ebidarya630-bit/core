@@ -17,7 +17,7 @@ function getFormatFunction(module, packageName) {
 
 export const wasmLanguages = Object.freeze([
   "python", "rust", "ruby", "kotlin", "swift", "go",
-  "c", "cpp", "csharp", "objectivec", "lua", "astro", "jinja", "twig", "zig", "wgsl", "protobuf"
+  "c", "cpp", "csharp", "objectivec", "lua", "astro", "jinja", "twig", "zig", "protobuf"
 ]);
 
 /**
@@ -42,7 +42,6 @@ export async function formatWithWasm(language, source, options = {}) {
     jinja: "@wasm-fmt/web_fmt",
     twig: "@wasm-fmt/web_fmt",
     zig: "@wasm-fmt/zig_fmt",
-    wgsl: "@wasm-fmt/wgslfmt",
     protobuf: "@wasm-fmt/clang-format",
   };
   const packageName = packageByLanguage[language];
@@ -50,7 +49,7 @@ export async function formatWithWasm(language, source, options = {}) {
   const module = await loadFormatter(packageName);
   const format = getFormatFunction(module, packageName);
 
-  if (language === "lua" || language === "zig" || language === "wgsl") {
+  if (language === "lua" || language === "zig") {
     return format(source);
   }
   if (language === "astro" || language === "jinja" || language === "twig") {
