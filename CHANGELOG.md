@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.39.0 - Patterns, exceptions, and file capabilities
+
+- Added recursive nested array/object destructuring through JSON-shaped `pattern` definitions in `<unpack>`.
+- Added custom thrown error names and codes, plus structured catch metadata for error name, message, value, CORE trace, and stack.
+- Expanded explicitly granted host I/O capabilities with `list`, `stat`, and `mkdir` operations in synchronous and asynchronous runtimes.
+- Added regression coverage for nested patterns, custom errors, and opt-in file/folder operations.
+
+
 ## 0.38.0 - Generators and asynchronous concurrency
 
 - Added lazy synchronous and asynchronous CORE generator functions with resumable `yield` values and return values.
