@@ -22,6 +22,7 @@ export function analyze(source) {
 export { CORE_STRING_FUNCTIONS } from "./strings.js";
 
 export { CORE_BUILTIN_FUNCTIONS } from "./builtins.js";
+export { CORE_PYTHON_INSPIRED_FUNCTIONS } from "./python-stdlib.js";
 
 export { CORE_TYPES, parseCoreType, coreTypeOf, matchesCoreType, assertCoreType } from "./types.js";
 
