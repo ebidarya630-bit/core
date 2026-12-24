@@ -110,3 +110,8 @@ This release adds 14 APIs: `coreWebInputField`, `coreWebPasswordField`, `coreWeb
 ## CORE 0.51: typography and CSS control vocabulary
 
 This release adds 15 helpers: `corePaintFontFamily`, `corePaintFontWeight`, `corePaintLineHeight`, `corePaintTextTransform`, `corePaintTextIndent`, `corePaintListStyle`, `corePaintBorderStyle`, `corePaintBoxSizing`, `corePaintObjectPosition`, `corePaintScrollBehavior`, `corePaintPointerEvents`, `corePaintUserSelect`, `corePaintVisibility`, `corePaintZIndex`, and `corePaintOutlineOffset`. Each helper validates its domain and returns immutable CSS declarations.
+
+
+## CORE 0.52: structured tables and semantic text
+
+This release adds 14 APIs: `coreWebTableCell`, `coreWebTableHeaderCell`, `coreWebTableCaption`, `coreWebTableHead`, `coreWebTableBody`, `coreWebTableFoot`, `coreWebDataTable`, `coreWebAbbreviation`, `coreWebKeyboard`, `coreWebSample`, `coreWebVariable`, `coreWebRuby`, `coreWebWordBreak`, and `coreWebLineBreak`. Table composition uses CORE row/section nodes and validates header scope values for accessibility.
