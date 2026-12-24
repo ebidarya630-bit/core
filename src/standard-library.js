@@ -372,5 +372,5 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
     return {__coreIterator:true,next(){const values=[];for(const iterator of iterators){const item=iteratorNext(iterator,"iterZip");if(item.done)return {done:true,value:null};values.push(item.value);}return {done:false,value:values};}};
   },
   iterNext(iterator) { return iteratorNext(iterator,"iterNext"); },
-  iterCollect(iterator,limit=10000) { getIteratorNext(iterator,"iterCollect"); const max=checkedRange(limit,"iterCollect limit",100000),out=[]; while(out.length<max){const item=iteratorNext(iterator,"iterCollect");if(item.done)return out;out.push(item.value);} return out; }
+  iterCollect(iterator,limit=10000) { getIteratorNext(iterator,"iterCollect"); const max=checkedRange(limit,"iterCollect limit",100000),out=[]; while(out.length<max){const item=iteratorNext(iterator,"iterCollect");if(item.done)return out;out.push(item.value);} if(!iteratorNext(iterator,"iterCollect").done) throw new RangeError("iterCollect limit exceeded."); return out; }
 });
