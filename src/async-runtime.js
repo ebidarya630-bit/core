@@ -201,8 +201,9 @@ export class AsyncCoreRuntime extends CoreRuntime {
       if (baseName && (!base || base.__coreClass !== true)) throw new CoreRuntimeError("Base class '" + baseName + "' is not a CORE class.", node, "CORE_INVALID_BASE_CLASS");
       const fields = kids(node).filter(child => child.name === "field"), methods = kids(node).filter(child => child.name === "method"), constructors = kids(node).filter(child => child.name === "constructor");
       const fieldNames = fields.map(field => attr(field, "name")), methodNames = methods.map(method => attr(method, "name"));
-      if (fieldNames.some(n => !n || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(n) || [...forbidden, "__coreNamespace"].includes(n)) || new Set(fieldNames).size !== fieldNames.length) throw new CoreRuntimeError("Class fields require unique safe names.", node, "CORE_INVALID_CLASS_FIELD");
+      if (fieldNames.some(n => !n || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(n) || [...forbidden, "__coreNamespace", "__coreConstructor"].includes(n)) || new Set(fieldNames).size !== fieldNames.length) throw new CoreRuntimeError("Class fields require unique safe names.", node, "CORE_INVALID_CLASS_FIELD");
       if (methodNames.some(n => !n || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(n) || [...forbidden, "__coreNamespace"].includes(n)) || new Set(methodNames).size !== methodNames.length) throw new CoreRuntimeError("Class methods require unique safe names.", node, "CORE_INVALID_CLASS_METHOD");
+      if (fieldNames.some(name => methodNames.includes(name))) throw new CoreRuntimeError("A class field and method cannot share the same name.", node, "CORE_CLASS_MEMBER_COLLISION");
       if (constructors.length > 1) throw new CoreRuntimeError("A class can declare only one constructor.", node, "CORE_DUPLICATE_CONSTRUCTOR");
       env.declare(key, { __coreClass: true, name: key, base, fields, methods, constructor: constructors[0] ?? null, closure: env }, true);
       return;
