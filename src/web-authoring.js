@@ -972,7 +972,8 @@ export function coreWebBreadcrumbs(items, attributes = {}) {
   return htmlElement("nav",{"aria-label":"Breadcrumb",...attributes},[htmlElement("ol",{},nodes)]);
 }
 export function coreWebCard(content, attributes = {}) {
-  return htmlElement("article",{class:htmlClass("core-card",attributes.class),...attributes},coreWebChildren(content));
+  const {class:customClass,...rest}=attributes;
+  return htmlElement("article",{...rest,class:htmlClass("core-card",customClass)},coreWebChildren(content));
 }
 export function coreWebBadge(label, options = {}) {
   const tone=options.tone||"neutral";
@@ -988,10 +989,12 @@ export function coreWebDivider(attributes = {}) {
   return htmlElement("hr",{"aria-hidden":"true",...attributes});
 }
 export function coreWebSkipLink(label="Skip to main content", href="#main-content", attributes = {}) {
-  return htmlElement("a",{class:htmlClass("core-skip-link",attributes.class),href:validateUrl(href,"href"),...attributes},[htmlText(label)]);
+  const {class:customClass,...rest}=attributes;
+  return htmlElement("a",{...rest,class:htmlClass("core-skip-link",customClass),href:validateUrl(href,"href")},[htmlText(label)]);
 }
 export function coreWebVisuallyHidden(content, attributes = {}) {
-  return htmlElement("span",{class:htmlClass("core-visually-hidden",attributes.class),...attributes},coreWebChildren(content));
+  const {class:customClass,...rest}=attributes;
+  return htmlElement("span",{...rest,class:htmlClass("core-visually-hidden",customClass)},coreWebChildren(content));
 }
 export function coreWebBlockquote(content, citation, attributes = {}) {
   const attrs=citation==null?attributes:{...attributes,cite:validateUrl(citation,"cite")};
@@ -1020,16 +1023,16 @@ export function coreWebWeekField(label, attributes = {}) { return coreWebInputFi
 export function coreWebDateTimeField(label, attributes = {}) { return coreWebInputField("datetime-local",label,{...attributes}); }
 export function coreWebHiddenField(name, value, attributes = {}) {
   if(name==null) throw new TypeError("Hidden fields require a name.");
-  return htmlElement("input",{type:"hidden",...attributes,name:String(name),value:String(value==null?"":value)});
+  return htmlElement("input",{...attributes,type:"hidden",name:String(name),value:String(value==null?"":value)});
 }
 export function coreWebSubmitButton(label="Submit", attributes = {}) {
-  return htmlElement("button",{type:"submit",...attributes},[htmlText(label)]);
+  return htmlElement("button",{...attributes,type:"submit"},[htmlText(label)]);
 }
 export function coreWebResetButton(label="Reset", attributes = {}) {
-  return htmlElement("button",{type:"reset",...attributes},[htmlText(label)]);
+  return htmlElement("button",{...attributes,type:"reset"},[htmlText(label)]);
 }
 export function coreWebRequiredMark(label="Required", attributes = {}) {
-  return htmlElement("abbr",{title:String(label),...attributes},[htmlText("*")]);
+  return htmlElement("abbr",{...attributes,title:String(label)},[htmlText("*")]);
 }
 
 
