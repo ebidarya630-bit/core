@@ -364,3 +364,8 @@ Planned milestones are not considered complete until implemented, documented, an
 ## License
 
 No open-source license has been selected yet. All rights are reserved by default until AXT chooses and adds a license.
+
+
+## GitHub Codespaces
+
+You can open this repository in a browser-based VS Code environment and start writing CORE without installing Node.js locally. Open the repository, choose **Code** → **Codespaces** → **Create codespace on main**, and wait for dependencies to install. See [the Codespaces guide](docs/github-codespaces.md) for run commands and editor tasks. GitHub Codespaces usage and included hours depend on your GitHub plan.
