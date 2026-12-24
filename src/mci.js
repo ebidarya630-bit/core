@@ -11,7 +11,7 @@ const aliases = Object.freeze({
 const formatters = new Map();
 
 function canonicalLanguage(language) {
-  const name = String(language).toLowerCase();
+  const name = String(language).trim().toLowerCase();
   return aliases[name] ?? name;
 }
 
@@ -71,7 +71,7 @@ function readBlockRange(source, node) {
 }
 
 function normalizeSelection(selection) {
-  if (selection === "all") return null;
+  if (typeof selection === "string" && selection.trim().toLowerCase() === "all") return null;
   const values = Array.isArray(selection) ? selection : [selection];
   if (!values.every(value => typeof value === "string" && value.trim())) {
     throw new TypeError('MCI selection must be "all", a language name, or an array of names.');
