@@ -17,7 +17,7 @@ function getFormatFunction(module, packageName) {
 
 export const wasmLanguages = Object.freeze([
   "python", "rust", "ruby", "kotlin", "swift", "go",
-  "c", "cpp", "csharp", "objectivec", "dart"
+  "c", "cpp", "csharp", "objectivec"
 ]);
 
 /**
@@ -37,7 +37,6 @@ export async function formatWithWasm(language, source, options = {}) {
     cpp: "@wasm-fmt/clang-format",
     csharp: "@wasm-fmt/clang-format",
     objectivec: "@wasm-fmt/clang-format",
-    dart: "@wasm-fmt/dart_fmt"
   };
   const packageName = packageByLanguage[language];
   if (!packageName) throw new RangeError("No built-in WASM formatter for " + language + ".");
@@ -66,9 +65,6 @@ export async function formatWithWasm(language, source, options = {}) {
   }
   if (language === "go") {
     return format(source, "main.go");
-  }
-  if (language === "dart") {
-    return format(source, "main.dart");
   }
 
   const extension = {
