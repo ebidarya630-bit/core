@@ -38,13 +38,7 @@
           "include": "#strings"
         },
         {
-          "include": "#keywords"
-        },
-        {
-          "include": "#numbers"
-        },
-        {
-          "include": "#operators"
+          "include": "#declarations"
         }
       ]
     },
