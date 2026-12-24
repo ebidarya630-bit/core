@@ -1,3 +1,10 @@
+test("supports common control and Unicode string escapes", () => {
+  assert.equal(run("'line\\nnext'"), "line" + String.fromCharCode(10) + "next");
+  assert.equal(run("'tab\\tstop'"), "tab" + String.fromCharCode(9) + "stop");
+  assert.equal(run("'\\u0043ORE'"), "CORE");
+  assert.equal(run("'\\\\'"), "\\");
+});
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseExpression, evaluateExpression } from "../src/expression.js";
