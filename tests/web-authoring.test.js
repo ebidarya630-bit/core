@@ -284,3 +284,22 @@ test("CORE 0.46 design-system tokens and responsive primitives are validated", (
   assert.match(corePaintElevation(2).boxShadow,/2px 6px/);
   for (const name of ["coreWebTextField","coreWebEmailField","coreWebNumberField","coreWebCheckbox","coreWebRadio","coreWebChoiceGroup","coreWebRange","coreWebDateField","coreWebFileField","coreWebFormGroup","coreWebFormActions","coreWebErrorMessage","coreWebValidation","coreWebFormState","corePaintBreakpoint","corePaintFluidType","corePaintContainer","corePaintTheme","corePaintThemeTokens","corePaintPalette","corePaintSpacingScale","corePaintTypeScale","corePaintFocusRing","corePaintElevation"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
 });
+
+import { coreWebAction, coreWebEvent, coreWebState, coreWebToggle, coreWebTabs, coreWebAccordion, coreWebToast, coreWebTooltip, coreWebMenu, coreWebPopover } from "../src/web-authoring.js";
+
+test("CORE 0.47 adds validated UI descriptors and accessible interaction patterns", () => {
+  const action=coreWebAction("toggle",{target:"menu"});
+  assert.equal(coreWebEvent("click",action).kind,"CORE_EVENT");
+  assert.equal(coreWebState("menuOpen",false).initialValue,false);
+  assert.match(htmlRender(coreWebToggle("Menu",{pressed:true})),/aria-pressed="true"/);
+  assert.match(htmlRender(coreWebTabs([{label:"A",content:"First"},{label:"B",content:"Second"}])),/role="tablist"/);
+  assert.match(htmlRender(coreWebAccordion([{title:"Details",content:"More"}])),/<details/);
+  assert.match(htmlRender(coreWebToast("Saved",{tone:"success"})),/data-tone="success"/);
+  assert.match(htmlRender(coreWebTooltip("Help","More")),/title="More"/);
+  assert.match(htmlRender(coreWebMenu("Options",[{label:"Open",href:"https://example.com"}])),/role="menu"/);
+  assert.match(htmlRender(coreWebPopover("More","Content")),/<summary>More<\\/summary>/);
+  assert.throws(()=>coreWebEvent("load",action),e=>e.code==="CORE_WEB_INVALID_EVENT");
+  assert.throws(()=>coreWebAction("run-script"),e=>e.code==="CORE_WEB_INVALID_ACTION");
+  assert.throws(()=>coreWebTabs([{label:"A",content:"x"}],{selected:4}),e=>e.code==="CORE_WEB_INVALID_TAB");
+  for(const name of ["coreWebAction","coreWebEvent","coreWebState","coreWebToggle","coreWebTabs","coreWebAccordion","coreWebToast","coreWebTooltip","coreWebMenu","coreWebPopover"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name],"function");
+});
