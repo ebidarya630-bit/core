@@ -495,3 +495,39 @@ test("CORE 0.56 adds validated modern HTML media, map, data and web-component bu
   assert.throws(()=>coreWebArea("circle",[1,2],"/x","x"),e=>e.code==="CORE_WEB_INVALID_AREA_COORDS");
   assert.throws(()=>coreWebSource({src:"javascript:alert(1)"}),e=>e.code==="CORE_WEB_UNSAFE_URL");
 });
+
+
+import { corePaintContain, corePaintContentVisibility, corePaintOverscroll, corePaintScrollMargin, corePaintScrollPadding, corePaintColumnRule, corePaintHyphens, corePaintFontFeatureSettings, corePaintFontVariationSettings, corePaintTextEmphasis, corePaintMask, corePaintClipPath, coreWebHgroup, coreWebBdi, coreWebBdo, coreWebCite, coreWebDeleted, coreWebInserted, coreWebSummary, coreWebOption, coreWebOptGroup, coreWebRubyText } from "../src/web-authoring.js";
+
+test("CORE 0.57 adds advanced containment, scrolling, typography, and visual CSS controls", () => {
+  assert.deepEqual(corePaintContain("layout paint"),{contain:"layout paint"});
+  assert.deepEqual(corePaintContentVisibility("auto"),{contentVisibility:"auto"});
+  assert.deepEqual(corePaintOverscroll("contain","none"),{overscrollBehaviorX:"contain",overscrollBehaviorY:"none"});
+  assert.deepEqual(corePaintScrollMargin("1rem"),{scrollMargin:"1rem"});
+  assert.deepEqual(corePaintScrollPadding("2rem"),{scrollPadding:"2rem"});
+  assert.deepEqual(corePaintColumnRule("2px","dashed","red"),{columnRuleWidth:"2px",columnRuleStyle:"dashed",columnRuleColor:"red"});
+  assert.deepEqual(corePaintHyphens("auto"),{hyphens:"auto"});
+  assert.deepEqual(corePaintFontFeatureSettings('"liga" 1'),{fontFeatureSettings:'"liga" 1'});
+  assert.deepEqual(corePaintFontVariationSettings([["wght",650]]),{fontVariationSettings:'"wght" 650'});
+  assert.deepEqual(corePaintTextEmphasis("dot","red","under"),{textEmphasisStyle:"dot",textEmphasisColor:"red",textEmphasisPosition:"under"});
+  assert.deepEqual(corePaintMask("linear-gradient(black, transparent)"),{mask:"linear-gradient(black, transparent)"});
+  assert.deepEqual(corePaintClipPath("circle(50%)"),{clipPath:"circle(50%)"});
+  assert.throws(()=>corePaintContain("strict layout"),e=>e.code==="CORE_WEB_INVALID_CONTAIN");
+  assert.throws(()=>corePaintFontVariationSettings([["bad",1]]),e=>e.code==="CORE_WEB_INVALID_FONT_VARIATIONS");
+  assert.throws(()=>corePaintClipPath("expression(alert(1))"),e=>e.code==="CORE_WEB_INVALID_CLIP_PATH");
+});
+
+test("CORE 0.57 adds international text, revision, disclosure, and select builders", () => {
+  assert.match(htmlRender(coreWebHgroup("Title")),"<hgroup>");
+  assert.match(htmlRender(coreWebBdi("مرحبا")),"<bdi>");
+  assert.match(htmlRender(coreWebBdo("rtl","مرحبا")),'dir="rtl"');
+  assert.match(htmlRender(coreWebCite("Book")),"<cite>");
+  assert.match(htmlRender(coreWebDeleted("old")),"<del>");
+  assert.match(htmlRender(coreWebInserted("new")),"<ins>");
+  assert.match(htmlRender(coreWebSummary("Details")),"<summary>");
+  const option=coreWebOption("a","Alpha");
+  assert.match(htmlRender(coreWebOptGroup("Group",[option])),'<optgroup label="Group">');
+  assert.match(htmlRender(coreWebRubyText("annotation")),"<rt>");
+  assert.throws(()=>coreWebBdo("sideways","x"),e=>e.code==="CORE_WEB_INVALID_BDO_DIRECTION");
+  assert.throws(()=>coreWebOptGroup("Group",["raw"]),/CORE option nodes/);
+});
