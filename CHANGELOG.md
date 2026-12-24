@@ -1,3 +1,9 @@
+## 0.60.0 - Typography and SVG graphics
+
+- Added 30 CSS helpers for advanced font controls, text wrapping, SVG fill/stroke, opacity, baselines, and paint order.
+- Added 2 semantic HTML builders for ruby parentheses and inline quotations.
+- Added allowlist and numeric-range validation, registry entries, public exports, documentation, and regression tests.
+
 ## 0.59.0 - Typography and embedded HTML
 
 - Added 26 CSS helpers for text decoration, bidi, font variants, wrapping, hyphenation, initial letters, and advanced multi-column layout.
