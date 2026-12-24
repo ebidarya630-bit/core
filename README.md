@@ -5,7 +5,7 @@
 - Official extension: `.core`
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.9.0**
+- Current development version: **0.10.0**
 
 ## Embedded language blocks
 
@@ -105,13 +105,43 @@ CORE 0.2 introduced variables, constants, arrays, objects, lexical scopes, funct
   </switch>
 </core>
 ```
+## Multi-file modules (0.10.0)
+
+CORE supports asynchronous module loading through `runModules(source, options)`. Use `<import src="./math.core" as="math"/>` directly inside `<core>` to import a module namespace, and `<export name="sum"/>` to expose a declared variable. Access exported values with expressions such as `math.sum`. Module resolution is explicit and host-controlled through `resolveModule(specifier, importerId)`, which returns source text or `{ id, source }`; CORE does not read arbitrary files or access the network by itself. Canonical IDs are used for caching and circular-dependency detection. Import aliases must be unique, and imports/exports must be direct children of `<core>`.
+
+```js
+import { runModules } from "@axt/core";
+
+const result = await runModules(entrySource, {
+  entryId: "app.core",
+  resolveModule: async (specifier, importerId) => ({
+    id: "math.core",
+    source: mathModuleSource
+  })
+});
+```
+
+```xml
+<core>
+  <import src="./math.core" as="math"/>
+  <emit value="{{ math.sum }}"/>
+</core>
+```
+
+```xml
+<core>
+  <let name="sum" value="{{ 20 + 22 }}"/>
+  <export name="sum"/>
+</core>
+```
+
 ## Public APIs
 
 - `tokenize(source)`, `parse(source)`, `validate(ast)`, `analyze(source)`
 - `parseExpression(source)`, `evaluateExpression(ast, context)`
 - `parseTemplate(source)`, `evaluateTemplate(template, context)`
 - `formatCore(source, options)`, `formatMci(source, options)`, `registerMciFormatter(language, formatter)`, `getMciLanguages()`
-- `new CoreRuntime(options)`, `run(source, options)` (options: `maxSteps` default 10,000, `maxCallDepth` default 100, `variables`, `functions`)
+- `new CoreRuntime(options)`, `run(source, options)`, `runModules(source, options)` (options: `maxSteps` default 10,000, `maxCallDepth` default 100, `variables`, `functions`)
 
 Requires Node.js 20 or newer. Run `npm test` and `npm run check`.
 
