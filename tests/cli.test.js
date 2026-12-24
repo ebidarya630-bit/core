@@ -18,7 +18,7 @@ test("shows CLI help and version", () => {
   assert.match(help.stdout, /core run <file\.xtcr>/);
   const version = runCli(["--version"]);
   assert.equal(version.status, 0);
-  assert.match(version.stdout.trim(), /^0\.28\.0$/);
+  assert.match(version.stdout.trim(), /^0\.29\.0$/);
 });
 
 test("runs CORE files and checks them without executing", async () => {
