@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.37.0 - CORE exception traces
+
+- Added ordered CORE function call frames to synchronous and asynchronous runtime errors.
+- Exposed `coreTrace` as a structured frame list and `coreStack` as readable CORE stack text.
+- Added regression tests for nested synchronous and asynchronous failures.
+
+
 ## 0.36.0 - Common string and sequence helpers
 
 - Added native string case conversion, prefix/suffix and containment checks, splitting, joining, and literal replacement.
