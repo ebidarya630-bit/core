@@ -16,7 +16,7 @@ const aliases = Object.freeze({
   solidity: "solidity", sol: "solidity", rs: "rust",
   lesscss: "less", sass: "scss", scss: "scss",
   astro: "astro", jinja2: "jinja", twightml: "twig",
-  json5: "json5", jsonc: "jsonc", gql: "graphql"
+  json5: "json5", jsonc: "jsonc", gql: "graphql", proto: "protobuf"
 });
 const formatters = new Map();
 
