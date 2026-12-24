@@ -57,7 +57,7 @@ def hello():
 </core>
 ```
 
-The built-in Prettier-powered registry now covers 29 language and markup formats, including HTML, Angular, Vue, Svelte, CSS, Less, SCSS, JavaScript, JSX, Flow, TypeScript, TSX, JSON, JSON5, JSONC, YAML, Markdown, MDX, GraphQL, PHP, XML, Java, Rust, Bash/Shell, Dockerfile, Properties, Solidity, SQL, and TOML. Python, Ruby, Kotlin, Swift, Go, C/C++, C#, Lua, Perl, R, Scala, Dart, Elixir, Haskell, and Assembly remain preserved until a dedicated formatter is registered with `registerMciFormatter(language, formatter)`. MCI returns `{ code, formatted, skipped }`, so unsupported or invalid blocks are reported instead of silently rewritten. `formatMci` is asynchronous and must be awaited.
+The built-in Prettier-powered registry now covers 28 language and markup formats, including HTML, Angular, Vue, Svelte, CSS, Less, SCSS, JavaScript, JSX, Flow, TypeScript, TSX, JSON, JSON5, JSONC, YAML, Markdown, MDX, GraphQL, PHP, XML, Java, Bash/Shell, Dockerfile, Properties, Solidity, SQL, and TOML. Python, Rust, Ruby, Kotlin, Swift, Go, C/C++, C#, Lua, Perl, R, Scala, Dart, Elixir, Haskell, and Assembly remain preserved until a dedicated formatter is registered with `registerMciFormatter(language, formatter)`. MCI returns `{ code, formatted, skipped }`, so unsupported or invalid blocks are reported instead of silently rewritten. `formatMci` is asynchronous and must be awaited.
 
 ```js
 import { formatMci, registerMciFormatter } from "@axt/core";
