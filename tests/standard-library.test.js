@@ -140,3 +140,26 @@ test("supports lazy range, take, enumerate, and zip iterators", () => {
   assert.deepEqual(std.iterCollect(std.iterZip(std.iterCreate([1,2]),std.iterCreate(["a","b","c"]))), [[1,"a"],[2,"b"]]);
   assert.throws(() => std.iterRange(0, 10, 0), /cannot be zero/);
 });
+
+
+test("provides safe, normalized POSIX path utilities", () => {
+  assert.equal(std.pathNormalize("/a//b/../c/./"), "/a/c");
+  assert.equal(std.pathNormalize("../../a/../b"), "../../b");
+  assert.equal(std.pathJoin("src", "core", "../index.xtcr"), "src/index.xtcr");
+  assert.equal(std.pathJoin("/root", "/etc", "config"), "/etc/config");
+  assert.equal(std.pathBasename("/src/main.xtcr"), "main.xtcr");
+  assert.equal(std.pathDirname("/src/main.xtcr"), "/src");
+  assert.equal(std.pathExtname(".env"), "");
+  assert.equal(std.pathExtname("archive.tar.gz"), ".gz");
+  assert.equal(std.pathStem("archive.tar.gz"), "archive.tar");
+  assert.deepEqual(std.pathSplit("src/main.xtcr"), ["src", "main.xtcr"]);
+  assert.equal(std.pathIsAbsolute("/tmp/file"), true);
+  assert.equal(std.pathIsAbsolute("tmp/file"), false);
+  assert.equal(std.pathRelative("/a/b", "/a/c/d"), "../c/d");
+  assert.equal(std.pathRelative("a/b", "a/b"), ".");
+  assert.equal(std.pathIsWithin("/safe", "/safe/file.txt"), true);
+  assert.equal(std.pathIsWithin("/safe", "/safeevil/file.txt"), false);
+  assert.equal(std.pathIsWithin("/safe", "/safe/../secret"), false);
+  assert.throws(() => std.pathNormalize("bad\\0path"), /null bytes/);
+  assert.throws(() => std.pathRelative("/a", "a/b"), /same absolute/);
+});
