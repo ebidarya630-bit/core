@@ -7,7 +7,7 @@
 - Official extension: `.xtcr` (legacy `.core` files remain supported)
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.54.0**
+- Current development version: **0.58.0**
 
 ## GitHub Linguist recognition
 
@@ -474,3 +474,8 @@ CORE 0.56 expands modern CSS pagination, counters, scroll timelines, view transi
 ### CORE 0.57: typography and semantic HTML
 
 CORE 0.57 expands layout containment, scroll behavior, OpenType and variable-font typography, masking and clipping, plus semantic builders for international text, revisions, disclosure summaries, option groups, and ruby annotations.
+
+
+### CORE-native web authoring expansion (0.58.0)
+
+CORE 0.58 adds 24 CSS authoring controls covering scroll snapping, text decoration, masks, multi-column layout, fragmentation, scrollbars, writing modes, and text rendering. It also adds six HTML builders for inline semantics, no-script fallbacks, and line-control elements. All new APIs are registered, exported, documented, and covered by regression tests.
