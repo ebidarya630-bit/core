@@ -1319,7 +1319,7 @@ export function coreWebTemplate(content,attributes={}) {
 
 const CORE_CONTAIN_VALUES = new Set(["none","strict","content","size","inline-size","layout","style","paint"]);
 export function corePaintContain(value="none") {
-  const tokens=String(value).trim().split(/\\s+/);
+  const tokens=String(value).trim().split(/\s+/);
   if (!tokens.length || tokens.some(x=>!CORE_CONTAIN_VALUES.has(x)) || new Set(tokens).size!==tokens.length) throw new CoreWebAuthoringError("Invalid contain value.","CORE_WEB_INVALID_CONTAIN");
   if (tokens.includes("strict") || tokens.includes("content")) { if(tokens.length!==1) throw new CoreWebAuthoringError("strict and content cannot be combined with other contain values.","CORE_WEB_INVALID_CONTAIN"); }
   return Object.freeze({contain:tokens.join(" ")});
@@ -1354,7 +1354,7 @@ export function corePaintFontFeatureSettings(settings) {
 export function corePaintFontVariationSettings(axes) {
   if(!Array.isArray(axes)||!axes.length) throw new CoreWebAuthoringError("Font variation axes must be a non-empty array.","CORE_WEB_INVALID_FONT_VARIATIONS");
   const parts=axes.map(axis=>{
-    if(!Array.isArray(axis)||axis.length!==2||typeof axis[0]!=="string"||!/^[\\x20-\\x7e]{4}$/.test(axis[0])||!Number.isFinite(Number(axis[1]))) throw new CoreWebAuthoringError("Each font variation axis needs a four-character tag and finite value.","CORE_WEB_INVALID_FONT_VARIATIONS");
+    if(!Array.isArray(axis)||axis.length!==2||typeof axis[0]!=="string"||!/^[\x20-\x7e]{4}$/.test(axis[0])||!Number.isFinite(Number(axis[1]))) throw new CoreWebAuthoringError("Each font variation axis needs a four-character tag and finite value.","CORE_WEB_INVALID_FONT_VARIATIONS");
     return JSON.stringify(axis[0])+" "+Number(axis[1]);
   });
   return Object.freeze({fontVariationSettings:parts.join(", ")});
@@ -1367,7 +1367,7 @@ export function corePaintTextEmphasis(style="filled",color="currentColor",positi
 export function corePaintMask(value) { return Object.freeze({mask:cssValue(value,"mask")}); }
 export function corePaintClipPath(value) {
   const v=cssValue(value,"clip-path");
-  if(!/^(?:none|inset\\(|circle\\(|ellipse\\(|polygon\\(|path\\(|url\\(|xywh\\()/i.test(v)) throw new CoreWebAuthoringError("Unsupported clip-path form.","CORE_WEB_INVALID_CLIP_PATH");
+  if(!/^(?:none|inset\(|circle\(|ellipse\(|polygon\(|path\(|url\(|xywh\()/i.test(v)) throw new CoreWebAuthoringError("Unsupported clip-path form.","CORE_WEB_INVALID_CLIP_PATH");
   return Object.freeze({clipPath:v});
 }
 
