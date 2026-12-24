@@ -1,0 +1,14 @@
+<core>
+  <html>
+    <main class="panel">
+      <h1>Mini Calendar</h1><div class="row"><button id="prev">←</button><h2 id="month"></h2><button id="next">→</button></div><div id="grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px"></div>
+      <footer class="muted">Built with AXT CORE · Mini Calendar</footer>
+    </main>
+  </html>
+  <css>
+:root{color-scheme:dark;font-family:system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at top,#163c38,#0d1114 65%);color:#eaf7f4}.panel{width:min(100%,620px);padding:26px;border:1px solid #285d55;border-radius:20px;background:#111b1c;box-shadow:0 20px 60px #0008}h1{color:#08ffc8;margin-top:0}button,input,select,textarea{font:inherit;border:1px solid #37635c;border-radius:9px;padding:10px;background:#0b1415;color:#effffb;margin:4px}button{background:#08ffc8;color:#06231e;border:0;font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:default}input,textarea{max-width:100%}output{display:block;color:#08ffc8;font-size:1.8rem;margin:14px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}li{padding:8px;border-bottom:1px solid #29413e}small,.muted{color:#9bbab2}.card{padding:12px;border-radius:12px;background:#0a2521;margin:10px 0}label{display:block;margin:10px 0}
+  </css>
+  <javascript>
+let view=new Date();const grid=document.querySelector("#grid"),month=document.querySelector("#month");function draw(){const y=view.getFullYear(),m=view.getMonth();month.textContent=view.toLocaleString(undefined,{month:"long",year:"numeric"});grid.innerHTML="";["S","M","T","W","T","F","S"].forEach(x=>{const d=document.createElement("b");d.textContent=x;grid.append(d)});const offset=new Date(y,m,1).getDay(),total=new Date(y,m+1,0).getDate();for(let i=0;i<offset;i++)grid.append(document.createElement("span"));for(let d=1;d<=total;d++){const b=document.createElement("button");b.textContent=d;b.style.padding="8px 2px";const now=new Date();if(d===now.getDate()&&m===now.getMonth()&&y===now.getFullYear())b.style.outline="2px solid white";b.onclick=()=>{month.textContent=new Date(y,m,d).toDateString()};grid.append(b)}}document.querySelector("#prev").onclick=()=>{view.setMonth(view.getMonth()-1);draw()};document.querySelector("#next").onclick=()=>{view.setMonth(view.getMonth()+1);draw()};draw();
+  </javascript>
+</core>
