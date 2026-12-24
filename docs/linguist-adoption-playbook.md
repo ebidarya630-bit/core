@@ -62,7 +62,7 @@ Do not edit Linguist's generated grammar/vendor files by hand. Do not open a pul
 
 ## Current project status
 
-As of 2026-12-24, AXT CORE has a public MIT-licensed repository, a JavaScript runtime, a repository-local VS Code extension, and three `.xtcr` examples. This is a useful foundation, but it is not independent ecosystem adoption. The `.xtcr` extension has not yet demonstrated the required public usage. No upstream Linguist pull request should be submitted yet.
+As of 2026-12-24, AXT CORE has a public MIT-licensed language repository, a JavaScript runtime, a VS Code extension, a standalone MIT-licensed TextMate grammar, automated grammar metadata/license/regex tests, and a passing run of Linguist's official `script/add-grammar` compiler. Candidate real-world samples and their individual MIT license provenance are documented in [linguist-sample-provenance.md](linguist-sample-provenance.md). This is a stronger technical foundation, but it is not independent ecosystem adoption. The `.xtcr` extension has not yet demonstrated the required public usage. No upstream Linguist pull request should be submitted yet.
 
 ## Official guidance
 
