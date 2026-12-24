@@ -110,7 +110,14 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   coreWebSubscript, coreWebSuperscript, coreWebListItem, coreWebDefinitionList, coreWebAddress,
   corePaintPosition, corePaintDisplay, corePaintRadius, corePaintOpacity, corePaintDepth,
   corePaintOverflow, corePaintCursor, corePaintTypography, corePaintLineClamp, corePaintGridArea,
-  corePaintFlexItem, corePaintBackdrop, corePaintResponsive, corePaintTransition, corePaintLayer
+  corePaintFlexItem, corePaintBackdrop, corePaintResponsive, corePaintTransition, corePaintLayer,
+  coreWebVideo, coreWebAudio, coreWebDialog, coreWebSearch, coreWebDataList, coreWebOutput,
+  coreWebFieldset, coreWebLegend, coreWebOptionGroup, coreWebTableRow, coreWebTableSection,
+  coreWebTable, coreWebColumnGroup, coreWebSvgShape, coreWebSvg,
+  corePaintColor, corePaintBackground, corePaintGap, corePaintGridTemplate, corePaintGridPlacement,
+  corePaintFlexFlow, corePaintAlign, corePaintJustify, corePaintObjectFit, corePaintAspectRatio,
+  corePaintTextAlign, corePaintTextDecoration, corePaintLetterSpacing, corePaintWordSpacing,
+  corePaintWhiteSpace, corePaintTextOverflow, corePaintTransformOrigin, corePaintMotion
 });
 
 
@@ -464,4 +471,147 @@ export function corePaintLayer(name, declarations) {
   const key=String(name);
   if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(key)) throw new CoreWebAuthoringError("Invalid visual layer name.", "CORE_WEB_INVALID_LAYER");
   return Object.freeze({ position:"relative", isolation:"isolate", zIndex:"var(--core-layer-" + key + ", 0)", "--core-layer-name":key });
+}
+
+// CORE 0.45: semantic controls, structured tables, SVG primitives, and design systems.
+function coreWebOptionNodes(options) {
+  if (!Array.isArray(options)) throw new TypeError("CORE choices must be an array.");
+  return options.map(option => {
+    if (option == null || typeof option !== "object" || option.value == null) throw new TypeError("Each choice needs a value.");
+    return htmlElement("option", { value: String(option.value), ...(option.label != null ? { label: String(option.label) } : {}), ...(option.disabled ? { disabled: true } : {}), ...(option.selected ? { selected: true } : {}) }, [htmlText(option.text ?? option.label ?? option.value)]);
+  });
+}
+export function coreWebVideo(source, options = {}) {
+  const { tracks = [], ...attributes } = options;
+  if (!Array.isArray(tracks)) throw new TypeError("Video tracks must be an array of CORE track nodes.");
+  const children = [];
+  if (source != null) children.push(htmlElement("source", { src: validateUrl(source, "src") }));
+  for (const track of tracks) {
+    if (!track || track.type !== "element" || track.tag !== "track") throw new TypeError("Video tracks must be created with coreWebTrack().");
+    children.push(track);
+  }
+  return htmlElement("video", { controls: true, playsInline: true, ...attributes }, children);
+}
+export function coreWebAudio(source, attributes = {}) {
+  return htmlElement("audio", { controls: true, ...attributes }, source == null ? [] : [htmlElement("source", { src: validateUrl(source, "src") })]);
+}
+export function coreWebDialog(content, attributes = {}) { return coreWebElement("dialog", content, attributes); }
+export function coreWebSearch(placeholder = "Search…", attributes = {}) {
+  const { button = "Search", ...formAttributes } = attributes;
+  return htmlElement("form", { role: "search", ...formAttributes }, [
+    htmlElement("label", { class: "core-search-label" }, [htmlText("Search")]),
+    htmlElement("input", { type: "search", name: "q", placeholder: String(placeholder), autocomplete: "off" }),
+    htmlElement("button", { type: "submit" }, [htmlText(button)])
+  ]);
+}
+export function coreWebDataList(name, options, attributes = {}) {
+  if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(String(name))) throw new CoreWebAuthoringError("Invalid suggestion-list name.", "CORE_WEB_INVALID_DATALIST");
+  return htmlElement("datalist", { ...attributes, id: String(name) }, coreWebOptionNodes(options));
+}
+export function coreWebOutput(content = "", attributes = {}) { return coreWebElement("output", content, attributes); }
+export function coreWebFieldset(content, attributes = {}) { return coreWebElement("fieldset", content, attributes); }
+export function coreWebLegend(content, attributes = {}) { return coreWebElement("legend", content, attributes); }
+export function coreWebOptionGroup(label, options, attributes = {}) {
+  return htmlElement("optgroup", { ...attributes, label: String(label) }, coreWebOptionNodes(options));
+}
+export function coreWebTableRow(cells, options = {}) {
+  if (!Array.isArray(cells)) throw new TypeError("Table row cells must be an array.");
+  const { header = false, ...attributes } = options;
+  return htmlElement("tr", attributes, cells.map(cell => {
+    if (cell && cell.type === "element") return cell;
+    return htmlElement(header ? "th" : "td", {}, [htmlText(cell)]);
+  }));
+}
+export function coreWebTableSection(kind, rows, attributes = {}) {
+  if (!["thead", "tbody", "tfoot"].includes(kind) || !Array.isArray(rows)) throw new CoreWebAuthoringError("Table section must be head, body, or foot with row nodes.", "CORE_WEB_INVALID_TABLE_SECTION");
+  for (const row of rows) if (!row || row.type !== "element" || row.tag !== "tr") throw new TypeError("Table sections accept coreWebTableRow() nodes.");
+  return htmlElement(kind, attributes, rows);
+}
+export function coreWebTable(content, attributes = {}) {
+  const sections = Array.isArray(content) ? content : [content];
+  for (const section of sections) if (!section || section.type !== "element" || !["thead", "tbody", "tfoot"].includes(section.tag)) throw new TypeError("CORE tables accept structured table sections.");
+  return htmlElement("table", attributes, sections);
+}
+export function coreWebColumnGroup(columns, attributes = {}) {
+  if (!Array.isArray(columns) || columns.some(count => !Number.isInteger(Number(count)) || Number(count) < 1)) throw new TypeError("Column spans must be positive integers.");
+  return htmlElement("colgroup", attributes, columns.map(span => htmlElement("col", { span: Number(span) })));
+}
+const CORE_SVG_SHAPES = new Set(["circle", "ellipse", "line", "path", "polygon", "polyline", "rect"]);
+export function coreWebSvgShape(shape, attributes = {}) {
+  const tag = String(shape).toLowerCase();
+  if (!CORE_SVG_SHAPES.has(tag)) throw new CoreWebAuthoringError("Unsupported safe SVG shape.", "CORE_WEB_INVALID_SVG_SHAPE");
+  return htmlElement(tag, attributes);
+}
+export function coreWebSvg(shapes, attributes = {}) {
+  if (!Array.isArray(shapes) || shapes.some(shape => !shape || shape.type !== "element" || !CORE_SVG_SHAPES.has(shape.tag))) throw new TypeError("CORE SVG accepts only coreWebSvgShape() nodes.");
+  return htmlElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24", fill: "none", ...attributes }, shapes);
+}
+
+export function corePaintColor(value) { return Object.freeze({ color: cssValue(value, "color") }); }
+export function corePaintBackground(value) { return Object.freeze({ background: cssValue(value, "background") }); }
+export function corePaintGap(value = "1rem", row = value, column = value) {
+  return Object.freeze({ rowGap: cssValue(row, "row-gap"), columnGap: cssValue(column, "column-gap"), gap: cssValue(value, "gap") });
+}
+export function corePaintGridTemplate(columns = "1fr", rows = "auto", areas) {
+  const result = { gridTemplateColumns: cssValue(columns, "grid-template-columns"), gridTemplateRows: cssValue(rows, "grid-template-rows") };
+  if (areas != null) {
+    if (!Array.isArray(areas) || areas.some(area => typeof area !== "string" || !area.trim() || /[;{}]/.test(area))) throw new CoreWebAuthoringError("Grid areas must be non-empty row strings.", "CORE_WEB_INVALID_GRID_TEMPLATE");
+    result.gridTemplateAreas = areas.map(area => '"' + area.trim() + '"').join(" ");
+  }
+  return Object.freeze(result);
+}
+export function corePaintGridPlacement(row, column, rowSpan = 1, columnSpan = 1) {
+  const values = [row, column, rowSpan, columnSpan].map(Number);
+  if (!values.every(Number.isInteger) || values[0] < 1 || values[1] < 1 || values[2] < 1 || values[3] < 1) throw new CoreWebAuthoringError("Grid placement coordinates and spans must be positive integers.", "CORE_WEB_INVALID_GRID_PLACEMENT");
+  return Object.freeze({ gridRow: values[2] === 1 ? String(values[0]) : values[0] + " / span " + values[2], gridColumn: values[3] === 1 ? String(values[1]) : values[1] + " / span " + values[3] });
+}
+export function corePaintFlexFlow(direction = "row", wrap = "nowrap") {
+  if (!["row", "row-reverse", "column", "column-reverse"].includes(direction) || !["nowrap", "wrap", "wrap-reverse"].includes(wrap)) throw new CoreWebAuthoringError("Invalid flex flow configuration.", "CORE_WEB_INVALID_FLEX_FLOW");
+  return Object.freeze({ display: "flex", flexFlow: direction + " " + wrap });
+}
+export function corePaintAlign(value = "center", axis = "items") {
+  const allowed = ["normal", "start", "end", "center", "stretch", "baseline", "flex-start", "flex-end"];
+  if (!allowed.includes(value) || !["items", "self", "content"].includes(axis)) throw new CoreWebAuthoringError("Invalid alignment preset.", "CORE_WEB_INVALID_ALIGNMENT");
+  return Object.freeze({ [axis === "items" ? "alignItems" : axis === "self" ? "alignSelf" : "alignContent"]: value });
+}
+export function corePaintJustify(value = "center", axis = "content") {
+  const allowed = ["normal", "start", "end", "center", "space-between", "space-around", "space-evenly", "stretch", "flex-start", "flex-end"];
+  if (!allowed.includes(value) || !["content", "items", "self"].includes(axis)) throw new CoreWebAuthoringError("Invalid justification preset.", "CORE_WEB_INVALID_JUSTIFICATION");
+  return Object.freeze({ [axis === "content" ? "justifyContent" : axis === "items" ? "justifyItems" : "justifySelf"]: value });
+}
+export function corePaintObjectFit(value = "cover", position = "center") {
+  if (!["contain", "cover", "fill", "none", "scale-down"].includes(value)) throw new CoreWebAuthoringError("Invalid object-fit preset.", "CORE_WEB_INVALID_OBJECT_FIT");
+  return Object.freeze({ objectFit: value, objectPosition: cssValue(position, "object-position") });
+}
+export function corePaintAspectRatio(width = 1, height = 1) { return Object.freeze({ aspectRatio: corePaintRatio(width, height) }); }
+export function corePaintTextAlign(value = "start") {
+  if (!["start", "end", "left", "right", "center", "justify", "match-parent"].includes(value)) throw new CoreWebAuthoringError("Invalid text alignment.", "CORE_WEB_INVALID_TEXT_ALIGN");
+  return Object.freeze({ textAlign: value });
+}
+export function corePaintTextDecoration(line = "none", style = "solid", color = "currentColor") {
+  if (!["none", "underline", "overline", "line-through", "underline overline"].includes(line) || !["solid", "double", "dotted", "dashed", "wavy"].includes(style)) throw new CoreWebAuthoringError("Invalid text decoration preset.", "CORE_WEB_INVALID_TEXT_DECORATION");
+  return Object.freeze({ textDecorationLine: line, textDecorationStyle: style, textDecorationColor: cssValue(color, "text-decoration-color") });
+}
+export function corePaintLetterSpacing(value = "normal") { return Object.freeze({ letterSpacing: cssValue(value, "letter-spacing") }); }
+export function corePaintWordSpacing(value = "normal") { return Object.freeze({ wordSpacing: cssValue(value, "word-spacing") }); }
+export function corePaintWhiteSpace(value = "normal") {
+  if (!["normal", "nowrap", "pre", "pre-wrap", "pre-line", "break-spaces"].includes(value)) throw new CoreWebAuthoringError("Invalid white-space mode.", "CORE_WEB_INVALID_WHITE_SPACE");
+  return Object.freeze({ whiteSpace: value });
+}
+export function corePaintTextOverflow(value = "ellipsis") {
+  if (!["clip", "ellipsis"].includes(value)) throw new CoreWebAuthoringError("Text overflow must be clip or ellipsis.", "CORE_WEB_INVALID_TEXT_OVERFLOW");
+  return Object.freeze({ overflow: "hidden", textOverflow: value, whiteSpace: "nowrap" });
+}
+export function corePaintTransformOrigin(x = "center", y = "center", z = "0") {
+  return Object.freeze({ transformOrigin: [x, y, z].map(value => cssValue(value, "transform-origin")).join(" ") });
+}
+export function corePaintMotion(name, duration = "220ms", easing = "ease", options = {}) {
+  const { reduced = "minimize", properties = ["opacity", "transform"] } = options;
+  if (!["minimize", "remove", "keep"].includes(reduced) || !Array.isArray(properties) || !properties.length) throw new CoreWebAuthoringError("Invalid accessible motion configuration.", "CORE_WEB_INVALID_MOTION");
+  const transition = cssTransition(properties.join(", "), duration, easing, "0ms");
+  const base = Object.freeze({ transition });
+  if (reduced === "keep") return base;
+  const safeName = String(name || "motion");
+  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(safeName)) throw new CoreWebAuthoringError("Invalid motion name.", "CORE_WEB_INVALID_MOTION");
+  return Object.freeze({ ...base, reducedMotion: Object.freeze({ query: "(prefers-reduced-motion: reduce)", behavior: reduced }) });
 }
