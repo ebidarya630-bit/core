@@ -7,7 +7,7 @@
 - Official extension: `.xtcr` (legacy `.core` files remain supported)
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.46.0**
+- Current development version: **0.47.0**
 
 ## GitHub Linguist recognition
 
@@ -419,3 +419,8 @@ The web foundation now includes semantic picture/media, time, meter, definition-
 ### CORE-native forms and design system (0.46.0)
 
 CORE 0.46 adds validated text, email, number, choice, range, date, and file controls; grouped form actions, error messages, validation descriptors, and serializable form-state descriptors. The design layer adds named breakpoints, fluid typography, containers, themes, palettes, spacing/type scales, focus rings, and elevation presets. These are structured CORE authoring APIs; browser-side state/event execution and direct declarative XTCR syntax are still separate milestones.
+
+
+### CORE-native interaction vocabulary (0.47.0)
+
+CORE 0.47 adds validated UI action, event, and state descriptors plus accessible builders for toggles, tabs, accordions, toast messages, tooltips, menus, and popovers. These are semantic structures and descriptors, not yet a live browser event dispatcher or state renderer.
