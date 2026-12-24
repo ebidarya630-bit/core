@@ -1,6 +1,6 @@
 {
   "name": "@axt/core",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "The AXT CORE tag-based language for building web interfaces.",
   "type": "module",
   "main": "./src/index.js",
@@ -36,6 +36,8 @@
     "@wasm-fmt/clang-format": "^23.1.1",
     "@wasm-fmt/lua_fmt": "^0.3.3",
     "@wasm-fmt/web_fmt": "^0.2.9",
+    "@wasm-fmt/zig_fmt": "^0.16.0",
+    "@wasm-fmt/wgslfmt": "^0.1.0",
     "prettier-plugin-java": "^2.12.0",
     "prettier-plugin-sh": "^0.20.2",
     "prettier-plugin-sql": "^0.20.0",
