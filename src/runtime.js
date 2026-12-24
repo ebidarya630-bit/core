@@ -126,7 +126,7 @@ export class CoreRuntime {
       const methods = Object.create(null);
       for (const [operation, handler] of readDataEntries(capability, "Capability '" + capabilityName + "'")) {
         if (!["read", "write", "delete", "list", "stat", "mkdir"].includes(operation) || typeof handler !== "function") {
-          throw new CoreRuntimeError("Capability handlers must be read, write, or delete functions.", null, "CORE_INVALID_CAPABILITY");
+          throw new CoreRuntimeError("Capability handlers must be explicitly granted read, write, delete, list, stat, or mkdir functions.", null, "CORE_INVALID_CAPABILITY");
         }
         methods[operation] = handler;
       }
