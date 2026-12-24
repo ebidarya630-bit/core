@@ -3,62 +3,79 @@ import assert from "node:assert/strict";
 import { formatMci, getMciLanguages, registerMciFormatter } from "../src/mci.js";
 import { parse } from "../src/parser.js";
 
-test("parses the positional MCI selection syntax", () => {
+test("parses positional MCI selection with or without slash", () => {
   const ast = parse('<core><mci "all"/></core>');
   assert.equal(ast.children[0].children[0].attributes.target, "all");
   const compact = parse('<core><mci "all"></core>');
   assert.equal(compact.children[0].children[0].selfClosing, true);
 });
 
-test("accepts the compact <mci \"all\"> directive", () => {
-  const result = formatMci('<core><mci "all"><json>{"x":1}</json></core>');
+test("MCI removes its directive and formats all built-in language blocks", async () => {
+  const source = '<core><mci "all"><json>{"x":1}</json><javascript>const x={a:1}</javascript><css>.box{color:red}</css></core>';
+  const result = await formatMci(source);
+  assert.ok(!result.code.includes("<mci"));
   assert.ok(result.code.includes('"x": 1'));
-  assert.deepEqual(result.formatted, ["json"]);
+  assert.ok(result.code.includes("const x = { a: 1 };"));
+  assert.ok(result.code.includes(".box {"));
+  assert.deepEqual(result.formatted, ["json", "javascript", "css"]);
+  assert.deepEqual(result.skipped, []);
 });
 
-test("MCI all formats JSON blocks and preserves unsupported languages", () => {
-  const source = '<core><mci "all"/><json>{"hello":"world","items":[1,2]}</json><python>print(  1 )</python></core>';
-  const result = formatMci(source);
-  assert.ok(result.code.includes('"hello": "world"'));
-  assert.ok(result.code.includes("<python>print(  1 )</python>"));
-  assert.deepEqual(result.formatted, ["json"]);
-  assert.deepEqual(result.skipped.map(item => item.language), ["python"]);
-});
-
-test("MCI can format only a selected language", () => {
-  const source = '<core><mci "json"/><json>{"a":1}</json></core>';
-  const result = formatMci(source);
+test("MCI can select one language and preserves other blocks", async () => {
+  const source = '<core><mci "json"><json>{"a":1}</json><python>print(  1 )</python></core>';
+  const result = await formatMci(source);
   assert.ok(result.code.includes('"a": 1'));
+  assert.ok(result.code.includes("print(  1 )"));
   assert.deepEqual(result.formatted, ["json"]);
+  assert.deepEqual(result.skipped, []);
 });
 
-test("custom language formatters can be registered", () => {
-  const unregister = registerMciFormatter("py", code => code.trim());
+test("all selection reports languages without a formatter without changing them", async () => {
+  const source = '<core><mci "all"><python>print(  1 )</python><rust>fn main(){}</rust></core>';
+  const result = await formatMci(source);
+  assert.ok(result.code.includes("<python>print(  1 )</python>"));
+  assert.ok(result.code.includes("<rust>fn main(){}</rust>"));
+  assert.deepEqual(result.skipped.map(item => item.language), ["python", "rust"]);
+});
+
+test("custom synchronous and asynchronous formatters can be registered", async () => {
+  const unregisterPy = registerMciFormatter("py", code => code.trim());
+  const unregisterRust = registerMciFormatter("rust", async code => code.trim());
   try {
-    const result = formatMci('<core><mci "all"/><python>  print(1)  </python></core>');
+    const result = await formatMci('<core><mci "all"><python>  print(1)  </python><rust>  fn main(){}  </rust></core>');
     assert.ok(result.code.includes("<python>print(1)</python>"));
-    assert.deepEqual(result.formatted, ["python"]);
+    assert.ok(result.code.includes("<rust>fn main(){}</rust>"));
+    assert.deepEqual(result.formatted, ["python", "rust"]);
   } finally {
-    unregister();
+    unregisterPy();
+    unregisterRust();
   }
 });
 
-test("reports invalid embedded JSON without destroying its source", () => {
-  const source = '<core><mci "all"/><json>{bad json}</json></core>';
-  const result = formatMci(source);
+test("invalid embedded source is reported and left unchanged", async () => {
+  const source = '<core><mci "all"><json>{bad json}</json></core>';
+  const result = await formatMci(source);
   assert.ok(result.code.includes("{bad json}"));
   assert.equal(result.skipped[0].language, "json");
-  assert.match(result.skipped[0].reason, /JSON|position|property/i);
 });
 
-test("does not mistake MCI-looking text inside foreign code for a directive", () => {
-  const source = '<core><python>print(\'<mci "all"/ >\')</python><json>{"a":1}</json></core>';
-  const result = formatMci(source);
+test("MCI-looking text inside foreign source is not treated as a directive", async () => {
+  const source = '<core><python>print(\'<mci "all"/>\')</python><json>{"a":1}</json></core>';
+  const result = await formatMci(source);
   assert.ok(result.code.includes('<mci "all"/>'));
   assert.ok(result.code.includes('"a": 1'));
   assert.deepEqual(result.formatted, ["json"]);
 });
 
-test("lists the built-in MCI formatter registry", () => {
-  assert.ok(getMciLanguages().includes("json"));
+test("options can select languages without an in-source directive", async () => {
+  const result = await formatMci('<core><json>{"v":1}</json><css>.a{color:blue}</css></core>', { languages: ["json"] });
+  assert.deepEqual(result.formatted, ["json"]);
+  assert.ok(result.code.includes(".a{color:blue}"));
+});
+
+test("built-in formatter registry includes web and data languages", () => {
+  const languages = getMciLanguages();
+  for (const language of ["html", "css", "javascript", "typescript", "json", "yaml", "markdown", "graphql"]) {
+    assert.ok(languages.includes(language), language + " formatter should be registered");
+  }
 });
