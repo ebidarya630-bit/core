@@ -4,6 +4,7 @@
 
 - Expanded built-in MCI coverage with Prettier plugins for PHP, XML, Java, shell, SQL, Svelte, and TOML.
 - Added built-in parser mappings for Angular, Vue, Less, SCSS, Flow, JSON5, JSONC, and MDX.
+- Added lazy WebAssembly formatters for Python (Ruff), Rust (rustfmt), Ruby, Kotlin, Swift, Go (gofmt), C/C++/C#/Objective-C (Clang-Format), and Dart.
 - Added aliases for common extensions and language names.
 - Expanded the CORE lexer foreign-block registry so newly supported languages are actually parsed as opaque blocks.
 - Added integration tests for the new formatter plugins and language registry.
