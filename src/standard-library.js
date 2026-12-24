@@ -293,8 +293,10 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
   typeName(value) {
     if (value === null) return "null";
     if (Array.isArray(value)) return "array";
-    if (value && value.__coreIterator === true) return "iterator";
-    if (value && value.__coreFunction === true) return "function";
+    const iteratorMarker = value && (typeof value === "object" || typeof value === "function") ? Object.getOwnPropertyDescriptor(value, "__coreIterator") : null;
+    const functionMarker = value && (typeof value === "object" || typeof value === "function") ? Object.getOwnPropertyDescriptor(value, "__coreFunction") : null;
+    if (iteratorMarker && Object.hasOwn(iteratorMarker, "value") && iteratorMarker.value === true) return "iterator";
+    if (functionMarker && Object.hasOwn(functionMarker, "value") && functionMarker.value === true) return "function";
     if (Number.isInteger(value)) return "integer";
     if (typeof value === "number") return "number";
     if (typeof value === "object") return "object";
@@ -302,8 +304,17 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
   },
   typeIs(value, expected) {
     const name = text(expected, "typeIs").toLowerCase();
-    const actual = this.typeName ? this.typeName(value) : (value === null ? "null" : Array.isArray(value) ? "array" : typeof value);
-    return name === actual || (name === "number" && actual === "integer") || (name === "object" && actual === "object");
+    let actual;
+    if (value === null) actual = "null";
+    else if (Array.isArray(value)) actual = "array";
+    else {
+      const marker = value && (typeof value === "object" || typeof value === "function") ? Object.getOwnPropertyDescriptor(value, "__coreIterator") : null;
+      const fnMarker = value && (typeof value === "object" || typeof value === "function") ? Object.getOwnPropertyDescriptor(value, "__coreFunction") : null;
+      actual = marker && Object.hasOwn(marker, "value") && marker.value === true ? "iterator"
+        : fnMarker && Object.hasOwn(fnMarker, "value") && fnMarker.value === true ? "function"
+        : Number.isInteger(value) ? "integer" : typeof value === "number" ? "number" : typeof value;
+    }
+    return name === actual || (name === "number" && actual === "integer");
   },
   valueIsNull(value) { return value === null || value === undefined; },
   valueIsTruthy(value) { return Boolean(value); },
