@@ -437,3 +437,23 @@ test("CORE 0.54 hardens component classes and fixed semantic input/button types"
   assert.match(htmlRender(coreWebResetButton("Clear",{type:"submit"})),/type="reset"/);
   assert.match(htmlRender(coreWebRequiredMark("Must fill",{title:"wrong"})),/title="Must fill"/);
 });
+
+
+import { corePaintProperty, corePaintScope, corePaintStartingStyle } from "../src/web-authoring.js";
+
+test("CORE adds typed custom properties, scoped CSS, and starting-style rules", () => {
+  const property = corePaintProperty("--progress", "<number>", false, 0);
+  assert.match(property, /@property --progress/);
+  assert.match(property, /syntax: "<number>"/);
+  assert.match(property, /inherits: false/);
+  assert.match(property, /initial-value: 0/);
+  const rule = cssRule(".card", { opacity: 1, transform: "translateY(0)" });
+  assert.match(corePaintScope(".panel", ".panel-end", [rule]), /@scope \\(.panel\\) to \\(.panel-end\\)/);
+  assert.match(corePaintStartingStyle([rule]), /@starting-style/);
+  assert.throws(() => corePaintProperty("progress", "<number>", false, 0), e => e.code === "CORE_WEB_INVALID_PROPERTY_NAME");
+  assert.throws(() => corePaintProperty("--bad", "<script>", false, "x"), e => e.code === "CORE_WEB_INVALID_PROPERTY_SYNTAX");
+  assert.throws(() => corePaintProperty("--x", "<color>", "false", "red"), /inherits must be a boolean/);
+  assert.throws(() => corePaintProperty("--x", "<number>", false, "var(--other)"), e => e.code === "CORE_WEB_INVALID_PROPERTY_INITIAL");
+  assert.throws(() => corePaintScope(".x", null, ["raw"]), /validated cssRule/);
+  for (const name of ["corePaintProperty", "corePaintScope", "corePaintStartingStyle"]) assert.equal(typeof CORE_WEB_AUTHORING_FUNCTIONS[name], "function");
+});
