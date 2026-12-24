@@ -1,3 +1,10 @@
+## 0.61.0 - Motion, transforms, and semantic content
+
+- Added 25 CSS helpers for transitions, animation controls, 3D transforms, and text emphasis.
+- Added 16 semantic HTML builders for search, disclosure, ruby, definitions, inline code, quotations, and related content.
+- Fixed the 0.60 SVG stroke-width test expectation and registered all 0.60 APIs in the CORE web-authoring registry.
+- Added validation, exports, documentation, and regression tests.
+
 ## 0.60.0 - Typography and SVG graphics
 
 - Added 30 CSS helpers for advanced font controls, text wrapping, SVG fill/stroke, opacity, baselines, and paint order.
