@@ -174,6 +174,61 @@ export class CoreRuntime {
       this.output.push(result);
       return result;
     };
+    const callback = (fn, allowedMin, allowedMax, label) => {
+      if (!fn || fn.__coreFunction !== true || !Array.isArray(fn.params) ||
+          fn.params.length < allowedMin || fn.params.length > allowedMax) {
+        throw new CoreRuntimeError(label + " expects a CORE function with " + allowedMin + " to " + allowedMax + " parameters.", null, "CORE_INVALID_CALLBACK");
+      }
+      return fn;
+    };
+    const sequence = (values, label) => {
+      if (!Array.isArray(values) || values.length > this.maxSteps) throw new CoreRuntimeError(label + " expects an array within the execution limit.", null, "CORE_INVALID_SEQUENCE");
+      for (let i = 0; i < values.length; i++) if (!Object.hasOwn(values, i)) throw new CoreRuntimeError(label + " rejects sparse arrays.", null, "CORE_INVALID_SEQUENCE");
+      return values;
+    };
+    functions.functionalMap = (values, fn) => {
+      const items = sequence(values, "functionalMap"), cb = callback(fn, 1, 3, "functionalMap"), out = [];
+      for (let i = 0; i < items.length; i++) { this.tick(); out.push(this.invoke(cb, [items[i], i, items].slice(0, cb.params.length))); }
+      return out;
+    };
+    functions.functionalFilter = (values, fn) => {
+      const items = sequence(values, "functionalFilter"), cb = callback(fn, 1, 3, "functionalFilter"), out = [];
+      for (let i = 0; i < items.length; i++) { this.tick(); if (this.invoke(cb, [items[i], i, items].slice(0, cb.params.length))) out.push(items[i]); }
+      return out;
+    };
+    functions.functionalReduce = (values, fn, initial) => {
+      const items = sequence(values, "functionalReduce"), cb = callback(fn, 2, 4, "functionalReduce");
+      let index = 0, accumulator;
+      if (arguments.length >= 3) accumulator = initial;
+      else { if (!items.length) throw new CoreRuntimeError("functionalReduce requires an initial value for an empty array.", null, "CORE_REDUCE_EMPTY"); accumulator = items[0]; index = 1; }
+      for (; index < items.length; index++) { this.tick(); accumulator = this.invoke(cb, [accumulator, items[index], index, items].slice(0, cb.params.length)); }
+      return accumulator;
+    };
+    functions.functionalFind = (values, fn) => {
+      const items = sequence(values, "functionalFind"), cb = callback(fn, 1, 3, "functionalFind");
+      for (let i = 0; i < items.length; i++) { this.tick(); if (this.invoke(cb, [items[i], i, items].slice(0, cb.params.length))) return items[i]; }
+      return null;
+    };
+    functions.functionalEvery = (values, fn) => {
+      const items = sequence(values, "functionalEvery"), cb = callback(fn, 1, 3, "functionalEvery");
+      for (let i = 0; i < items.length; i++) { this.tick(); if (!this.invoke(cb, [items[i], i, items].slice(0, cb.params.length))) return false; }
+      return true;
+    };
+    functions.functionalSome = (values, fn) => {
+      const items = sequence(values, "functionalSome"), cb = callback(fn, 1, 3, "functionalSome");
+      for (let i = 0; i < items.length; i++) { this.tick(); if (this.invoke(cb, [items[i], i, items].slice(0, cb.params.length))) return true; }
+      return false;
+    };
+    functions.functionalFlatMap = (values, fn) => {
+      const items = sequence(values, "functionalFlatMap"), cb = callback(fn, 1, 3, "functionalFlatMap"), out = [];
+      for (let i = 0; i < items.length; i++) {
+        this.tick();
+        const value = this.invoke(cb, [items[i], i, items].slice(0, cb.params.length));
+        if (Array.isArray(value)) out.push(...value); else out.push(value);
+        if (out.length > this.maxSteps) throw new CoreRuntimeError("functionalFlatMap output limit exceeded.", null, "CORE_SEQUENCE_LIMIT");
+      }
+      return out;
+    };
     const addNamespaceFunctions = (value, prefix, depth = 0) => {
       if (depth > 32 || !value || typeof value !== "object") return;
       const marker = Object.getOwnPropertyDescriptor(value, "__coreNamespace");
