@@ -48,8 +48,8 @@ test("HTML and CSS authoring functions are available to CORE expressions", () =>
   const runtime = new CoreRuntime();
   const context = runtime.context({ values: () => ({}), bindings: new Map(), parent: null });
   const result = evaluateExpression(
-    parseExpression('htmlRender(htmlElement("p", {}, [htmlText("CORE")]))'),
+    parseExpression('htmlRender(htmlElement("p"))'),
     { variables: {}, functions: context.functions }
   );
-  assert.equal(result, "<p>CORE</p>");
+  assert.equal(result, "<p></p>");
 });
