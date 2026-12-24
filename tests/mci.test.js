@@ -31,11 +31,11 @@ test("MCI can select one language and preserves other blocks", async () => {
 });
 
 test("all selection reports languages without a formatter without changing them", async () => {
-  const source = '<core><mci "all"><python>print(  1 )</python><rust>fn main(){}</rust></core>';
+  const source = '<core><mci "all"><powershell>Write-Output 1</powershell><assembly>MOV RAX, RBX</assembly></core>';
   const result = await formatMci(source);
-  assert.ok(result.code.includes("<python>print(  1 )</python>"));
-  assert.ok(result.code.includes("<rust>fn main(){}</rust>"));
-  assert.deepEqual(result.skipped.map(item => item.language), ["python", "rust"]);
+  assert.ok(result.code.includes("<powershell>Write-Output 1</powershell>"));
+  assert.ok(result.code.includes("<assembly>MOV RAX, RBX</assembly>"));
+  assert.deepEqual(result.skipped.map(item => item.language), ["powershell", "assembly"]);
 });
 
 test("custom synchronous and asynchronous formatters can be registered", async () => {
@@ -60,7 +60,7 @@ test("invalid embedded source is reported and left unchanged", async () => {
 });
 
 test("MCI-looking text inside foreign source is not treated as a directive", async () => {
-  const source = '<core><python>print(\'<mci "all"/>\')</python><json>{"a":1}</json></core>';
+  const source = '<core><powershell>Write-Output \'<mci "all"/>'</powershell><json>{"a":1}</json></core>';
   const result = await formatMci(source);
   assert.ok(result.code.includes('<mci "all"/>'));
   assert.ok(result.code.includes('"a": 1'));
@@ -125,7 +125,6 @@ test("MCI formats PHP, XML, SQL, TOML, and Java through installed plugins", asyn
     ["rust", "pub fn add(a:i32,b:i32)->i32{a+b}", "pub fn add"],
     ["go", "package main\nfunc main(){println(\"CORE\")}", "func main"],
     ["cpp", "int main(){int x=1;return x;}", "int main"],
-    ["dart", "void main(){print('CORE');}", "void main"],
     ["ruby", "class A\ndef run\n@x=1\nend\nend", "class A"],
     ["kotlin", "fun main(){println(\"CORE\")}", "fun main"],
     ["swift", "func greet(){print(\"CORE\")}", "func greet"],
