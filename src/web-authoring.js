@@ -1188,8 +1188,8 @@ export function corePaintProperty(name, syntax, inherits, initialValue) {
   if (typeof inherits !== "boolean") throw new TypeError("Registered property inherits must be a boolean.");
   if (initialValue == null || String(initialValue).trim() === "") throw new CoreWebAuthoringError("Registered properties require an initial value.", "CORE_WEB_MISSING_PROPERTY_INITIAL");
   const value = cssValue(initialValue, key);
-  if (grammar !== "*" && /var\\s*\\(/i.test(value)) throw new CoreWebAuthoringError("Typed registered properties cannot use var() as their initial value.", "CORE_WEB_INVALID_PROPERTY_INITIAL");
-  return "@property " + key + " {\\n  syntax: " + JSON.stringify(grammar) + ";\\n  inherits: " + String(inherits) + ";\\n  initial-value: " + value + ";\\n}";
+  if (grammar !== "*" && /var\s*\(/i.test(value)) throw new CoreWebAuthoringError("Typed registered properties cannot use var() as their initial value.", "CORE_WEB_INVALID_PROPERTY_INITIAL");
+  return "@property " + key + " {\n  syntax: " + JSON.stringify(grammar) + ";\n  inherits: " + String(inherits) + ";\n  initial-value: " + value + ";\n}";
 }
 
 /** Build a scoped CSS rule block from validated rules. */
@@ -1197,11 +1197,11 @@ export function corePaintScope(startSelector, endSelector, rules) {
   const start = cssBlockHeader("scope start", String(startSelector));
   const end = endSelector == null ? "" : " to " + cssBlockHeader("scope end", String(endSelector));
   if (!Array.isArray(rules) || rules.some(rule => !rule || typeof rule.selector !== "string" || !Array.isArray(rule.declarations))) throw new TypeError("CSS scope expects validated cssRule results.");
-  return "@scope (" + start + ")" + end + " {\\n" + cssRender(rules) + "\\n}";
+  return "@scope (" + start + ")" + end + " {\n" + cssRender(rules) + "\n}";
 }
 
 /** Emit CSS rules for the initial style of an entering element. */
 export function corePaintStartingStyle(rules) {
   if (!Array.isArray(rules) || !rules.length || rules.some(rule => !rule || typeof rule.selector !== "string" || !Array.isArray(rule.declarations))) throw new TypeError("Starting-style requires validated CSS rules.");
-  return "@starting-style {\\n" + cssRender(rules) + "\\n}";
+  return "@starting-style {\n" + cssRender(rules) + "\n}";
 }
