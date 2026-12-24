@@ -363,7 +363,7 @@ Planned milestones are not considered complete until implemented, documented, an
 
 ## License
 
-No open-source license has been selected yet. All rights are reserved by default until AXT chooses and adds a license.
+AXT CORE is released under the [MIT License](LICENSE). See the [file-extension migration guide](docs/file-extension-migration.md) for moving existing projects from `.core` to the official `.xtcr` suffix.
 
 
 ## GitHub Codespaces
