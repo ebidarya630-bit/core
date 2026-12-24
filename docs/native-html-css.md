@@ -100,3 +100,8 @@ This batch adds 12 APIs: `corePaintStateRule`, `corePaintPseudoRule`, `corePaint
 ## CORE 0.49: semantic HTML and accessibility components
 
 This release adds 13 builders: `coreWebHeading`, `coreWebButton`, `coreWebImage`, `coreWebOrderedList`, `coreWebUnorderedList`, `coreWebBreadcrumbs`, `coreWebCard`, `coreWebBadge`, `coreWebCallout`, `coreWebDivider`, `coreWebSkipLink`, `coreWebVisuallyHidden`, and `coreWebBlockquote`. These produce semantic HTML nodes through the existing safe serializer; text is escaped and URL-bearing attributes are validated.
+
+
+## CORE 0.50: expanded native form controls
+
+This release adds 14 APIs: `coreWebInputField`, `coreWebPasswordField`, `coreWebSearchField`, `coreWebTelephoneField`, `coreWebUrlField`, `coreWebColorField`, `coreWebTimeField`, `coreWebMonthField`, `coreWebWeekField`, `coreWebDateTimeField`, `coreWebHiddenField`, `coreWebSubmitButton`, `coreWebResetButton`, and `coreWebRequiredMark`. The generic field accepts only a controlled set of input types, and labelled controls generate stable explicit label/input associations.
