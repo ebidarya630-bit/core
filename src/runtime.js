@@ -404,6 +404,31 @@ export class CoreRuntime {
       env.declare(attr(node, "name"), value);
       return value;
     }
+    if (name === "using") {
+      const objectName = attr(node, "object"), alias = attr(node, "as") ?? "resource", manager = env.get(objectName);
+      if (!manager || typeof manager !== "object" || !Object.hasOwn(manager, "__coreNamespace") ||
+          !/^[A-Za-z_][A-Za-z0-9_]*$/.test(alias) || ["__proto__", "prototype", "constructor"].includes(alias)) {
+        throw new CoreRuntimeError("<using> requires a CORE instance and a safe as binding.", node, "CORE_INVALID_CONTEXT_MANAGER");
+      }
+      const enter = Object.getOwnPropertyDescriptor(manager, "enter")?.value;
+      const exit = Object.getOwnPropertyDescriptor(manager, "exit")?.value;
+      if (!enter || enter.__coreFunction !== true || enter.params.length !== 0 ||
+          !exit || exit.__coreFunction !== true || exit.params.length !== 1) {
+        throw new CoreRuntimeError("A context manager must define enter() and exit(error) methods.", node, "CORE_INVALID_CONTEXT_MANAGER");
+      }
+      const resource = this.invoke(enter, []);
+      const scope = new Environment(env);
+      scope.declare(alias, resource);
+      let result;
+      try {
+        result = this.executeChildren(node.children, scope);
+      } catch (error) {
+        if (this.invoke(exit, [error])) return undefined;
+        throw error;
+      }
+      this.invoke(exit, [null]);
+      return result;
+    }
     if (name === "class") {
       const key = attr(node, "name"), baseName = attr(node, "extends");
       if (!key || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || ["__proto__", "prototype", "constructor"].includes(key)) throw new CoreRuntimeError("<class> requires a safe name.", node, "CORE_INVALID_CLASS");
