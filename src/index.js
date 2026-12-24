@@ -5,6 +5,7 @@ export { tokenize, CoreSyntaxError } from "./lexer.js";
 export { parse } from "./parser.js";
 export { validate } from "./validator.js";
 export { parseExpression, evaluateExpression, CoreExpressionError } from "./expression.js";
+export { parseTemplate, evaluateTemplate } from "./template.js";
 
 /**
  * Parse and structurally validate CORE source.
