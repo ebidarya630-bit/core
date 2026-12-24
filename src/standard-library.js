@@ -363,7 +363,7 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
     return {__coreIterator:true,next(){if(remaining<=0)return {done:true,value:null};remaining--;return iteratorNext(iterator,"iterTake");}};
   },
   iterEnumerate(iterator, start = 0) {
-    iteratorNext(iterator,"iterEnumerate");
+    getIteratorNext(iterator,"iterEnumerate");
     let index=safeInteger(start,"iterEnumerate start");
     return {__coreIterator:true,next(){const item=iteratorNext(iterator,"iterEnumerate");if(item.done)return item;return {done:false,value:[index++,item.value]};}};
   },
