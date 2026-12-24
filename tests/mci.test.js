@@ -118,6 +118,11 @@ test("MCI formats PHP, XML, SQL, TOML, and Java through installed plugins", asyn
     ["sql", "select id,name from users where active=true", "select"],
     ["toml", 'name="CORE"\n[app]\nversion="0.7"', "[app]"],
     ["java", "class Hello{void run(){System.out.println(\"CORE\");}}", "class Hello"],
+    ["bash", "if true;then echo hello;fi", "echo"],
+    ["dockerfile", "FROM node:20\nRUN npm install", "FROM"],
+    ["properties", "name=CORE\nversion=7", "name="],
+    ["solidity", "contract Hello{uint public value;}", "contract Hello"],
+    ["svelte", "<script>let count=0</script><button>{count}</button>", "<button>"],
   ];
   for (const [language, code, expected, options = {}] of cases) {
     const result = await formatMci("<core><" + language + ">" + code + "</" + language + "></core>", options);
