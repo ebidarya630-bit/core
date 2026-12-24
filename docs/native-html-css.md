@@ -74,3 +74,14 @@ The next authoring layer adds structured controls and layout presets:
 - Accessibility: `corePaintMotion` exposes a reduced-motion preference descriptor so renderers can honor the user's system preference.
 
 All builders return immutable CORE nodes or structured style descriptors. They remain registered as CORE runtime functions; a browser renderer is a separate runtime milestone.
+
+
+## CORE 0.46: forms and design systems
+
+This release adds 24 CORE-native APIs:
+
+- Form controls: `coreWebTextField`, `coreWebEmailField`, `coreWebNumberField`, `coreWebCheckbox`, `coreWebRadio`, `coreWebChoiceGroup`, `coreWebRange`, `coreWebDateField`, and `coreWebFileField`.
+- Form composition and validation: `coreWebFormGroup`, `coreWebFormActions`, `coreWebErrorMessage`, `coreWebValidation`, and `coreWebFormState`.
+- Responsive and design-system primitives: `corePaintBreakpoint`, `corePaintFluidType`, `corePaintContainer`, `corePaintTheme`, `corePaintThemeTokens`, `corePaintPalette`, `corePaintSpacingScale`, `corePaintTypeScale`, `corePaintFocusRing`, and `corePaintElevation`.
+
+Inputs are built with safe attribute handling, generated IDs where needed, and semantic labels. Validation and form-state APIs return immutable descriptors; they do not pretend to run browser-side event handling yet. All APIs are available through the runtime registry and package exports.
