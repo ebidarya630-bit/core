@@ -216,7 +216,7 @@ export const CORE_STANDARD_LIBRARY = Object.freeze({
       const part = text(value, "pathJoin");
       if (part.includes("\0")) throw new TypeError("Paths cannot contain null bytes.");
       if (part.startsWith("/")) joined = part;
-      else if (part) joined = joined ? joined.replace(/\\/+$/, "") + "/" + part : part;
+      else if (part) joined = joined ? joined.replace(/\/+$/, "") + "/" + part : part;
     }
     return normalizePosixPath(joined || ".", "pathJoin");
   },
