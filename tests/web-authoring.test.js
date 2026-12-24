@@ -148,7 +148,7 @@ test("CORE-native web and paint vocabulary is registered", () => {
 });
 
 import {
-  coreWebPicture, coreWebTrack, coreWebMeter, coreWebTime, coreWebMark,
+  htmlImage, coreWebPicture, coreWebTrack, coreWebMeter, coreWebTime, coreWebMark,
   coreWebDefinitionList, corePaintPosition, corePaintDisplay, corePaintRadius,
   corePaintOpacity, corePaintDepth, corePaintOverflow, corePaintCursor,
   corePaintTypography, corePaintLineClamp, corePaintGridArea, corePaintFlexItem,
