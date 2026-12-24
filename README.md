@@ -7,7 +7,7 @@
 - Official extension: `.xtcr` (legacy `.core` files remain supported)
 - Syntax language: English
 - Implementation language: JavaScript (ES modules)
-- Current development version: **0.53.0**
+- Current development version: **0.54.0**
 
 ## GitHub Linguist recognition
 
@@ -454,3 +454,8 @@ CORE 0.52 adds table cells, scoped header cells, captions, head/body/foot sectio
 ### CORE-native grid and flex layout controls (0.53.0)
 
 CORE 0.53 adds validated flex sizing/order/alignment, grid auto tracks and named template areas, and combined place-items/place-content controls.
+
+
+### CORE 0.54 component safety hardening
+
+This maintenance release fixes class-token composition for cards, skip links, and visually-hidden content, and ensures hidden, submit, and reset controls retain their semantic input/button types even when caller attributes include conflicting values.
