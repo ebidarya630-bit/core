@@ -587,6 +587,7 @@ export class AsyncCoreRuntime extends CoreRuntime {
     const scope = this.child(fn.closure);
     fn.params.forEach((name, i) => scope.declare(name, args[i], true, fn.paramTypes?.[i] ?? null));
     this.callDepth++; const previousLoopDepth = this.loopDepth; this.loopDepth = 0;
+    this.callStack.push(fn.name ?? "<anonymous>");
     try {
       const result = await this.executeChildrenAsync(fn.body, scope), value = result?.__coreReturn ? result.value : undefined;
       if (fn.returnType) {
@@ -594,7 +595,16 @@ export class AsyncCoreRuntime extends CoreRuntime {
         catch (error) { throw new CoreRuntimeError(error.message, null, "CORE_TYPE_MISMATCH"); }
       }
       return value;
-    } finally { this.loopDepth = previousLoopDepth; this.callDepth--; }
+    } catch (error) {
+      if (error && (typeof error === "object" || typeof error === "function") && !Object.hasOwn(error, "coreTrace")) {
+        const trace = [...this.callStack];
+        try {
+          Object.defineProperty(error, "coreTrace", { value: trace, enumerable: true, configurable: true });
+          Object.defineProperty(error, "coreStack", { value: trace.slice().reverse().map(name => "  at " + name + " (CORE)").join("\\n"), enumerable: true, configurable: true });
+        } catch { /* Preserve the original thrown value if it is immutable. */ }
+      }
+      throw error;
+    } finally { this.callStack.pop(); this.loopDepth = previousLoopDepth; this.callDepth--; }
   }
 }
 
