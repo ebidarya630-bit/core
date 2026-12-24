@@ -1,0 +1,9 @@
+<core>
+<html><main class="panel"><h1>Stacked Discount Calculator</h1><label>Original price <input id="p" type="number" value="200"></label><label>First discount (%) <input id="a" type="number" value="20"></label><label>Second discount (%) <input id="b" type="number" value="10"></label><button id="go">Calculate</button><output id="out"></output><footer>AXT CORE · Stacked Discount Calculator</footer></main></html>
+<css>
+:root{color-scheme:dark;font-family:system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#0d1718;color:#eaf7f4}.panel{width:min(100%,620px);padding:26px;border:1px solid #285d55;border-radius:20px;background:#111b1c}h1{color:#08ffc8}label{display:block;margin:12px 0;color:#b9d5ce}input,textarea,button,select{font:inherit;border:1px solid #37635c;border-radius:9px;padding:10px;background:#0b1415;color:#effffb;margin:4px;max-width:100%}input,textarea,select{width:100%}button{background:#08ffc8;color:#06231e;border:0;font-weight:700;cursor:pointer}output{display:block;color:#08ffc8;font-size:1.05rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
+</css>
+<javascript>
+go.onclick=()=>{let p=+pp.value,a=Math.min(100,Math.max(0,+aa.value)),b=Math.min(100,Math.max(0,+bb.value)),v=p*(1-a/100)*(1-b/100);out.textContent="Final price: "+v.toFixed(2)+" · Total discount: "+(p-v).toFixed(2)+" ("+(p?((p-v)/p*100).toFixed(2):0)+"%)";};
+</javascript>
+</core>
