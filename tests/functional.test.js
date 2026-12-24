@@ -24,7 +24,7 @@ test("supports CORE functions as values for map, filter, reduce and predicates",
 test("supports callback index and original-array parameters", () => {
   const source = `<core>
     <array name="items"><item value="a"/><item value="b"/></array>
-    <function name="describe"><param name="value"/><param name="index"/><param name="all"/><return value="{{ value + index + length(all) }}"/></function>
+    <function name="describe"><param name="value"/><param name="index"/><param name="all"/><return value="{{ value + index + arrayLength(all) }}"/></function>
     <emit value="{{ functionalMap(items, describe) }}"/>
   </core>`;
   assert.deepEqual(run(source).output, [["a02", "b12"]]);
