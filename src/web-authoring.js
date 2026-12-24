@@ -118,6 +118,7 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   corePaintFlexFlow, corePaintAlign, corePaintJustify, corePaintObjectFit, corePaintAspectRatio,
   corePaintTextAlign, corePaintTextDecoration, corePaintLetterSpacing, corePaintWordSpacing,
   corePaintWhiteSpace, corePaintTextOverflow, corePaintTransformOrigin, corePaintMotion,
+  coreWebAction, coreWebEvent, coreWebState, coreWebToggle, coreWebTabs, coreWebAccordion, coreWebToast, coreWebTooltip, coreWebMenu, coreWebPopover,
   coreWebTextField, coreWebEmailField, coreWebNumberField, coreWebCheckbox, coreWebRadio, coreWebChoiceGroup, coreWebRange, coreWebDateField, coreWebFileField, coreWebFormGroup, coreWebFormActions, coreWebErrorMessage, coreWebValidation, coreWebFormState, corePaintBreakpoint, corePaintFluidType, corePaintContainer, corePaintTheme, corePaintThemeTokens, corePaintPalette, corePaintSpacingScale, corePaintTypeScale, corePaintFocusRing, corePaintElevation
 });
 
@@ -797,4 +798,70 @@ export function corePaintElevation(level = 1, color = "#000000") {
   if (!Number.isInteger(n) || n < 0 || n > 5) throw new CoreWebAuthoringError("Elevation level must be from zero to five.", "CORE_WEB_INVALID_ELEVATION");
   const shadows = ["none", "0 1px 2px ", "0 2px 6px ", "0 4px 12px ", "0 8px 24px ", "0 16px 40px "];
   return Object.freeze({ boxShadow: n === 0 ? "none" : shadows[n] + cssValue(color, "shadow-color") });
+}
+
+
+const CORE_WEB_EVENTS = new Set(["click","input","change","submit","focus","blur","keydown","keyup"]);
+const CORE_WEB_ACTIONS = new Set(["set","toggle","increment","decrement","submit","reset","navigate","show","hide"]);
+export function coreWebAction(name, payload = {}) {
+  const action = String(name);
+  if (!CORE_WEB_ACTIONS.has(action)) throw new CoreWebAuthoringError("Unsupported CORE UI action.", "CORE_WEB_INVALID_ACTION");
+  return Object.freeze({ kind:"CORE_ACTION", action, payload:Object.freeze(Object.fromEntries(ownEntries(payload,"CORE action payload"))) });
+}
+export function coreWebEvent(event, action, options = {}) {
+  const type = String(event).toLowerCase();
+  if (!CORE_WEB_EVENTS.has(type)) throw new CoreWebAuthoringError("Unsupported CORE UI event.", "CORE_WEB_INVALID_EVENT");
+  if (!action || action.kind !== "CORE_ACTION") throw new TypeError("Events require a coreWebAction descriptor.");
+  const flags = { preventDefault:options.preventDefault === true, stopPropagation:options.stopPropagation === true, once:options.once === true };
+  return Object.freeze({ kind:"CORE_EVENT", event:type, action, options:Object.freeze(flags) });
+}
+export function coreWebState(name, initialValue) {
+  const key=String(name);
+  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(key)) throw new CoreWebAuthoringError("Invalid state name.","CORE_WEB_INVALID_STATE_NAME");
+  if (typeof initialValue === "function" || typeof initialValue === "symbol") throw new TypeError("State must be serializable.");
+  return Object.freeze({kind:"CORE_STATE",name:key,initialValue});
+}
+export function coreWebToggle(label, options = {}) {
+  const {pressed=false,...attrs}=options;
+  if(typeof pressed!=="boolean") throw new TypeError("pressed must be boolean.");
+  return htmlElement("button",{type:"button","aria-pressed":String(pressed),...attrs},[htmlText(label)]);
+}
+export function coreWebTabs(tabs, options = {}) {
+  if(!Array.isArray(tabs)||!tabs.length) throw new CoreWebAuthoringError("Tabs require items.","CORE_WEB_EMPTY_TABS");
+  const selected=options.selected==null?0:Number(options.selected);
+  if(!Number.isInteger(selected)||selected<0||selected>=tabs.length) throw new CoreWebAuthoringError("Invalid selected tab.","CORE_WEB_INVALID_TAB");
+  const ids=tabs.map((tab,i)=>{if(!tab||tab.label==null||tab.content==null) throw new TypeError("Tabs need label and content.");return {id:String(tab.id||"core-tab-"+i),label:String(tab.label),content:tab.content};});
+  const buttons=ids.map((tab,i)=>htmlElement("button",{type:"button",role:"tab",id:tab.id+"-button","aria-controls":tab.id,"aria-selected":i===selected,tabindex:i===selected?0:-1},[htmlText(tab.label)]));
+  const panels=ids.map((tab,i)=>htmlElement("section",{role:"tabpanel",id:tab.id,"aria-labelledby":tab.id+"-button",...(i===selected?{}:{hidden:true})},coreWebChildren(tab.content)));
+  return htmlElement("div",{class:"core-tabs"},[htmlElement("div",{role:"tablist","aria-label":String(options.label||"Sections")},buttons),...panels]);
+}
+export function coreWebAccordion(items) {
+  if(!Array.isArray(items)||!items.length) throw new CoreWebAuthoringError("Accordion requires items.","CORE_WEB_EMPTY_ACCORDION");
+  return htmlElement("div",{class:"core-accordion"},items.map(item=>{if(!item||item.title==null) throw new TypeError("Accordion item needs title.");return htmlElement("details",{open:item.open===true},[htmlElement("summary",{},[htmlText(item.title)]),htmlElement("div",{class:"core-accordion-content"},coreWebChildren(item.content==null?"":item.content))]);}));
+}
+export function coreWebToast(message, options = {}) {
+  const tone=options.tone||"info";
+  if(!["info","success","warning","error"].includes(tone)) throw new CoreWebAuthoringError("Invalid toast tone.","CORE_WEB_INVALID_TOAST");
+  return htmlElement("div",{role:tone==="error"?"alert":"status","aria-live":tone==="error"?"assertive":"polite","data-tone":tone},coreWebChildren(message));
+}
+export function coreWebTooltip(label, content, attributes = {}) {
+  return htmlElement("span",{title:String(content),"aria-label":String(label),...attributes},[htmlText(label)]);
+}
+export function coreWebMenu(label, items, options = {}) {
+  if(!Array.isArray(items)) throw new TypeError("Menu items must be an array.");
+  return htmlElement("details",{class:"core-menu",...(options.id==null?{}:{id:htmlId(options.id)})},[
+    htmlElement("summary",{},[htmlText(label)]),
+    htmlElement("ul",{role:"menu"},items.map(item=>{
+      if(!item||item.label==null) throw new TypeError("Menu item needs a label.");
+      const child=item.href==null?htmlElement("button",{type:"button",role:"menuitem",disabled:item.disabled===true},[htmlText(item.label)]):htmlElement("a",{role:"menuitem",href:validateUrl(item.href,"href"),"aria-disabled":String(item.disabled===true)},[htmlText(item.label)]);
+      return htmlElement("li",{role:"none"},[child]);
+    }))
+  ]);
+}
+export function coreWebPopover(label, content, options = {}) {
+  if(options.open!=null&&typeof options.open!=="boolean") throw new TypeError("Popover open must be boolean.");
+  return htmlElement("details",{class:"core-popover",open:options.open===true,...(options.id==null?{}:{id:htmlId(options.id)})},[
+    htmlElement("summary",{},[htmlText(label)]),
+    htmlElement("div",{class:"core-popover-content"},coreWebChildren(content))
+  ]);
 }
