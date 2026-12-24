@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.21.0 - Browser Web Runtime
+
+- Added `compileWeb()` to combine embedded HTML, CSS, and JavaScript into a browser document.
+- Added `renderWeb()` to mount CORE web applications in a sandboxed iframe.
+- Added source-order handling for repeated web-language blocks.
+- Explicitly rejects non-web execution and reports that TypeScript needs a compiler bridge.
+- Added browser-runtime compilation, mounting, and guardrail tests.
+
+
 ## 0.20.0 - Asynchronous runtime
 
 - Added `runAsync()` and `AsyncCoreRuntime` for Promise-aware program execution.
