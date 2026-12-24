@@ -464,7 +464,7 @@ export class AsyncCoreRuntime extends CoreRuntime {
       const value = env.get(key); if (this.exportNames.has(key)) throw new CoreRuntimeError("Duplicate export '" + key + "'.", node, "CORE_DUPLICATE_EXPORT");
       this.exportNames.add(key); return value;
     }
-    if (name === "emit") { const value = await this.valueAsync(attr(node, "value"), env, node); this.output.push(value); return value; }
+    if (name === "emit" || name === "print" || name === "println") { const value = await this.valueAsync(attr(node, "value"), env, node); this.output.push(value); return value; }
     return undefined;
   }
   async invokeAsync(fn, args) {
