@@ -1,0 +1,10 @@
+<core>
+  <let name="price" value="12"/>
+  <let name="quantity" value="3"/>
+  <text value="{{ price * quantity }}"/>
+  <if test="{{ quantity >= 2 && price > 0 }}">
+    <then>
+      <text>Order is valid.</text>
+    </then>
+  </if>
+</core>
