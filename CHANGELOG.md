@@ -271,6 +271,13 @@
 
 ## Unreleased
 
+## 0.48.0 - Native CSS behavior and motion
+
+- Added validated state/pseudo-element rules and media, container, and reduced-motion query builders.
+- Added keyframe/animation and transition presets plus scroll snap, grid auto-flow, text wrapping, and color-scheme controls.
+- Registered all 12 APIs in the CORE expression registry and package exports with regression tests.
+
+
 ## 0.47.0 - Native interaction vocabulary
 
 - Added validated UI action, event, and state descriptors.
