@@ -71,3 +71,5 @@ export { coreWebTableCell, coreWebTableHeaderCell, coreWebTableCaption, coreWebT
 export { corePaintFlexBasis, corePaintFlexGrow, corePaintFlexShrink, corePaintFlexOrder, corePaintAlignSelf, corePaintJustifySelf, corePaintPlaceItems, corePaintGridAutoRows, corePaintGridAutoColumns, corePaintGridTemplateAreas, corePaintPlaceContent } from "./web-authoring.js";
 
 export { corePaintProperty, corePaintScope, corePaintStartingStyle } from "./web-authoring.js";
+
+export { corePaintPage, corePaintCounterStyle, corePaintScrollTimeline, corePaintTimelineScope, corePaintViewTransition, corePaintAnchorName, corePaintPositionAnchor, corePaintPositionArea, corePaintPositionTry, coreWebSource, coreWebCanvas, coreWebMap, coreWebArea, coreWebData, coreWebSlot, coreWebTemplate } from "./web-authoring.js";
