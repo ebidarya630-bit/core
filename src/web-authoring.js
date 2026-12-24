@@ -98,7 +98,14 @@ export const CORE_WEB_AUTHORING_FUNCTIONS = Object.freeze({
   htmlMeta, htmlLink, htmlImage, htmlInput, htmlButton, htmlHeading, htmlList, htmlTable,
   cssRule, cssRender, cssImportant, cssVariable, cssCalc, cssMedia, cssSupports,
   cssContainer, cssKeyframes, cssFontFace, cssLayer, cssRuleGroup, cssRenderAdvanced,
-  cssTransition, cssGradient, cssGrid, cssFlex
+  cssTransition, cssGradient, cssGrid, cssFlex,
+  coreWebParagraph, coreWebSection, coreWebArticle, coreWebNavigation, coreWebHeader,
+  coreWebFooter, coreWebMain, coreWebAside, coreWebStrong, coreWebEmphasis, coreWebCode,
+  coreWebPreformatted, coreWebQuote, coreWebAnchor, coreWebForm, coreWebLabel, coreWebSelect,
+  coreWebTextarea, coreWebFigure, coreWebCaption, coreWebDisclosure, coreWebProgress, coreWebMedia,
+  corePaintClamp, corePaintMin, corePaintMax, corePaintShadow, corePaintBorder, corePaintSpace,
+  corePaintTransform, corePaintAnimation, corePaintColumns, corePaintRatio, corePaintFilter,
+  corePaintOutline, corePaintSize
 });
 
 
@@ -244,3 +251,104 @@ export function cssFlex(direction = "row", justify = "start", align = "stretch",
   return Object.freeze({ display:"flex", flexDirection:direction, justifyContent:justifyMap[justify], alignItems:alignMap[align], gap:cssValue(gap,"gap") });
 }
 
+
+// CORE-native web vocabulary: semantic structures and visual composition.
+function coreWebChildren(children) {
+  const list = Array.isArray(children) ? children : (children == null ? [] : [children]);
+  return list.map(child => child && child[NODE] === true ? child : htmlText(child));
+}
+function coreWebElement(tag, children, attributes = {}) {
+  return htmlElement(tag, attributes, coreWebChildren(children));
+}
+export function coreWebParagraph(content, attributes = {}) { return coreWebElement("p", content, attributes); }
+export function coreWebSection(content, attributes = {}) { return coreWebElement("section", content, attributes); }
+export function coreWebArticle(content, attributes = {}) { return coreWebElement("article", content, attributes); }
+export function coreWebNavigation(content, attributes = {}) { return coreWebElement("nav", content, attributes); }
+export function coreWebHeader(content, attributes = {}) { return coreWebElement("header", content, attributes); }
+export function coreWebFooter(content, attributes = {}) { return coreWebElement("footer", content, attributes); }
+export function coreWebMain(content, attributes = {}) { return coreWebElement("main", content, attributes); }
+export function coreWebAside(content, attributes = {}) { return coreWebElement("aside", content, attributes); }
+export function coreWebStrong(content, attributes = {}) { return coreWebElement("strong", content, attributes); }
+export function coreWebEmphasis(content, attributes = {}) { return coreWebElement("em", content, attributes); }
+export function coreWebCode(content, attributes = {}) { return coreWebElement("code", content, attributes); }
+export function coreWebPreformatted(content, attributes = {}) { return coreWebElement("pre", content, attributes); }
+export function coreWebQuote(content, attributes = {}) { return coreWebElement("blockquote", content, attributes); }
+export function coreWebAnchor(label, href, attributes = {}) { return coreWebElement("a", label, { ...attributes, href: validateUrl(href, "href") }); }
+export function coreWebForm(content, attributes = {}) { return coreWebElement("form", content, attributes); }
+export function coreWebLabel(content, attributes = {}) { return coreWebElement("label", content, attributes); }
+export function coreWebSelect(options, attributes = {}) {
+  if (!Array.isArray(options)) throw new TypeError("CORE select choices must be an array.");
+  const children = options.map(option => {
+    if (!option || typeof option !== "object" || option.value == null) throw new TypeError("Each CORE select choice needs a value.");
+    return htmlElement("option", { value: String(option.value), selected: option.selected === true, disabled: option.disabled === true }, [htmlText(option.label ?? option.value)]);
+  });
+  return htmlElement("select", attributes, children);
+}
+export function coreWebTextarea(content = "", attributes = {}) { return coreWebElement("textarea", content, attributes); }
+export function coreWebFigure(content, attributes = {}) { return coreWebElement("figure", content, attributes); }
+export function coreWebCaption(content, attributes = {}) { return coreWebElement("figcaption", content, attributes); }
+export function coreWebDisclosure(summary, details, attributes = {}) {
+  return htmlElement("details", attributes, [coreWebElement("summary", summary), ...coreWebChildren(details)]);
+}
+export function coreWebProgress(value, max = 100, attributes = {}) {
+  const amount = Number(value), ceiling = Number(max);
+  if (!Number.isFinite(amount) || !Number.isFinite(ceiling) || ceiling <= 0 || amount < 0 || amount > ceiling) throw new CoreWebAuthoringError("Progress must be between zero and its positive maximum.", "CORE_WEB_INVALID_PROGRESS");
+  return htmlElement("progress", { ...attributes, max: ceiling, value: amount });
+}
+export function coreWebMedia(kind, source, attributes = {}) {
+  if (!["audio", "video"].includes(kind)) throw new CoreWebAuthoringError("CORE media kind must be audio or video.", "CORE_WEB_INVALID_MEDIA");
+  const url = validateUrl(source, "src");
+  return htmlElement(kind, { controls: true, ...attributes }, [htmlElement("source", { src: url })]);
+}
+
+function corePaintArgs(values, label) {
+  if (!values.length) throw new TypeError(label + " requires at least one value.");
+  return values.map(value => cssValue(value, label));
+}
+export function corePaintClamp(minimum, preferred, maximum) {
+  return "clamp(" + corePaintArgs([minimum, preferred, maximum], "clamp").join(", ") + ")";
+}
+export function corePaintMin(...values) { return "min(" + corePaintArgs(values, "min").join(", ") + ")"; }
+export function corePaintMax(...values) { return "max(" + corePaintArgs(values, "max").join(", ") + ")"; }
+export function corePaintShadow(x, y, blur, color, spread = "0") {
+  return [x, y, blur, spread, color].map(value => cssValue(value, "shadow")).join(" ");
+}
+export function corePaintBorder(width = "1px", style = "solid", color = "currentColor") {
+  if (!["none","solid","dashed","dotted","double","groove","ridge","inset","outset"].includes(style)) throw new CoreWebAuthoringError("Unsupported CORE border style.", "CORE_WEB_INVALID_BORDER");
+  return [cssValue(width,"border-width"), style, cssValue(color,"border-color")].join(" ");
+}
+export function corePaintSpace(top, right = top, bottom = top, left = right) {
+  return [top, right, bottom, left].map(value => cssValue(value,"spacing")).join(" ");
+}
+export function corePaintTransform(...operations) {
+  return corePaintArgs(operations, "transform").join(" ");
+}
+export function corePaintAnimation(name, duration = "1s", easing = "ease", iterations = 1, direction = "normal") {
+  const key = String(name);
+  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(key)) throw new CoreWebAuthoringError("Invalid CORE motion name.", "CORE_WEB_INVALID_ANIMATION");
+  const count = iterations === "infinite" ? "infinite" : Number(iterations);
+  if (count !== "infinite" && (!Number.isFinite(count) || count <= 0)) throw new CoreWebAuthoringError("Animation iterations must be positive or infinite.", "CORE_WEB_INVALID_ANIMATION");
+  if (!["normal","reverse","alternate","alternate-reverse"].includes(direction)) throw new CoreWebAuthoringError("Invalid animation direction.", "CORE_WEB_INVALID_ANIMATION");
+  return [key, cssValue(duration,"duration"), cssValue(easing,"easing"), count, direction].join(" ");
+}
+export function corePaintColumns(count, gap = "1rem", width = "auto") {
+  const n = Number(count);
+  if (!Number.isInteger(n) || n < 1 || n > 24) throw new CoreWebAuthoringError("CORE columns must be from 1 to 24.", "CORE_WEB_INVALID_COLUMNS");
+  return Object.freeze({ columnCount: n, columnGap: cssValue(gap,"column-gap"), columnWidth: cssValue(width,"column-width") });
+}
+export function corePaintRatio(width = 1, height = 1) {
+  const w = Number(width), h = Number(height);
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) throw new CoreWebAuthoringError("Aspect ratio values must be positive.", "CORE_WEB_INVALID_RATIO");
+  return w + " / " + h;
+}
+export function corePaintFilter(...filters) { return corePaintArgs(filters, "filter").join(" "); }
+export function corePaintOutline(width = "2px", style = "solid", color = "currentColor", offset = "2px") {
+  return Object.freeze({ outline: corePaintBorder(width, style, color), outlineOffset: cssValue(offset,"outline-offset") });
+}
+export function corePaintSize(width = "auto", height = "auto", limits = {}) {
+  const result = { width: cssValue(width,"width"), height: cssValue(height,"height") };
+  for (const key of ["minWidth","minHeight","maxWidth","maxHeight"]) {
+    if (limits[key] != null) result[key] = cssValue(limits[key], key);
+  }
+  return Object.freeze(result);
+}
