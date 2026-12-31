@@ -35,7 +35,7 @@ test("rejects ambiguous COXTEX names", async () => {
 });
 
 test("enables XOXE CXP without treating it as a COXTEX content name", async () => {
-  const result = await loadCore("<core>\\nimport xoxe cxp\\n</core>");
+  const result = await loadCore("<core>\nimport xoxe cxp\n</core>");
   assert.equal(result.extensions.xoxeCxp, true);
   assert.deepEqual(Object.keys(result.imports), []);
 });
