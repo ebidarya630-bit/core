@@ -42,7 +42,8 @@ test("the real Three.js adapter mounts and renders extruded text in Chromium Web
   const { createServer } = await import("node:http");
   const { createReadStream, stat } = await import("node:fs");
   const path = await import("node:path");
-  const root = process.cwd();
+  const { fileURLToPath } = await import("node:url");
+  const root = fileURLToPath(new URL("../", import.meta.url));
   const html = `<!doctype html>
     <html><head>
       <script type="importmap">
