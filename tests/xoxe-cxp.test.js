@@ -229,14 +229,14 @@ test("curve3d adds the documented CSS perspective tilt", () => {
 });
 
 test("compileXOXE can select a non-default XOXE section", () => {
-  const source = \`<xoxe>
+  const source = `<xoxe>
     section = cxp
     <text>value = "CXP BLOCK"</text>
   </xoxe>
   <xoxe>
     section = studio
     <text>value = "STUDIO BLOCK"</text>
-  </xoxe>\`;
+  </xoxe>`;
   const cxp = compileXOXE(source);
   const studio = compileXOXE(source, { section: "studio" });
   assert.equal(cxp.section, "cxp");
@@ -248,21 +248,21 @@ test("compileXOXE can select a non-default XOXE section", () => {
 });
 
 test("compileXOXE accepts host-provided font aliases for parent and inline styles", () => {
-  const source = \`<xoxe>
+  const source = `<xoxe>
     section = cxp
     <text>
       value = "AXT"
       font = axt-sans
       <word value="CORE" font="axt-display" />
     </text>
-  </xoxe>\`;
+  </xoxe>`;
   const compiled = compileXOXE(source, { fontAliases: ["axt-sans", "axt-display"] });
   assert.match(compiled.html, /font-family:"axt-sans"/);
   assert.match(compiled.html, /font-family:"axt-display"/);
 });
 
 test("XOXE block-level styles are inherited by text outputs and local values override them", () => {
-  const source = \`<xoxe>
+  const source = `<xoxe>
     section = cxp
     size = 20px
     color = #08FFC8
@@ -275,7 +275,7 @@ test("XOXE block-level styles are inherited by text outputs and local values ove
       size = 32px
       color = #ffffff
     </text>
-  </xoxe>\`;
+  </xoxe>`;
   const result = compileXOXE(source);
   assert.equal(result.outputs.length, 2);
   assert.match(result.outputs[0].style, /font-size:20px/);
@@ -288,10 +288,10 @@ test("XOXE block-level styles are inherited by text outputs and local values ove
 test("font loading reports missing asset roots explicitly", async () => {
   const { loadXOXEFonts } = await import("../src/index.js");
   await assert.rejects(
-    loadXOXEFonts(\`<xoxe>
+    loadXOXEFonts(`<xoxe>
       section = cxp
       import font "fonts/a.woff2" as a
-    </xoxe>\`),
+    </xoxe>`),
     { code: "XOXE_NO_ASSET_ROOTS" }
   );
 });
@@ -308,10 +308,10 @@ test("font loading rejects the same relative font found in multiple asset roots"
       await writeFile(path.join(root, "fonts", "same.woff2"), Buffer.from([1, 2, 3]));
     }
     await assert.rejects(
-      loadXOXEFonts(\`<xoxe>
+      loadXOXEFonts(`<xoxe>
         section = cxp
         import font "fonts/same.woff2" as same
-      </xoxe>\`, { assetRoots: roots }),
+      </xoxe>`, { assetRoots: roots }),
       { code: "XOXE_FONT_AMBIGUOUS" }
     );
   } finally {
