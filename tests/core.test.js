@@ -53,3 +53,19 @@ test("loadCore works without COXTEX imports and exposes integrated XOXE output",
   assert.deepEqual(Object.keys(project.imports), []);
   assert.match(project.xoxe.html, /CORE ENGINE/);
 });
+
+test("loadCore exposes CXP 3D mesh descriptors from the unified CORE root", async () => {
+  const source = `<core>
+    <xoxe>
+      section = cxp
+      <text>value = "AXT CORE"</text>
+      <mesh id="core-logo" text="AXT" font="axt-display" size="1.2" depth="0.3" material="metal" />
+    </xoxe>
+  </core>`;
+  const project = await loadCore(source);
+  assert.equal(project.xoxe.meshes.length, 1);
+  assert.equal(project.xoxe.meshes[0].id, "core-logo");
+  assert.equal(project.xoxe.meshes[0].text, "AXT");
+  assert.equal(project.xoxe.meshes[0].font, "axt-display");
+  assert.equal(project.sections.cxp.meshes.length, 1);
+});
