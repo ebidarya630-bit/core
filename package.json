@@ -1,6 +1,6 @@
 {
   "name": "@axt/core",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "AXT CORE tag-based programming language and runtime",
   "type": "module",
   "engines": { "node": ">=20" },
