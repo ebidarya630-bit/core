@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { compileXOXE, renderXOXEText, runXOXE } from "../src/index.js";
 
 const block = body => `<xoxe>
