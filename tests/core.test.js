@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { loadCore, parseCore, loadXOXEFonts } from "../src/index.js";
+import { loadCore, parseCore, loadXOXEFonts, renderXOXEText } from "../src/index.js";
 
 test("parses named CXP imports inside the CORE root", () => {
   assert.deepEqual(parseCore("<core>\n import html txt\n</core>"), { imports: ["html txt"] });
@@ -79,4 +79,28 @@ test("rejects XOXE font paths that escape the allowed asset root", async () => {
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+
+test("renders individual XOXE words with their own styles", () => {
+  const html = renderXOXEText(`<xoxe>
+    <text>
+      value = "Hello AXT world"
+      font = Arial
+      size = 18px
+      <word value="AXT" color="#08FFC8" weight="700" />
+      <word value="world" italic="true" decoration="underline" />
+    </text>
+  </xoxe>`);
+  assert.match(html, /Hello /);
+  assert.match(html, /<span style="color:#08FFC8;font-weight:700">AXT<\\/span>/);
+  assert.match(html, /<span style="font-style:italic;text-decoration:underline">world<\\/span>/);
+  assert.match(html, /font-family/);
+});
+
+test("rejects unsafe XOXE style values", () => {
+  assert.throws(
+    () => renderXOXEText('<xoxe><text>\\nvalue = "hello"\\n<word value="hello" color="red;position:fixed" />\\n</text></xoxe>'),
+    { code: "XOXE_INVALID_STYLE" }
+  );
 });
