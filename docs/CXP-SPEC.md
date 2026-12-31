@@ -4,12 +4,12 @@ CXP is AXT's advanced text-file system. Its purpose is to create, organize, reso
 
 ## 1. System components
 
-- CXP: the overall advanced text-file system.
+- CXP: the advanced text-file subsystem within CORE.
 - COXTEX: the named text-entry storage format and resolver.
 - XOXE CXP: the advanced text programming and rendering engine.
 - CORE: the unified language kernel that includes COXTEX resolution and XOXE compilation.
 
-CXP and XOXE CXP are not enabled by adding import xoxe cxp to the CORE entry file. The host/runtime connects CORE import declarations to the integrated CORE text subsystem.
+COXTEX and XOXE are built into CORE. XOXE blocks are written directly inside the single `<core>` root, and `section = cxp` identifies the CXP-owned block. No separate import declaration or external CXP runtime is required.
 
 ## 2. COXTEX entry format
 
@@ -74,7 +74,6 @@ CSS transforms, perspective, and depth shadows are 2D HTML/SVG presentation effe
 ## 9. Versioning
 
 Breaking changes to COXTEX naming, comment handling, resolution behavior, or XOXE syntax require a major version change.
-
 
 ## 10. 3D text mesh declarations
 
