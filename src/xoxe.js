@@ -110,7 +110,7 @@ function styleFor(values, fontAliases = new Set()) {
 
   if (values.gradient !== undefined) {
     const gradient = values.gradient;
-    if (!/^(linear|radial|conic)\(/i.test(gradient) || !safeCssAtom(gradient)) throw new XOXEError("Invalid gradient.", "XOXE_INVALID_STYLE");
+    if (!/^(?:linear|radial|conic)(?:-gradient)?\(/i.test(gradient) || !safeCssAtom(gradient)) throw new XOXEError("Invalid gradient.", "XOXE_INVALID_STYLE");
     add("background-image", gradient);
     add("-webkit-background-clip", "text");
     add("background-clip", "text");
