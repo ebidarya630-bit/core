@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { loadCore, parseCore } from "../src/index.js";
+import { loadCore, parseCore, loadXOXEFonts } from "../src/index.js";
 
 test("parses named CXP imports inside the CORE root", () => {
   assert.deepEqual(parseCore("<core>\n import html txt\n</core>"), { imports: ["html txt"] });
@@ -73,12 +73,7 @@ test("rejects XOXE font paths that escape the allowed asset root", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "axt-fonts-"));
   try {
     await assert.rejects(
-      loadCore('<core>\\nimport xoxe cxp\\nimport heading txt\\n</core>', {
-        roots: [],
-        assetRoots: [root]
-      }).then(() => import("../src/xoxe.js").then(({ loadXOXEFonts }) =>
-        loadXOXEFonts('<xoxe>\\nimport font "../outside.woff2" as outside\\n</xoxe>', { assetRoots: [root] })
-      )),
+      loadXOXEFonts('<xoxe>\\nimport font "../outside.woff2" as outside\\n</xoxe>', { assetRoots: [root] }),
       { code: "XOXE_UNSAFE_FONT_PATH" }
     );
   } finally {
