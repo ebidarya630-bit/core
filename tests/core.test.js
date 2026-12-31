@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import os from "node:os";
 import path from "node:path";
 import { loadCore, parseCore, CoreSyntaxError } from "../src/index.js";
@@ -68,4 +69,16 @@ test("loadCore exposes CXP 3D mesh descriptors from the unified CORE root", asyn
   assert.equal(project.xoxe.meshes[0].text, "AXT");
   assert.equal(project.xoxe.meshes[0].font, "axt-display");
   assert.equal(project.sections.cxp.meshes.length, 1);
+});
+
+
+test("the published CORE example loads end-to-end with the real COXTEX example directory", async () => {
+  const source = await readFile(new URL("../axtcore.xtcr", import.meta.url), "utf8");
+  const contentRoot = fileURLToPath(new URL("../examples/COXTEX/", import.meta.url));
+  const project = await loadCore(source, { roots: [contentRoot] });
+  assert.deepEqual(project.importNames, ["html txt"]);
+  assert.match(project.imports["html txt"], /Welcome to my website!/);
+  assert.match(project.xoxe.html, /AXT CORE/);
+  assert.match(project.xoxe.html, /COXTEX \+ XOXE are built in/);
+  assert.match(project.rendered["html txt"], /Welcome to my website!/);
 });
