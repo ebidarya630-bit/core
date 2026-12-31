@@ -177,7 +177,7 @@ test("real Three.js creates actual extruded AXT glyph geometry and a PBR materia
   assert.equal(mesh.name, "real-axt");
   assert.equal(mesh.geometry.isBufferGeometry, true);
   assert.ok(mesh.geometry.attributes.position.count > 0);
-  assert.ok(mesh.geometry.index.count > 0);
+  assert.ok(mesh.geometry.attributes.normal.count > 0);
   assert.equal(mesh.material.isMeshPhysicalMaterial, true);
   assert.equal(mesh.material.metalness, descriptor.metalness);
   assert.equal(mesh.material.roughness, descriptor.roughness);
