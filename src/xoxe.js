@@ -27,6 +27,13 @@ function extractBlocks(source) {
   return blocks;
 }
 
+function blocksForSection(source, section) {
+  return extractBlocks(source).filter(block => {
+    const assignments = parseAssignments(block);
+    return assignments.section === section;
+  });
+}
+
 function parseFontImports(source) {
   const fonts = [];
   for (const [index, rawLine] of source.split(/\r?\n/).entries()) {
@@ -103,7 +110,7 @@ function quoteCss(value) {
 
 export async function loadXOXEFonts(source, options = {}) {
   const assetRoots = options.assetRoots ?? [];
-  const declarations = extractBlocks(source).flatMap(parseFontImports);
+  const declarations = blocksForSection(source, "cxp").flatMap(parseFontImports);
   const aliases = new Set();
   const fonts = [];
 
@@ -239,7 +246,8 @@ function cssFor(values, fontAliases) {
 }
 
 export function renderXOXEText(source, options = {}) {
-  const blocks = extractBlocks(source);
+  const section = options.section ?? "cxp";
+  const blocks = blocksForSection(source, section);
   const fontAliases = new Set(options.fontAliases ?? []);
   const rendered = [];
   for (const block of blocks) {
