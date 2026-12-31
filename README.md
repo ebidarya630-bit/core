@@ -44,7 +44,32 @@ const result = await loadCore(source, {
 console.log(result.imports["html txt"]);
 ```
 
-The host supplies the search roots. CORE does not search arbitrary locations or access the network. The `xoxe cxp` statement enables the XOXE authoring extension; it is not itself a COXTEX content name. XOXE's initial design covers typography, size, stretch, symbols, numbers, colors, gradients, decoration, shadows, and material looks such as liquid, metallic, and wood. The extension switch is implemented; its parser, validator, and renderer are not yet implemented.
+The host supplies the COXTEX search roots. CORE does not search arbitrary locations or access the network. The `xoxe cxp` statement enables the XOXE authoring extension; it is not itself a COXTEX content name.
+
+### Local font loading
+
+When XOXE is enabled, CORE reads font imports from each imported COXTEX text block. The host provides `assetRoots` separately from COXTEX `roots`:
+
+```text
+<xoxe>
+  import font "assets/fonts/AXT-Sans.woff2" as axt-sans
+  <text>
+    value = "AXT CORE"
+    font = axt-sans
+  </text>
+</xoxe>
+```
+
+```js
+const result = await loadCore(source, {
+  roots: ["./content"],
+  assetRoots: ["./project"]
+});
+
+console.log(result.xoxe.css);
+```
+
+The loader reads local `.woff2`, `.woff`, `.ttf`, and `.otf` files, converts them to data URLs, and returns browser-ready `@font-face` CSS in `result.xoxe.css`. It rejects missing/ambiguous files, duplicate aliases, unsupported formats, oversized fonts, and paths outside approved asset roots. Each font is limited to 10 MiB. This loads and registers fonts; the full XOXE text-style parser and visual renderer are still separate work.
 
 ## Not included
 
