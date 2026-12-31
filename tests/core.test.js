@@ -39,3 +39,49 @@ test("enables XOXE CXP without treating it as a COXTEX content name", async () =
   assert.equal(result.extensions.xoxeCxp, true);
   assert.deepEqual(Object.keys(result.imports), []);
 });
+
+
+test("loads a local XOXE font and emits browser-ready font-face CSS", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "axt-fonts-"));
+  try {
+    await mkdir(path.join(root, "assets", "fonts"), { recursive: true });
+    const fontBytes = Buffer.from([0, 1, 2, 3, 250, 251]);
+    await writeFile(path.join(root, "assets", "fonts", "AXT-Sans.woff2"), fontBytes);
+    await mkdir(path.join(root, "content", "heading"), { recursive: true });
+    await writeFile(
+      path.join(root, "content", "heading", "txt.xtcr"),
+      'name = heading txt\\n\\n<xoxe>\\n  import font "assets/fonts/AXT-Sans.woff2" as axt-sans\\n  <text>\\n    value = "AXT CORE"\\n    font = axt-sans\\n  </text>\\n</xoxe>'
+    );
+
+    const result = await loadCore(
+      "<core>\\nimport xoxe cxp\\nimport heading txt\\n</core>",
+      { roots: [path.join(root, "content")], assetRoots: [root] }
+    );
+
+    assert.equal(result.xoxe.fonts.length, 1);
+    assert.equal(result.xoxe.fonts[0].alias, "axt-sans");
+    assert.equal(result.xoxe.fonts[0].mimeType, "font/woff2");
+    assert.equal(result.xoxe.fonts[0].dataUrl, `data:font/woff2;base64,${fontBytes.toString("base64")}`);
+    assert.match(result.xoxe.css, /@font-face/);
+    assert.match(result.xoxe.css, /font-display: swap/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("rejects XOXE font paths that escape the allowed asset root", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "axt-fonts-"));
+  try {
+    await assert.rejects(
+      loadCore('<core>\\nimport xoxe cxp\\nimport heading txt\\n</core>', {
+        roots: [],
+        assetRoots: [root]
+      }).then(() => import("../src/xoxe.js").then(({ loadXOXEFonts }) =>
+        loadXOXEFonts('<xoxe>\\nimport font "../outside.woff2" as outside\\n</xoxe>', { assetRoots: [root] })
+      )),
+      { code: "XOXE_UNSAFE_FONT_PATH" }
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
