@@ -69,7 +69,29 @@ const result = await loadCore(source, {
 console.log(result.xoxe.css);
 ```
 
-The loader reads local `.woff2`, `.woff`, `.ttf`, and `.otf` files, converts them to data URLs, and returns browser-ready `@font-face` CSS in `result.xoxe.css`. It rejects missing/ambiguous files, duplicate aliases, unsupported formats, oversized fonts, and paths outside approved asset roots. Each font is limited to 10 MiB. This loads and registers fonts; the full XOXE text-style parser and visual renderer are still separate work.
+The loader reads local `.woff2`, `.woff`, `.ttf`, and `.otf` files, converts them to data URLs, and returns browser-ready `@font-face` CSS in `result.xoxe.css`. It rejects missing/ambiguous files, duplicate aliases, unsupported formats, oversized fonts, and paths outside approved asset roots. Each font is limited to 10 MiB.
+
+### Per-word styling
+
+Each word can override the text's default styling with a `<word>` declaration:
+
+```text
+<xoxe>
+  <text>
+    value = "Welcome to AXT CORE"
+    font = Arial
+    size = 20px
+    color = "#eeeeee"
+
+    <word value="AXT" font="axt-sans" color="#08FFC8" weight="700" />
+    <word value="CORE" color="#ffffff" material="metallic" />
+  </text>
+</xoxe>
+```
+
+Supported per-word properties currently include font, size, weight, italic, color, background, letter-spacing, line-height, decoration, opacity, stretch, and the metallic/glow material treatments. The renderer escapes text and validates style values before returning HTML.
+
+After `loadCore`, rendered XOXE HTML is available by COXTEX name in `result.rendered`. The host can insert that HTML into its page, and can add `result.xoxe.css` to the page stylesheet. The renderer currently supports one exact word token at a time; it does not yet support character-level ranges or nested word styling.
 
 ## Not included
 
