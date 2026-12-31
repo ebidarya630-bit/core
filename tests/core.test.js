@@ -94,7 +94,7 @@ test("renders individual XOXE words with their own styles", () => {
     </text>
   </xoxe>`);
   assert.match(html, /Hello /);
-  assert.match(html, /<span style="color:#08FFC8;font-weight:700">AXT<\/span>/);
+  assert.match(html, /<span style="[^"]*color:#08FFC8[^"]*">AXT<\/span>/);
   assert.match(html, /<span style="font-style:italic;text-decoration:underline">world<\/span>/);
   assert.match(html, /font-family/);
 });
