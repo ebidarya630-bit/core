@@ -2,6 +2,10 @@
 
 CORE is the minimal language kernel maintained by AXT.
 
+## XOXE pronunciation
+
+The official one-word pronunciation of **XOXE** is **کوکس**. Its Latin phonetic spelling is **COXE**. This is the project's defined pronunciation, not a letter-by-letter reading of the characters X-O-X-E.
+
 - Source extension: `.xtcr`
 - Conventional entry file: `axtcore.xtcr`
 - Source identity: one `<core>` document
