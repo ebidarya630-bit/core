@@ -1,7 +1,7 @@
 name = coxtex cxp LR
 
 راهنمای جامع CXP و XOXE CXP
-نسخه آموزشی مستقل CORE
+نسخه آموزشی CXP یکپارچه در AXT CORE
 
 ==================================================
 ۱. به این راهنما خوش آمدید
@@ -17,7 +17,7 @@ CXP سامانه پیشرفته فایل‌های متنی در اکوسیستم
 
 COXTEX قالب ذخیره‌سازی و نام‌گذاری فایل‌های متنی CXP است. XOXE CXP موتور پردازش و طراحی حرفه‌ای متن است که ویژگی‌های نوشتاری، استایل‌ها، افکت‌ها، انیمیشن، ورودی‌ها و خروجی HTML/SVG را مدیریت می‌کند.
 
-CXP یک بخش مستقل از هسته زبان CORE است. CORE فقط فایل اصلی خودش و دستورهای import را تحلیل می‌کند. فایل axtcore.xtcr نباید دستور import xoxe cxp داشته باشد. میزبان برنامه در صورت نیاز محتوای COXTEX را از بسته مستقل CORE دریافت می‌کند و آن را به موتور XOXE CXP می‌سپارد.
+CXP زیرسامانه متنی یکپارچه در هسته زبان CORE است. حل COXTEX و کامپایل XOXE بخشی از پیاده‌سازی خود CORE هستند. فایل axtcore.xtcr فقط یک ریشه <core> دارد و بلوک‌های XOXE با تگ‌های <xoxe> و مقدار section = cxp مستقیماً داخل همان ریشه نوشته می‌شوند. نیازی به import کردن XOXE CXP یا بسته اجرایی جداگانه نیست.
 
 ==================================================
 ۳. تفاوت CXP، COXTEX و XOXE CXP
@@ -102,7 +102,7 @@ This line is also visible.
 
 name = welcome message
 
-نکته معماری مهم: XOXE CXP داخل فایل اصلی CORE فعال نمی‌شود و دستور import xoxe cxp در فایل axtcore.xtcr وجود ندارد. CORE فقط درخواست import محتوای موردنیاز را ثبت می‌کند. میزبان برنامه، محتوای COXTEX را با بسته مستقل CORE حل می‌کند و در صورت وجود بلوک XOXE متعلق به CXP، آن را با موتور XOXE CXP پردازش می‌کند.
+نکته معماری مهم: بلوک XOXE متعلق به CXP مستقیماً داخل ریشه <core> قرار می‌گیرد و با section = cxp مشخص می‌شود. CORE محتوای COXTEX را از ریشه‌های جست‌وجوی مجاز حل می‌کند و بلوک‌های XOXE را با موتور داخلی خود کامپایل می‌کند. برای فعال‌سازی CXP به import جداگانه نیاز نیست.
 
 ==================================================
 ۶. XOXE چیست و چه نقشی دارد؟
@@ -131,7 +131,7 @@ XOXE CXP زبان برنامه‌نویسی عمومی برای همه کاره�
 ۷. فعال‌کردن و مشخص‌کردن مالکیت XOXE
 ==================================================
 
-XOXE CXP در فایل اصلی CORE فعال نمی‌شود. میزبان برنامه آن را از بسته مستقل CORE فراخوانی می‌کند. برای معرفی بلوک XOXE متعلق به CXP از تگ‌های یکسان استفاده می‌شود:
+XOXE CXP بخشی از موتور داخلی CORE است. بلوک آن مستقیماً درون ریشه <core> نوشته می‌شود و با section = cxp مالکیت آن مشخص می‌شود. برای معرفی بلوک از تگ‌های یکسان XOXE استفاده می‌شود:
 
 <xoxe>
   section = cxp
@@ -1391,7 +1391,7 @@ CXP is AXT's advanced text-file system for creating, organizing, resolving, proc
 
 COXTEX is the storage and exchange format. Every entry is physically stored in a file named txt.xtcr. Its first non-empty, non-comment line declares the public name.
 
-XOXE CXP is the advanced text-processing and text-rendering engine. It is owned by the integrated CORE subsystem. CORE does not enable it and the CORE entry file must not contain import xoxe cxp. The host resolves COXTEX entries through CORE and passes content to XOXE when compilation is needed.
+XOXE CXP is the advanced text-processing and text-rendering subsystem built into CORE. A CXP block is declared directly inside the single <core> root using <xoxe> with section = cxp. CORE resolves COXTEX entries through its integrated resolver and compiles XOXE blocks internally. No separate XOXE import or external CXP runtime is required.
 
 32.2. COXTEX entry format
 
@@ -1682,8 +1682,8 @@ Implemented in the current CORE code:
 - validation and error handling for the tested cases
 
 Remaining implementation boundaries:
-- Actual 3D mesh geometry; current 3D appearance is CSS-based.
-- Physical material simulation; material names are visual CSS treatments.
+- Physical simulation of materials, fluid dynamics, deformation or fracture is not implemented. The 3D adapter provides physically based rendering (PBR), not physical simulation.
+- Browser visual verification across browsers and devices.
 - Browser visual verification across browsers and devices.
 - General-purpose loops, conditionals and arbitrary JavaScript are intentionally excluded from XOXE CXP. They are not text capabilities.
 
@@ -1691,7 +1691,7 @@ Nested style trees and grapheme-cluster-aware character ranges are implemented a
 
 32.18. Testing status
 
-The CORE has its own GitHub Actions test workflow. Check the latest CORE Actions run for the current result; CORE and CXP test suites are separate. The tests cover the implemented CXP and XOXE behavior, including typography, materials, transforms, custom SVG paths, animation timelines, word matching, character ranges, fonts, browser input output, state re-rendering, functions and validation boundaries. Automated tests verify program behavior and generated markup; they do not prove identical visual rendering in every browser, operating system or device. Browser-level visual testing must be performed separately.
+The integrated CORE repository has one GitHub Actions test workflow. Its test suite includes CORE parsing/loading tests and the CXP/COXTEX/XOXE tests. The tests cover the implemented behavior, including typography, materials, transforms, custom SVG paths, animation timelines, word matching, character ranges, fonts, browser input output, state re-rendering, functions, 3D mesh descriptors and validation boundaries. Automated tests verify program behavior and generated markup; they do not prove identical visual rendering in every browser, operating system or device. Browser-level visual testing must be performed separately. Check the latest CORE Actions run for the current result.
 
 32.19. Learning sequence
 
@@ -1753,7 +1753,7 @@ Text, number and boolean declarations compile into HTML controls. compileXOXE re
 runXOXE exposes render(). After set/update changes state, the html getter returns freshly compiled output and the state getter returns current values. Bind a text node using bind="name" and value = "$name".
 
 7. 3D geometry boundary:
-rotateX, rotateY, perspective and depth remain CSS visual effects. Actual 3D mesh geometry is not part of this text engine and must not be confused with CSS transforms.
+rotateX, rotateY, perspective and depth on ordinary text nodes remain CSS visual effects and must not be confused with mesh geometry. Real extruded 3D text is supported separately through the integrated XOXE 3D adapter, which produces mesh descriptors for a host-provided Three.js runtime.
 
 Conditionals and loops:
 if, for, while and general-purpose loops are intentionally excluded from XOXE CXP. They are not text capabilities and must not be added to this section. The restricted function runtime only supports set and update and does not execute arbitrary JavaScript.
