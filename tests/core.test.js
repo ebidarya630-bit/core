@@ -247,11 +247,11 @@ test("input declarations generate safe browser controls and a binding script", (
 
 test("state updates re-render bound text and expose updated state", () => {
   const runtime = runXOXE(block('<input name="headline" type="text" value="AXT" />\\n<text bind="headline">\\nvalue = "$headline"\\n</text>\\n<function name="change" params="next">\\nset headline = $next\\n</function>'));
-  assert.match(runtime.html, />AXT<\\/span>/);
+  assert.ok(runtime.html.includes('>AXT</span>'));
   const state = runtime.call("change", { next: "CORE" });
   assert.equal(state.headline, "CORE");
   assert.equal(runtime.state.headline, "CORE");
-  assert.match(runtime.html, />CORE<\\/span>/);
+  assert.ok(runtime.html.includes('>CORE</span>'));
   assert.equal(runtime.render().outputs[0].value, "CORE");
 });
 
