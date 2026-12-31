@@ -8,7 +8,7 @@ export class CoreSyntaxError extends Error {
 
 function parseAttributes(source, offset) {
   const attrs = {};
-  const pattern = /([^\\s=/>]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g;
+  const pattern = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
   let match;
   while ((match = pattern.exec(source))) {
     const key = match[1];
@@ -63,14 +63,14 @@ export function parse(source) {
     const end = findTagEnd(source, cursor);
     if (end < 0) throw new CoreSyntaxError("Unclosed tag.", cursor);
     const token = source.slice(cursor, end + 1);
-    const closing = /^<\\//.test(token);
-    const selfClosing = /\\/\\s*>$/.test(token);
-    const nameMatch = token.match(/^<\\/?\\s*([A-Za-z][A-Za-z0-9:_-]*)/);
+    const closing = /^<\//.test(token);
+    const selfClosing = /\/\s*>$/.test(token);
+    const nameMatch = token.match(/^<\/?\s*([A-Za-z][A-Za-z0-9:_-]*)/);
     if (!nameMatch) throw new CoreSyntaxError("Invalid tag.", cursor);
     const name = nameMatch[1];
 
     if (closing) {
-      if (token.slice(nameMatch[0].length).replace(/\\s*>$/, "").trim()) {
+      if (token.slice(nameMatch[0].length).replace(/\s*>$/, "").trim()) {
         throw new CoreSyntaxError("Invalid closing tag.", cursor);
       }
       const current = stack.pop();
@@ -78,7 +78,7 @@ export function parse(source) {
         throw new CoreSyntaxError("Unexpected closing tag: " + name, cursor);
       }
     } else {
-      const attrSource = token.slice(nameMatch[0].length).replace(/\\/?>$/, "");
+      const attrSource = token.slice(nameMatch[0].length).replace(/\/?>$/, "");
       const node = { type: "element", name, attributes: parseAttributes(attrSource, cursor), children: [], offset: cursor };
       stack[stack.length - 1].children.push(node);
       if (!selfClosing) stack.push(node);
