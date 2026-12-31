@@ -1,4 +1,3 @@
-export { parse, CoreSyntaxError } from "./parser.js";
-export { run, CoreRuntimeError } from "./runtime.js";
-export { runModules } from "./modules.js";
-export { compileWeb } from "./web.js";
+export { parseCore } from "./core.js";
+export { loadCore } from "./core.js";
+export { resolveCo​​xtex } from "./coxt​​ex.js";
