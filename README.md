@@ -6,6 +6,7 @@ CORE is the minimal language kernel maintained by AXT.
 - Conventional entry file: `axtcore.xtcr`
 - Source identity: one `<core>` document
 - External text integration: CXP / COXTEX
+- Optional text styling layer: XOXE, enabled with `import xoxe cxp`
 
 ## Current kernel scope
 
@@ -20,10 +21,11 @@ Welcome to my website!
 # This is a COXTEX comment.
 ```
 
-A CORE file requests it by name:
+A CORE file can opt into XOXE styling and request content by name:
 
 ```xml
 <core>
+  import xoxe cxp
   import html txt
 </core>
 ```
@@ -42,7 +44,7 @@ const result = await loadCore(source, {
 console.log(result.imports["html txt"]);
 ```
 
-The host supplies the search roots. CORE does not search arbitrary locations or access the network.
+The host supplies the search roots. CORE does not search arbitrary locations or access the network. The `xoxe cxp` statement enables the XOXE authoring extension; it is not itself a COXTEX content name. XOXE's initial design covers typography, size, stretch, symbols, numbers, colors, gradients, decoration, shadows, and material looks such as liquid, metallic, and wood. The extension switch is implemented; its parser, validator, and renderer are not yet implemented.
 
 ## Not included
 
