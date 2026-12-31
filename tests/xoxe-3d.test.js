@@ -1,4 +1,7 @@
 import test from "node:test";
+import { readFile } from "node:fs/promises";
+import * as THREE from "three";
+import { FontLoader } from "three/addons/loaders/FontLoader.js";
 import assert from "node:assert/strict";
 import { compileXOXE, parseXOXE3D, createXOXE3D, XOXE3DMaterialPresets } from "../src/index.js";
 
@@ -156,4 +159,29 @@ test("mountXOXE3D creates a lit WebGL scene and disposes resources", async () =>
   assert.equal(mounted.renderer.disposed, true);
   assert.equal(mounted.object.children[0].geometry.disposed, true);
   assert.equal(mounted.object.children[0].material.disposed, true);
+});
+
+
+test("real Three.js creates actual extruded AXT glyph geometry and a PBR material", async () => {
+  const fontData = JSON.parse(await readFile(
+    new URL("../node_modules/three/examples/fonts/helvetiker_regular.typeface.json", import.meta.url),
+    "utf8"
+  ));
+  const font = new FontLoader().parse(fontData);
+  const descriptor = parseXOXE3D(source(
+    '<mesh id="real-axt" text="AXT CORE" font="helvetiker" size="1.1" depth="0.28" bevel="0.025" material="metal" color="#08FFC8" />'
+  ))[0];
+  const group = createXOXE3D(THREE, font, descriptor);
+  const mesh = group.children[0];
+  assert.equal(group.name, "real-axt");
+  assert.equal(mesh.name, "real-axt");
+  assert.equal(mesh.geometry.isBufferGeometry, true);
+  assert.ok(mesh.geometry.attributes.position.count > 0);
+  assert.ok(mesh.geometry.index.count > 0);
+  assert.equal(mesh.material.isMeshPhysicalMaterial, true);
+  assert.equal(mesh.material.metalness, descriptor.metalness);
+  assert.equal(mesh.material.roughness, descriptor.roughness);
+  assert.ok(mesh.geometry.boundingBox.max.x > mesh.geometry.boundingBox.min.x);
+  mesh.geometry.dispose();
+  mesh.material.dispose();
 });
