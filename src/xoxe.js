@@ -137,5 +137,5 @@ export async function loadXOXEFonts(source, options = {}) {
     });
   }
 
-  return { fonts, css: fonts.map(font => font.css).join("\\n") };
+  return { fonts, css: fonts.map(font => font.css).join("\n") };
 }
