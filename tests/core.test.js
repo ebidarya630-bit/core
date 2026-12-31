@@ -45,7 +45,12 @@ test("enables XOXE CXP as an extension, not a content import", async () => {
 });
 test("rejects duplicate CORE imports and extension declarations", async () => {
   await assert.rejects(loadCore("<core>\nimport xoxe cxp\nimport xoxe cxp\n</core>"), /Duplicate extension/);
-  await assert.rejects(loadCore("<core>\nimport title\nimport title\n</core>"), /Duplicate CXP import/);
+  const root = await mkdtemp(path.join(os.tmpdir(), "axt-"));
+  try {
+    await mkdir(path.join(root, "title"));
+    await writeFile(path.join(root, "title", "txt.xtcr"), "name = title\nHello");
+    await assert.rejects(loadCore("<core>\nimport title\nimport title\n</core>", { roots: [root] }), /Duplicate CXP import/);
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
 test("escapes HTML in text output", () => {
   const html = renderXOXEText(block('<text>\nvalue = "<script>alert(1)</script>"\n</text>'));
