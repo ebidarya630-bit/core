@@ -44,6 +44,7 @@ test("the real Three.js adapter mounts and renders extruded text in Chromium Web
   const path = await import("node:path");
   const { fileURLToPath } = await import("node:url");
   const root = path.resolve(fileURLToPath(new URL("../", import.meta.url)));
+  const serverErrors = [];
   const html = `<!doctype html>
     <html><head>
       <script type="importmap">
@@ -81,7 +82,8 @@ test("the real Three.js adapter mounts and renders extruded text in Chromium Web
       response.end(html);
       return;
     }
-    const file = path.resolve(root, "." + decodeURIComponent(pathname));
+    const relativePath = decodeURIComponent(pathname).replace(/^\\/+/, "");
+    const file = path.resolve(root, relativePath);
     if (!file.startsWith(root + path.sep)) {
       response.writeHead(403);
       response.end();
@@ -92,7 +94,8 @@ test("the real Three.js adapter mounts and renders extruded text in Chromium Web
       const type = file.endsWith(".js") ? "text/javascript" : file.endsWith(".json") ? "application/json" : "application/octet-stream";
       response.writeHead(200, { "content-type": type });
       createReadStream(file).pipe(response);
-    } catch {
+    } catch (error) {
+      serverErrors.push(root + " | " + pathname + " | " + file + " | " + error.message);
       response.writeHead(404);
       response.end();
     }
