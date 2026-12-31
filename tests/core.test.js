@@ -262,8 +262,8 @@ test("general conditionals, loops and arbitrary JavaScript are rejected by the f
 
 test("3D styling is CSS transform output, not generated 3D geometry", () => {
   const html = compileXOXE(block('<text>\nvalue = "Tilt"\nrotatex = 25deg\nrotatey = 15deg\nperspective = 600px\ndepth = 8px\n</text>')).html;
-  assert.match(html, /perspective\\(600px\\)/);
-  assert.match(html, /rotateX\\(25deg\\)/);
-  assert.match(html, /rotateY\\(15deg\\)/);
+  assert.ok(html.includes('perspective(600px)'));
+  assert.ok(html.includes('rotateX(25deg)'));
+  assert.ok(html.includes('rotateY(15deg)'));
   assert.doesNotMatch(html, /<canvas|<mesh|<model/);
 });
