@@ -57,7 +57,7 @@ export async function loadCore(source, options = {}) {
   }
 
   const xoxe = extensions.xoxeCxp
-    ? await loadXOXEFonts(Object.values(imports).join("\\n"), { assetRoots: options.assetRoots ?? [] })
+    ? await loadXOXEFonts(Object.values(imports).join("\n"), { assetRoots: options.assetRoots ?? [] })
     : { fonts: [], css: "" };
 
   return { imports, extensions, xoxe };
