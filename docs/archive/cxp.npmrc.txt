@@ -1,1 +1,0 @@
-@ebidarya630-bit:registry=https://npm.pkg.github.com
