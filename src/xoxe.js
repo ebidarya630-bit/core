@@ -139,3 +139,135 @@ export async function loadXOXEFonts(source, options = {}) {
 
   return { fonts, css: fonts.map(font => font.css).join("\n") };
 }
+
+
+const STYLE_PROPERTIES = Object.freeze({
+  font: "font-family",
+  size: "font-size",
+  weight: "font-weight",
+  italic: "font-style",
+  color: "color",
+  background: "background-color",
+  "letter-spacing": "letter-spacing",
+  "line-height": "line-height",
+  decoration: "text-decoration",
+  opacity: "opacity",
+  stretch: "font-stretch"
+});
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function parseAssignments(source) {
+  const values = Object.create(null);
+  for (const rawLine of source.split(/\\r?\\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#") || line.startsWith("<") || line.startsWith("</")) continue;
+    const match = line.match(/^([a-z][a-z-]*)\\s*=\\s*(?:"([^"]*)"|'([^']*)'|(.+?))\\s*$/i);
+    if (match) values[match[1].toLowerCase()] = (match[2] ?? match[3] ?? match[4]).trim();
+  }
+  return values;
+}
+
+function parseWordAttributes(source) {
+  const attributes = Object.create(null);
+  const pattern = /([a-z][a-z-]*)\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s]+))/gi;
+  for (const match of source.matchAll(pattern)) {
+    attributes[match[1].toLowerCase()] = match[2] ?? match[3] ?? match[4];
+  }
+  return attributes;
+}
+
+function cssFor(values, fontAliases) {
+  const declarations = [];
+  for (const [key, cssName] of Object.entries(STYLE_PROPERTIES)) {
+    let value = values[key];
+    if (value === undefined) continue;
+    if (key === "font") {
+      if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(value) && !/^[A-Za-z0-9 ,_-]+$/.test(value)) {
+        throw new XOXEError("Invalid font family or alias.", "XOXE_INVALID_STYLE");
+      }
+      if (/^[A-Za-z][A-Za-z0-9_-]*$/.test(value) && fontAliases.has(value)) value = '"' + value + '"';
+      else value = value.split(",").map(item => '"' + item.trim().replace(/"/g, "") + '"').join(",");
+    }
+    if (key === "size" && !/^(?:\\d+(?:\\.\\d+)?)(?:px|pt|em|rem|%)$/.test(value)) {
+      throw new XOXEError("XOXE size needs a supported unit.", "XOXE_INVALID_STYLE");
+    }
+    if (key === "weight" && !/^(?:[1-9]00|normal|bold|bolder|lighter)$/.test(value)) {
+      throw new XOXEError("Invalid XOXE font weight.", "XOXE_INVALID_STYLE");
+    }
+    if (key === "italic" && !/^(?:true|false|italic|normal)$/i.test(value)) {
+      throw new XOXEError("Invalid XOXE italic value.", "XOXE_INVALID_STYLE");
+    }
+    if (key === "italic") value = /^(true|italic)$/i.test(value) ? "italic" : "normal";
+    if (key === "opacity" && (!Number.isFinite(Number(value)) || Number(value) < 0 || Number(value) > 1)) {
+      throw new XOXEError("XOXE opacity must be between 0 and 1.", "XOXE_INVALID_STYLE");
+    }
+    if (["color", "background"].includes(key) && !/^(#[0-9a-f]{3,8}|[a-z]{1,24}|rgba?\\([0-9.,%\\s]+\\))$/i.test(value)) {
+      throw new XOXEError("Invalid XOXE color value.", "XOXE_INVALID_STYLE");
+    }
+    if (key === "decoration" && !/^(none|underline|overline|line-through)$/i.test(value)) {
+      throw new XOXEError("Invalid XOXE decoration.", "XOXE_INVALID_STYLE");
+    }
+    if (key === "stretch" && !/^(?:\\d+(?:\\.\\d+)?%|condensed|expanded|normal)$/i.test(value)) {
+      throw new XOXEError("Invalid XOXE stretch value.", "XOXE_INVALID_STYLE");
+    }
+    if (["letter-spacing", "line-height"].includes(key) && !/^(?:\\d+(?:\\.\\d+)?(?:px|pt|em|rem|%)|normal)$/i.test(value)) {
+      throw new XOXEError("Invalid XOXE spacing value.", "XOXE_INVALID_STYLE");
+    }
+    declarations.push(cssName + ":" + value);
+  }
+  if (values.material) {
+    const material = values.material.toLowerCase();
+    if (material === "metallic") {
+      const tint = values["material-color"] || values.color || "#b8c2cc";
+      if (!/^#[0-9a-f]{3,8}$/i.test(tint)) throw new XOXEError("Invalid material color.", "XOXE_INVALID_STYLE");
+      declarations.push("background:linear-gradient(180deg,#ffffff," + tint + ",#59636e," + tint + ")");
+      declarations.push("-webkit-background-clip:text;background-clip:text;color:transparent");
+    } else if (material === "glow") {
+      const tint = values["material-color"] || values.color || "#08ffc8";
+      if (!/^#[0-9a-f]{3,8}$/i.test(tint)) throw new XOXEError("Invalid material color.", "XOXE_INVALID_STYLE");
+      declarations.push("color:" + tint, "text-shadow:0 0 8px " + tint);
+    } else if (material !== "flat") {
+      throw new XOXEError("This material renderer is not implemented yet: " + material, "XOXE_UNSUPPORTED_MATERIAL");
+    }
+  }
+  return declarations.join(";");
+}
+
+export function renderXOXEText(source, options = {}) {
+  const blocks = extractBlocks(source);
+  const fontAliases = new Set(options.fontAliases ?? []);
+  const rendered = [];
+  for (const block of blocks) {
+    const textMatch = block.match(/<text\\b([^>]*)>([\\s\\S]*?)<\\/text\\s*>/i);
+    if (!textMatch) continue;
+    const body = textMatch[2];
+    const valueMatch = body.match(/^\\s*value\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\r\\n]+))\\s*(?:\\r?\\n|$)/i);
+    const assignments = parseAssignments(body);
+    const textValue = valueMatch ? (valueMatch[1] ?? valueMatch[2] ?? valueMatch[3]).trim() : "";
+    const wordPattern = /<word\\b([^>]*)\\/\\s*>/gi;
+    const words = [...body.matchAll(wordPattern)].map(match => parseWordAttributes(match[1]));
+    const baseCss = cssFor(assignments, fontAliases);
+    let html = escapeHtml(textValue);
+    for (const word of words) {
+      if (!word.value) throw new XOXEError("Each <word> needs a value attribute.", "XOXE_WORD_VALUE_REQUIRED");
+      const style = cssFor(word, fontAliases);
+      if (!style) continue;
+      const escapedWord = escapeHtml(word.value);
+      const escapedHtmlWord = escapedWord.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
+      const matcher = new RegExp("(^|[\\\\s])(" + escapedHtmlWord + ")(?=$|[\\\\s])", "g");
+      html = html.replace(matcher, (_all, prefix, found) => prefix + '<span style="' + escapeHtml(style) + '">' + found + "</span>");
+    }
+    const align = assignments.align;
+    const direction = assignments.direction;
+    if (align && !/^(left|right|center|justify)$/i.test(align)) throw new XOXEError("Invalid text alignment.", "XOXE_INVALID_STYLE");
+    if (direction && !/^(ltr|rtl|auto)$/i.test(direction)) throw new XOXEError("Invalid text direction.", "XOXE_INVALID_STYLE");
+    const outer = [baseCss, align ? "text-align:" + align : "", direction ? "direction:" + direction : ""].filter(Boolean).join(";");
+    rendered.push('<span' + (outer ? ' style="' + escapeHtml(outer) + '"' : "") + ">" + html + "</span>");
+  }
+  return rendered.join("\\n");
+}
