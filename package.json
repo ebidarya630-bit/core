@@ -1,18 +1,10 @@
 {
   "name": "@axt/core",
-  "version": "0.3.0",
-  "description": "AXT CORE kernel with CXP/COXTEX and XOXE compiler runtime",
+  "version": "0.4.0",
+  "description": "AXT CORE source-language parser and kernel",
   "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
-  "exports": {
-    ".": "./src/index.js",
-    "./cxp": "./src/cxp.js",
-    "./xoxe": "./src/xoxe.js"
-  },
-  "scripts": {
-    "test": "node --test"
-  },
+  "engines": { "node": ">=20" },
+  "exports": { ".": "./src/index.js" },
+  "scripts": { "test": "node --test" },
   "license": "MIT"
 }
