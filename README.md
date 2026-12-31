@@ -44,7 +44,7 @@ const result = await loadCore(source, {
 console.log(result.imports["html txt"]);
 ```
 
-The host supplies the COXTEX search roots. CORE does not search arbitrary locations or access the network. The `xoxe cxp` statement enables the XOXE authoring extension; it is not itself a COXTEX content name.
+The host supplies the COXTEX search roots. CORE does not search arbitrary locations or access the network. The `import xoxe cxp` statement enables the XOXE CXP extension; it is not itself a COXTEX content name. Every XOXE block keeps the same `<xoxe>...</xoxe>` tags and declares its owner inside the block with `section = cxp`. This lets files share the same XOXE syntax while the loader routes each block to the correct section-specific XOXE kernel.
 
 ### Local font loading
 
@@ -52,6 +52,7 @@ When XOXE is enabled, CORE reads font imports from each imported COXTEX text blo
 
 ```text
 <xoxe>
+  section = cxp
   import font "assets/fonts/AXT-Sans.woff2" as axt-sans
   <text>
     value = "AXT CORE"
@@ -77,6 +78,7 @@ Each word can override the text's default styling with a `<word>` declaration:
 
 ```text
 <xoxe>
+  section = cxp
   <text>
     value = "Welcome to AXT CORE"
     font = Arial
