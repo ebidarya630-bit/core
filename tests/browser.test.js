@@ -104,10 +104,15 @@ test("the real Three.js adapter mounts and renders extruded text in Chromium Web
   });
   try {
     const page = await browser.newPage();
+    const browserErrors = [];
+    page.on("pageerror", error => browserErrors.push(String(error)));
+    page.on("console", message => { if (message.type() === "error") browserErrors.push(message.text()); });
+    page.on("requestfailed", request => browserErrors.push(request.url() + ": " + request.failure()?.errorText));
     await page.goto(`http://127.0.0.1:${address.port}/`);
-    await page.waitForFunction(() => window.meshCheck || window.meshError, { timeout: 20000 });
+    await page.waitForTimeout(1500);
     const result = await page.evaluate(() => ({ check: window.meshCheck, error: window.meshError }));
-    assert.equal(result.error, undefined, result.error);
+    assert.ok(result.check || result.error, browserErrors.join("\\n") || "3D browser module did not initialize.");
+    assert.equal(result.error, undefined, [result.error, ...browserErrors].filter(Boolean).join("\\n"));
     assert.equal(result.check.canvas, "canvas");
     assert.equal(result.check.geometry, true);
     assert.ok(result.check.vertices > 0);
