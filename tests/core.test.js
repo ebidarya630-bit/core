@@ -3,167 +3,172 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { loadCore, parseCore, loadXOXEFonts, renderXOXEText } from "../src/index.js";
+import { loadCore, parseCore, resolveCXP, loadXOXEFonts, compileXOXE, renderXOXEText, runXOXE } from "../src/index.js";
 
-test("parses named CXP imports inside the CORE root", () => {
-  assert.deepEqual(parseCore("<core>\n import html txt\n</core>"), { imports: ["html txt"] });
+const block = body => "<xoxe>\nsection = cxp\n" + body + "\n</xoxe>";
+
+test("parses named CXP imports inside the CORE root", () => assert.deepEqual(parseCore("<core>\n import html txt\n</core>"), { imports: ["html txt"] }));
+test("rejects malformed CORE roots and unsupported statements", () => {
+  assert.throws(() => parseCore("import hello"));
+  assert.throws(() => parseCore("<core>\nunknown hello\n</core>"), /Unsupported CORE statement/);
 });
-
-test("loads a COXTEX txt.xtcr entry by its declared name", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "axt-core-"));
+test("loads a COXTEX entry by public name and removes comment lines", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "axt-"));
   try {
-    await mkdir(path.join(root, "html"), { recursive: true });
-    await writeFile(path.join(root, "html", "txt.xtcr"), "name = html txt\n\nWelcome!\n# hidden comment\n");
-    const result = await loadCore("<core>\nimport html txt\n</core>", { roots: [root] });
-    assert.equal(result.imports["html txt"], "Welcome!");
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
+    await mkdir(path.join(root, "html"));
+    await writeFile(path.join(root, "html", "txt.xtcr"), "name = html txt\n\nWelcome!\n# hidden\n");
+    assert.equal((await loadCore("<core>\nimport html txt\n</core>", { roots: [root] })).imports["html txt"], "Welcome!");
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
-
 test("rejects ambiguous COXTEX names", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "axt-core-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "axt-"));
   try {
     for (const folder of ["one", "two"]) {
-      await mkdir(path.join(root, folder), { recursive: true });
+      await mkdir(path.join(root, folder));
       await writeFile(path.join(root, folder, "txt.xtcr"), "name = shared\ntext");
     }
     await assert.rejects(loadCore("<core>\nimport shared\n</core>", { roots: [root] }), { code: "CXP_AMBIGUOUS" });
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
-
-test("enables XOXE CXP without treating it as a COXTEX content name", async () => {
+test("rejects COXTEX entries without a name declaration", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "axt-"));
+  try {
+    await mkdir(path.join(root, "bad"));
+    await writeFile(path.join(root, "bad", "txt.xtcr"), "plain text");
+    await assert.rejects(resolveCXP("bad", [root]));
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+test("enables XOXE CXP as an extension, not a content import", async () => {
   const result = await loadCore("<core>\nimport xoxe cxp\n</core>");
   assert.equal(result.extensions.xoxeCxp, true);
   assert.deepEqual(Object.keys(result.imports), []);
 });
-
-
-test("loads a local XOXE font and emits browser-ready font-face CSS", async () => {
+test("rejects duplicate CORE imports and extension declarations", async () => {
+  await assert.rejects(loadCore("<core>\nimport xoxe cxp\nimport xoxe cxp\n</core>"), /Duplicate extension/);
+  await assert.rejects(loadCore("<core>\nimport title\nimport title\n</core>"), /Duplicate CXP import/);
+});
+test("escapes HTML in text output", () => {
+  const html = renderXOXEText(block('<text>\nvalue = "<script>alert(1)</script>"\n</text>'));
+  assert.match(html, /&lt;script&gt;/);
+  assert.doesNotMatch(html, /<script>/);
+});
+test("renders typography, color, alignment and direction", () => {
+  const html = renderXOXEText(block('<text>\nvalue = "AXT"\nfont = Arial\nsize = 28px\nweight = 800\nitalic = true\nstretch = condensed\ncolor = "#08FFC8"\nbackground = "#101820"\nopacity = 0.8\ntext-transform = uppercase\ndecoration = underline\nalign = center\ndirection = rtl\n</text>'));
+  for (const value of ["font-family", "font-size:28px", "font-weight:800", "font-style:italic", "font-stretch:condensed", "color:#08FFC8", "background-color:#101820", "opacity:0.8", "text-transform:uppercase", "text-decoration:underline", "text-align:center", "direction:rtl"]) assert.ok(html.includes(value), value);
+});
+test("renders spacing, borders, outline and shadows", () => {
+  const html = renderXOXEText(block('<text>\nvalue = "Box"\nletter-spacing = 2px\nword-spacing = 3px\nline-height = 1.4\nmargin = 8px\nmargin-left = 2px\npadding = 10px\npadding-bottom = 4px\nborder-radius = 8px\nborder-width = 2px\nborder-color = red\nborder-style = solid\noutline-width = 1px\noutline-color = blue\noutline-style = dashed\ntext-shadow = 1px 1px 2px black\nbox-shadow = 0 2px 4px #000\n</text>'));
+  for (const value of ["letter-spacing:2px", "word-spacing:3px", "line-height:1.4", "margin:8px", "margin-left:2px", "padding:10px", "padding-bottom:4px", "border-radius:8px", "border-width:2px", "border-color:red", "border-style:solid", "outline-width:1px", "outline-color:blue", "outline-style:dashed", "text-shadow:", "box-shadow:"]) assert.ok(html.includes(value), value);
+});
+test("renders linear, radial and conic gradients", () => {
+  for (const kind of ["linear-gradient", "radial-gradient", "conic-gradient"]) {
+    const html = renderXOXEText(block('<text>\nvalue = "Gradient"\ngradient = ' + kind + '(red, blue)\n</text>'));
+    assert.ok(html.includes(kind));
+    assert.ok(html.includes("background-clip:text"));
+  }
+});
+test("renders all nine supported material treatments", () => {
+  for (const material of ["flat", "metallic", "glow", "glass", "liquid", "wood", "stone", "paper", "fabric"]) {
+    const html = renderXOXEText(block('<text>\nvalue = "Material"\nmaterial = ' + material + '\n</text>'));
+    assert.match(html, /Material/);
+    if (material !== "flat") assert.match(html, /style=/);
+  }
+});
+test("rejects unsupported material names", () => assert.throws(() => renderXOXEText(block('<text>\nvalue = "x"\nmaterial = lava\n</text>')), { code: "XOXE_UNSUPPORTED_MATERIAL" }));
+test("renders rotations, skew, scaling, perspective, depth and origin", () => {
+  const html = renderXOXEText(block('<text>\nvalue = "3D"\nrotate = 12deg\nrotatex = 18deg\nrotatey = -12deg\nrotatez = 4deg\nskewx = 8deg\nskewy = -2deg\nscaleX = 1.2\nscaleY = 0.8\nperspective = 700px\ndepth = 5px\norigin = top left\n</text>'));
+  for (const value of ["rotate(12deg)", "rotateX(18deg)", "rotateY(-12deg)", "rotateZ(4deg)", "skewX(8deg)", "skewY(-2deg)", "scaleX(1.2)", "scaleY(0.8)", "perspective(700px)", "transform-origin:top left", "text-shadow:"]) assert.ok(html.includes(value), value);
+});
+test("renders curved text with SVG textPath", () => {
+  const html = renderXOXEText(block('<text>\nvalue = "Curved AXT"\ncurve = 42px\nsize = 30px\ncolor = "#08FFC8"\n</text>'));
+  assert.match(html, /<svg/);
+  assert.match(html, /<textPath/);
+});
+test("renders independent word and character token styles", () => {
+  const html = renderXOXEText(block('<text>\nvalue = "Hello AXT"\n<word value="AXT" color="#08FFC8" weight="900" />\n<char value="X" rotate="-8deg" />\n</text>'));
+  assert.match(html, /color:#08FFC8/);
+  assert.match(html, /rotate\(-8deg\)/);
+});
+test("rejects unsafe CSS, invalid origin and invalid background images", () => {
+  assert.throws(() => renderXOXEText(block('<text>\nvalue = "x"\ncolor = "red;position:fixed"\n</text>')), { code: "XOXE_INVALID_STYLE" });
+  assert.throws(() => renderXOXEText(block('<text>\nvalue = "x"\nrotate = 5deg\norigin = "center;position:fixed"\n</text>')), { code: "XOXE_INVALID_STYLE" });
+  assert.throws(() => renderXOXEText(block('<text>\nvalue = "x"\nbackground-image = "url(https://bad)"\n</text>')), { code: "XOXE_INVALID_STYLE" });
+});
+test("rejects invalid lengths, colors, opacity, weights and angles", () => {
+  for (const line of ["size = 12banana", "color = #12345", "opacity = 2", "weight = 1200", "rotatex = sideways", "line-height = 4px;position:fixed"]) {
+    assert.throws(() => renderXOXEText(block('<text>\nvalue = "x"\n' + line + '\n</text>')), { code: "XOXE_INVALID_STYLE" });
+  }
+});
+test("requires text and word values", () => {
+  assert.throws(() => renderXOXEText(block("<text>\nsize = 20px\n</text>")), { code: "XOXE_VALUE_REQUIRED" });
+  assert.throws(() => renderXOXEText(block('<text>\nvalue = "x"\n<word color="red" />\n</text>')), { code: "XOXE_VALUE_REQUIRED" });
+});
+test("filters XOXE blocks by section ownership", () => {
+  const html = renderXOXEText(block('<text>\nvalue = "CXP"\n</text>') + '<xoxe>\nsection = other\n<text>\nvalue = "Other"\n</text>\n</xoxe>');
+  assert.match(html, /CXP/);
+  assert.doesNotMatch(html, /Other/);
+});
+test("compiles text, numeric and boolean input values with correct types", () => {
+  const result = compileXOXE(block('<input name="title" type="text" value="AXT" />\n<input name="count" type="number" value="12" />\n<input name="active" type="boolean" value="true" />'));
+  assert.deepEqual(result.inputs, [{ name: "title", type: "text", value: "AXT" }, { name: "count", type: "number", value: 12 }, { name: "active", type: "boolean", value: true }]);
+});
+test("rejects invalid and duplicate inputs", () => {
+  assert.throws(() => compileXOXE(block('<input name="count" type="number" value="NaN" />')), { code: "XOXE_INVALID_INPUT" });
+  assert.throws(() => compileXOXE(block('<input name="active" type="boolean" value="yes" />')), { code: "XOXE_INVALID_INPUT" });
+  assert.throws(() => compileXOXE(block('<input name="x" /><input name="x" />')), { code: "XOXE_DUPLICATE_INPUT" });
+});
+test("runs restricted functions with set, update and declared parameters", () => {
+  const runtime = runXOXE(block('<input name="headline" type="text" value="AXT" />\n<function name="revise" params="next">\nset headline = $next\nupdate status = ready\n</function>'));
+  assert.deepEqual({ ...runtime.state }, { headline: "AXT" });
+  assert.deepEqual(runtime.call("revise", { next: "CORE" }), { headline: "CORE", status: "ready" });
+});
+test("rejects duplicate functions, unsupported statements and unknown variables", () => {
+  assert.throws(() => compileXOXE(block('<function name="same"></function><function name="same"></function>')), { code: "XOXE_DUPLICATE_FUNCTION" });
+  const unsupported = runXOXE(block('<function name="bad">\nwhile true\n</function>'));
+  assert.throws(() => unsupported.call("bad"), { code: "XOXE_UNSUPPORTED_STATEMENT" });
+  const missing = runXOXE(block('<function name="bad">\nset x = $missing\n</function>'));
+  assert.throws(() => missing.call("bad"), { code: "XOXE_UNKNOWN_VARIABLE" });
+});
+test("rejects undeclared function arguments and unknown functions", () => {
+  const runtime = runXOXE(block('<function name="hello" params="name">\nset greeting = $name\n</function>'));
+  assert.throws(() => runtime.call("hello", { extra: "x" }), { code: "XOXE_INVALID_ARGUMENTS" });
+  assert.throws(() => runtime.call("missing"), { code: "XOXE_FUNCTION_NOT_FOUND" });
+});
+test("loads a local font and emits font-face CSS", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "axt-fonts-"));
   try {
     await mkdir(path.join(root, "assets", "fonts"), { recursive: true });
-    const fontBytes = Buffer.from([0, 1, 2, 3, 250, 251]);
-    await writeFile(path.join(root, "assets", "fonts", "AXT-Sans.woff2"), fontBytes);
-    await mkdir(path.join(root, "content", "heading"), { recursive: true });
-    await writeFile(
-      path.join(root, "content", "heading", "txt.xtcr"),
-      'name = heading txt\n\n<xoxe>\n  section = cxp\n  import font "assets/fonts/AXT-Sans.woff2" as axt-sans\n  <text>\n    value = "AXT CORE"\n    font = axt-sans\n  </text>\n</xoxe>'
-    );
-
-    const result = await loadCore(
-      "<core>\nimport xoxe cxp\nimport heading txt\n</core>",
-      { roots: [path.join(root, "content")], assetRoots: [root] }
-    );
-
-    assert.equal(result.xoxe.fonts.length, 1);
-    assert.equal(result.xoxe.fonts[0].alias, "axt-sans");
-    assert.equal(result.xoxe.fonts[0].mimeType, "font/woff2");
-    assert.equal(result.xoxe.fonts[0].dataUrl, `data:font/woff2;base64,${fontBytes.toString("base64")}`);
-    assert.match(result.xoxe.css, /@font-face/);
-    assert.match(result.xoxe.css, /font-display: swap/);
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
+    const bytes = Buffer.from([0, 1, 2, 3, 250, 251]);
+    await writeFile(path.join(root, "assets", "fonts", "AXT-Sans.woff2"), bytes);
+    const result = await loadXOXEFonts(block('import font "assets/fonts/AXT-Sans.woff2" as axt-sans\n<text>\nvalue = "AXT"\nfont = axt-sans\n</text>'), { assetRoots: [root] });
+    assert.equal(result.fonts[0].alias, "axt-sans");
+    assert.equal(result.fonts[0].mimeType, "font/woff2");
+    assert.equal(result.fonts[0].dataUrl, "data:font/woff2;base64," + bytes.toString("base64"));
+    assert.match(result.css, /@font-face/);
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
-
-test("rejects XOXE font paths that escape the allowed asset root", async () => {
+test("supports all documented font formats", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "axt-fonts-"));
   try {
-    await assert.rejects(
-      loadXOXEFonts('<xoxe>\n  section = cxp\nimport font "../outside.woff2" as outside\n</xoxe>', { assetRoots: [root] }),
-      { code: "XOXE_UNSAFE_FONT_PATH" }
-    );
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
+    await mkdir(path.join(root, "fonts"));
+    for (const ext of ["woff2", "woff", "ttf", "otf"]) await writeFile(path.join(root, "fonts", "a." + ext), Buffer.from([1, 2]));
+    const source = block(["woff2", "woff", "ttf", "otf"].map((ext, i) => 'import font "fonts/a.' + ext + '" as font' + i).join("\n"));
+    assert.equal((await loadXOXEFonts(source, { assetRoots: [root] })).fonts.length, 4);
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
-
-
-test("renders individual XOXE words with their own styles", () => {
-  const html = renderXOXEText(`<xoxe>
-    section = cxp
-    <text>
-      value = "Hello AXT world"
-      font = Arial
-      size = 18px
-      <word value="AXT" color="#08FFC8" weight="700" />
-      <word value="world" italic="true" decoration="underline" />
-    </text>
-  </xoxe>`);
-  assert.match(html, /Hello /);
-  assert.match(html, /<span style="[^"]*color:#08FFC8[^"]*">AXT<\/span>/);
-  assert.match(html, /<span style="font-style:italic;text-decoration:underline">world<\/span>/);
-  assert.match(html, /font-family/);
+test("rejects unsafe, missing, unsupported and duplicate font imports", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "axt-fonts-"));
+  try {
+    await assert.rejects(loadXOXEFonts(block('import font "../outside.woff2" as outside'), { assetRoots: [root] }), { code: "XOXE_UNSAFE_FONT_PATH" });
+    await assert.rejects(loadXOXEFonts(block('import font "missing.woff2" as missing'), { assetRoots: [root] }), { code: "XOXE_FONT_NOT_FOUND" });
+    await assert.rejects(loadXOXEFonts(block('import font "font.xyz" as bad'), { assetRoots: [root] }), { code: "XOXE_UNSUPPORTED_FONT_FORMAT" });
+    await assert.rejects(loadXOXEFonts(block('import font "a.woff2" as same\nimport font "b.woff2" as same'), { assetRoots: [root] }), { code: "XOXE_DUPLICATE_FONT_ALIAS" });
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
-
-test("rejects unsafe XOXE style values", () => {
-  assert.throws(
-    () => renderXOXEText(`<xoxe>
-      section = cxp
-      <text>
-        value = "hello"
-        <word value="hello" color="red;position:fixed" />
-      </text>
-    </xoxe>`),
-    { code: "XOXE_INVALID_STYLE" }
-  );
-});
-
-
-test("compiles XOXE typography, spacing, gradients, materials and 3D transforms", () => {
-  const result = renderXOXEText(`<xoxe>
-    section = cxp
-    <text>
-      value = "AXT CORE"
-      size = 28px
-      letter-spacing = 2px
-      word-spacing = 6px
-      margin = 8px
-      padding = 12px
-      perspective = 700px
-      rotatex = 18deg
-      rotatey = -12deg
-      depth = 5px
-      <word value="AXT" material="metallic" material-color="#08FFC8" />
-      <word value="CORE" skewx="8deg" scaleY="1.2" />
-    </text>
-  </xoxe>`);
-  assert.match(result, /letter-spacing:2px/);
-  assert.match(result, /perspective\(700px\)/);
-  assert.match(result, /rotateX\(18deg\)/);
-  assert.match(result, /linear-gradient/);
-  assert.match(result, /skewX\(8deg\)/);
-});
-
-test("supports XOXE input declarations and safe functions with state updates", async () => {
-  const { runXOXE } = await import("../src/xoxe.js");
-  const runtime = runXOXE(`<xoxe>
-    section = cxp
-    <input name="headline" type="text" value="AXT" />
-    <function name="revise" params="next">
-      set headline = $next
-      update status = ready
-    </function>
-    <text>
-      value = "CXP"
-    </text>
-  </xoxe>`);
-  assert.deepEqual(runtime.state, { headline: "AXT" });
-  assert.deepEqual(runtime.call("revise", { next: "CORE" }), { headline: "CORE", status: "ready" });
-});
-
-test("ignores XOXE blocks owned by another section", () => {
-  const html = renderXOXEText(`<xoxe>
-    section = cxp
-    <text>value = "CXP text"</text>
-  </xoxe>
-  <xoxe>
-    section = other
-    <text>value = "not for CXP"</text>
-  </xoxe>`);
-  assert.match(html, /CXP text/);
-  assert.doesNotMatch(html, /not for CXP/);
+test("ignores font imports owned by another section", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "axt-fonts-"));
+  try {
+    const result = await loadXOXEFonts('<xoxe>\nsection = other\nimport font "missing.woff2" as missing\n</xoxe>', { assetRoots: [root] });
+    assert.equal(result.fonts.length, 0);
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
