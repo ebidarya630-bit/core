@@ -1,3 +1,24 @@
 <core>
   import html txt
+
+  <xoxe>
+    section = cxp
+    <text>
+      value = "AXT CORE"
+      size = 32px
+      weight = 900
+      color = "#08FFC8"
+      align = center
+    </text>
+  </xoxe>
+
+  <xoxe>
+    section = cxp
+    <text>
+      value = "COXTEX + XOXE are built in"
+      size = 18px
+      color = "#FFFFFF"
+      align = center
+    </text>
+  </xoxe>
 </core>

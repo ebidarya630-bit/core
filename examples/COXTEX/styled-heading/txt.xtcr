@@ -1,0 +1,25 @@
+name = styled heading
+
+<xoxe>
+  section = cxp
+  <text>
+    value = "Build the future with AXT CORE"
+    font = Arial
+    size = 30px
+    weight = 700
+    color = "#E8F0F5"
+    align = center
+    direction = ltr
+    line-height = 1.3
+    letter-spacing = 1px
+    word-spacing = 3px
+    margin = 12px
+    padding = 8px
+    perspective = 700px
+    rotatex = 8deg
+    depth = 3px
+
+    <word value="AXT" color="#08FFC8" weight="900" size="34px" material="glow" />
+    <word value="CORE" material="metallic" material-color="#B8C2CC" weight="900" size="34px" curve="18px" />
+  </text>
+</xoxe>

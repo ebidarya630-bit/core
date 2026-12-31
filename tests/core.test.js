@@ -1,29 +1,55 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { loadCore, parseCore, CoreSyntaxError } from "../src/index.js";
 
-test("parses named import declarations inside the CORE root", () => {
-  assert.deepEqual(parseCore("<core>\n import html txt\n import footer\n</core>"), {
-    imports: ["html txt", "footer"]
-  });
+test("parses imports and multiple XOXE blocks inside one CORE root", () => {
+  const source = "<core>\n" +
+    "  import html txt\n" +
+    "  <xoxe>\n    section = cxp\n    <text>value = \\"AXT\\"</text>\n  </xoxe>\n" +
+    "  <xoxe>\n    section = cxp\n    <text>value = \\"CORE\\"</text>\n  </xoxe>\n" +
+    "</core>";
+  const parsed = parseCore(source);
+  assert.deepEqual(parsed.imports, ["html txt"]);
+  assert.equal(parsed.xoxeBlocks.length, 2);
 });
 
-test("rejects malformed CORE roots and unsupported statements", () => {
+test("rejects malformed roots, unsupported statements and unclosed XOXE blocks", () => {
   assert.throws(() => parseCore("import hello"), CoreSyntaxError);
-  assert.throws(() => parseCore("<core>\nunknown hello\n</core>"), /Unsupported CORE statement/);
+  assert.throws(() => parseCore("<core>unknown hello</core>"), /Unsupported CORE statement/);
+  assert.throws(() => parseCore("<core><xoxe>section = cxp</core>"), /matching/);
 });
 
-test("rejects duplicate import declarations", () => {
+test("rejects duplicate imports and the obsolete XOXE import form", () => {
   assert.throws(() => parseCore("<core>\nimport html txt\nimport html txt\n</core>"), /Duplicate CORE import/);
+  assert.throws(() => parseCore("<core>\nimport xoxe cxp\n</core>"), /built into CORE/);
 });
 
-test("loadCore only parses CORE and does not compile CXP or XOXE", () => {
-  const result = loadCore("<core>\nimport html txt\n</core>");
-  assert.deepEqual(result, { imports: ["html txt"] });
-  assert.equal("xoxe" in result, false);
-  assert.equal("extensions" in result, false);
+test("loadCore resolves COXTEX and compiles inline and imported XOXE", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "axt-core-"));
+  try {
+    await mkdir(path.join(root, "hero"));
+    await writeFile(path.join(root, "hero", "txt.xtcr"),
+      "name = hero heading\n\n<xoxe>\n  section = cxp\n  <text>\n    value = \\"Imported AXT\\"\n    color = \\"#08FFC8\\"\n  </text>\n</xoxe>\n");
+    const source = "<core>\n" +
+      "  import hero heading\n" +
+      "  <xoxe>\n    section = cxp\n    <text>\n      value = \\"Inline CORE\\"\n      size = 30px\n    </text>\n  </xoxe>\n" +
+      "</core>";
+    const project = await loadCore(source, { roots: [root] });
+    assert.match(project.imports["hero heading"], /Imported AXT/);
+    assert.match(project.rendered["hero heading"], /Imported AXT/);
+    assert.match(project.xoxe.html, /Inline CORE/);
+    assert.match(project.xoxe.html, /Imported AXT/);
+    assert.ok(project.sections.cxp);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
-test("rejects XOXE CXP as a CORE import", () => {
-  assert.throws(() => parseCore("<core>\nimport xoxe cxp\n</core>"), /belongs to the independent CXP-core package/);
+test("loadCore works without COXTEX imports and exposes integrated XOXE output", async () => {
+  const project = await loadCore("<core>\n<xoxe>\n  section = cxp\n  <text>value = \\"CORE ENGINE\\"</text>\n</xoxe>\n</core>");
+  assert.deepEqual(Object.keys(project.imports), []);
+  assert.match(project.xoxe.html, /CORE ENGINE/);
 });
