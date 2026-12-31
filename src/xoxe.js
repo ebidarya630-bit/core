@@ -277,7 +277,7 @@ function safeSvgPath(value) {
 
 function curvedSvg(content, css, pathData, id) {
   const d = safeSvgPath(pathData);
-  return '<svg viewBox="0 0 420 140" role="img" aria-label="' + escapeHtml(content) +
+  return '<svg class="xoxe-curved-text" viewBox="0 0 420 140" role="img" aria-label="' + escapeHtml(content) +
     '" style="width:100%;height:auto;overflow:visible"><defs><path id="' + id +
     '" d="' + escapeHtml(d) + '"/></defs><text style="' + escapeHtml(css) +
     '"><textPath href="#' + id + '" startOffset="50%" text-anchor="middle">' +
@@ -303,14 +303,17 @@ function renderInline(baseText, inner, fontAliases, pathPrefix = "xoxe-inline") 
         ? curvedSvg(escaped, css, attrs.path || "M 10 105 Q 210 " + (100 - Math.max(-180, Math.min(180, Number.parseFloat(attrs.curve)))) + " 410 105", pathPrefix + "-word-" + item.index)
         : '<span' + (css ? ' style="' + escapeHtml(css) + '"' : "") + '>' + escaped + '</span>';
       let at = raw.indexOf(attrs.value, cursor);
+      let matched = false;
       while (at !== -1) {
         const before = raw[at - 1], after = raw[at + attrs.value.length];
         if (!isWordChar(before) && !isWordChar(after)) {
           output += escapeHtml(raw.slice(cursor, at)) + content;
           cursor = at + attrs.value.length;
+          matched = true;
         }
         at = raw.indexOf(attrs.value, at + attrs.value.length);
       }
+      if (!matched) output += content;
     }
     return output + escapeHtml(raw.slice(cursor));
   };
