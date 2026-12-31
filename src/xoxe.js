@@ -292,30 +292,34 @@ function renderInline(baseText, inner, fontAliases, pathPrefix = "xoxe-inline") 
   const chars = declarations.filter(item => item.tag === "char");
   const isWordChar = char => Boolean(char && /[\p{L}\p{N}_]/u.test(char));
   const renderWords = raw => {
-    let output = "", cursor = 0;
+    const matches = [], unmatched = [];
     for (const item of words) {
       const attrs = item.attrs;
       if (attrs.value === undefined || attrs.value === "") throw new XOXEError("<word> requires a non-empty value.", "XOXE_VALUE_REQUIRED");
       const css = styleFor(attrs, fontAliases);
       const escaped = escapeHtml(attrs.value);
-      if (attrs.curve !== undefined && !/^-?\d+(?:\.\d+)?(?:px|%)$/.test(attrs.curve)) throw new XOXEError("Invalid curve amount.", "XOXE_INVALID_STYLE");
       const content = attrs.curve !== undefined
         ? curvedSvg(escaped, css, attrs.path || "M 10 105 Q 210 " + (100 - Math.max(-180, Math.min(180, Number.parseFloat(attrs.curve)))) + " 410 105", pathPrefix + "-word-" + item.index)
         : '<span' + (css ? ' style="' + escapeHtml(css) + '"' : "") + '>' + escaped + '</span>';
-      let at = raw.indexOf(attrs.value, cursor);
-      let matched = false;
+      let found = false, at = raw.indexOf(attrs.value);
       while (at !== -1) {
         const before = raw[at - 1], after = raw[at + attrs.value.length];
         if (!isWordChar(before) && !isWordChar(after)) {
-          output += escapeHtml(raw.slice(cursor, at)) + content;
-          cursor = at + attrs.value.length;
-          matched = true;
+          matches.push({ start: at, end: at + attrs.value.length, content, order: item.index });
+          found = true;
         }
         at = raw.indexOf(attrs.value, at + attrs.value.length);
       }
-      if (!matched) output += content;
+      if (!found) unmatched.push(content);
     }
-    return output + escapeHtml(raw.slice(cursor));
+    matches.sort((x,y) => x.start-y.start || x.order-y.order);
+    let output = "", cursor = 0;
+    for (const match of matches) {
+      if (match.start < cursor) continue;
+      output += escapeHtml(raw.slice(cursor, match.start)) + match.content;
+      cursor = match.end;
+    }
+    return output + escapeHtml(raw.slice(cursor)) + unmatched.join("");
   };
   const ranges = [];
   for (const item of chars) {
