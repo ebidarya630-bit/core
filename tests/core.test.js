@@ -111,3 +111,59 @@ test("rejects unsafe XOXE style values", () => {
     { code: "XOXE_INVALID_STYLE" }
   );
 });
+
+
+test("compiles XOXE typography, spacing, gradients, materials and 3D transforms", () => {
+  const result = renderXOXEText(\`<xoxe>
+    section = cxp
+    <text>
+      value = "AXT CORE"
+      size = 28px
+      letter-spacing = 2px
+      word-spacing = 6px
+      margin = 8px
+      padding = 12px
+      perspective = 700px
+      rotatex = 18deg
+      rotatey = -12deg
+      depth = 5px
+      <word value="AXT" material="metallic" material-color="#08FFC8" />
+      <word value="CORE" skewx="8deg" scaleY="1.2" />
+    </text>
+  </xoxe>\`);
+  assert.match(result, /letter-spacing:2px/);
+  assert.match(result, /perspective\(700px\)/);
+  assert.match(result, /rotateX\(18deg\)/);
+  assert.match(result, /linear-gradient/);
+  assert.match(result, /skewX\(8deg\)/);
+});
+
+test("supports XOXE input declarations and safe functions with state updates", async () => {
+  const { runXOXE } = await import("../src/xoxe.js");
+  const runtime = runXOXE(\`<xoxe>
+    section = cxp
+    <input name="headline" type="text" value="AXT" />
+    <function name="revise" params="next">
+      set headline = $next
+      update status = ready
+    </function>
+    <text>
+      value = "CXP"
+    </text>
+  </xoxe>\`);
+  assert.deepEqual(runtime.state, { headline: "AXT" });
+  assert.deepEqual(runtime.call("revise", { next: "CORE" }), { headline: "CORE", status: "ready" });
+});
+
+test("ignores XOXE blocks owned by another section", () => {
+  const html = renderXOXEText(\`<xoxe>
+    section = cxp
+    <text>value = "CXP text"</text>
+  </xoxe>
+  <xoxe>
+    section = other
+    <text>value = "not for CXP"</text>
+  </xoxe>\`);
+  assert.match(html, /CXP text/);
+  assert.doesNotMatch(html, /not for CXP/);
+});
