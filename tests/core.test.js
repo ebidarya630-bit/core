@@ -177,3 +177,30 @@ test("ignores font imports owned by another section", async () => {
     assert.equal(result.fonts.length, 0);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+
+test("covers every per-side margin and padding declaration", () => {
+  const html = renderXOXEText(block('<text>\nvalue = "Sides"\nmargin-top = 1px\nmargin-right = 2px\nmargin-bottom = 3px\nmargin-left = 4px\npadding-top = 5px\npadding-right = 6px\npadding-bottom = 7px\npadding-left = 8px\n</text>'));
+  for (const value of ["margin-top:1px", "margin-right:2px", "margin-bottom:3px", "margin-left:4px", "padding-top:5px", "padding-right:6px", "padding-bottom:7px", "padding-left:8px"]) assert.ok(html.includes(value), value);
+});
+test("covers the curve3d switch and curved word token output", () => {
+  const raised = renderXOXEText(block('<text>\nvalue = "Raised"\ncurve3d = true\n</text>'));
+  assert.match(raised, /perspective\(500px\) rotateX\(12deg\)/);
+  const curved = renderXOXEText(block('<text>\nvalue = "AXT"\n<word value="CORE" curve="30px" />\n</text>'));
+  assert.match(curved, /<svg/);
+  assert.match(curved, /<textPath/);
+});
+test("rejects malformed font declarations before file lookup", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "axt-fonts-"));
+  try {
+    await assert.rejects(loadXOXEFonts(block('import font "missing.woff2" as'), { assetRoots: [root] }), { code: "XOXE_INVALID_FONT_IMPORT" });
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+test("rejects font files larger than the documented 10 MiB limit", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "axt-fonts-"));
+  try {
+    await mkdir(path.join(root, "fonts"));
+    await writeFile(path.join(root, "fonts", "large.woff2"), Buffer.alloc(10 * 1024 * 1024 + 1));
+    await assert.rejects(loadXOXEFonts(block('import font "fonts/large.woff2" as large'), { assetRoots: [root] }), { code: "XOXE_FONT_TOO_LARGE" });
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
