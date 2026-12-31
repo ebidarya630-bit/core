@@ -290,9 +290,9 @@ function renderInline(baseText, inner, fontAliases, pathPrefix = "xoxe-inline") 
     .map((match, index) => ({ tag: match[1].toLowerCase(), attrs: attributes(match[2]), index }));
   const words = declarations.filter(item => item.tag === "word");
   const chars = declarations.filter(item => item.tag === "char");
-  const wordRender = raw => {
-    let result = raw;
-    const replacements = [];
+  const isWordChar = char => Boolean(char && /[\\p{L}\\p{N}_]/u.test(char));
+  const renderWords = raw => {
+    let output = "", cursor = 0;
     for (const item of words) {
       const attrs = item.attrs;
       if (attrs.value === undefined || attrs.value === "") throw new XOXEError("<word> requires a non-empty value.", "XOXE_VALUE_REQUIRED");
@@ -301,30 +301,17 @@ function renderInline(baseText, inner, fontAliases, pathPrefix = "xoxe-inline") 
       const content = attrs.curve !== undefined
         ? curvedSvg(escaped, css, attrs.path || "M 10 105 Q 210 " + (100 - Math.max(-180, Math.min(180, Number.parseFloat(attrs.curve)))) + " 410 105", pathPrefix + "-word-" + item.index)
         : '<span' + (css ? ' style="' + escapeHtml(css) + '"' : "") + '>' + escaped + '</span>';
-      const marker = "\\u0001XOXE" + replacements.length + "\\u0002";
-      replacements.push({ marker, content });
-      const escapedValue = attrs.value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\  const wordRender = raw => {
-    let result = raw;
-    for (const item of words) {
-      const attrs = item.attrs;
-      if (attrs.value === undefined || attrs.value === "") throw new XOXEError("<word> requires a non-empty value.", "XOXE_VALUE_REQUIRED");
-      const css = styleFor(attrs, fontAliases);
-      const escaped = escapeHtml(attrs.value);
-      const content = attrs.curve !== undefined
-        ? curvedSvg(escaped, css, attrs.path || "M 10 105 Q 210 " + (100 - Math.max(-180, Math.min(180, Number.parseFloat(attrs.curve)))) + " 410 105", pathPrefix + "-word-" + item.index)
-        : '<span' + (css ? ' style="' + escapeHtml(css) + '"' : "") + '>' + escaped + '</span>';
-      const escapedValue = attrs.value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
-      const pattern = new RegExp("(^|[^\\p{L}\\p{N}_])(" + escapedValue + ")(?=$|[^\\p{L}\\p{N}_])", "gu");
-      result = result.replace(pattern, (_all, prefix) => prefix + content);
+      let at = raw.indexOf(attrs.value, cursor);
+      while (at !== -1) {
+        const before = raw[at - 1], after = raw[at + attrs.value.length];
+        if (!isWordChar(before) && !isWordChar(after)) {
+          output += escapeHtml(raw.slice(cursor, at)) + content;
+          cursor = at + attrs.value.length;
+        }
+        at = raw.indexOf(attrs.value, at + attrs.value.length);
+      }
     }
-    return escapeHtml(result);
-  };");
-      const pattern = new RegExp("(^|[^\\p{L}\\p{N}_])(" + escapedValue + ")(?=$|[^\\p{L}\\p{N}_])", "gu");
-      result = result.replace(pattern, (_all, prefix) => prefix + marker);
-    }
-    let html = escapeHtml(result);
-    for (const replacement of replacements) html = html.replaceAll(replacement.marker, replacement.content);
-    return html;
+    return output + escapeHtml(raw.slice(cursor));
   };
   const ranges = [];
   for (const item of chars) {
@@ -343,12 +330,12 @@ function renderInline(baseText, inner, fontAliases, pathPrefix = "xoxe-inline") 
   }
   let output = "", cursor = 0;
   for (const range of ranges.sort((x,y) => x.start-y.start)) {
-    output += wordRender(source.slice(cursor, range.start));
-    const selected = wordRender(source.slice(range.start, range.end));
+    output += renderWords(source.slice(cursor, range.start));
+    const selected = renderWords(source.slice(range.start, range.end));
     output += range.css ? '<span style="' + escapeHtml(range.css) + '">' + selected + '</span>' : selected;
     cursor = range.end;
   }
-  output += wordRender(source.slice(cursor));
+  output += renderWords(source.slice(cursor));
   for (const item of chars.filter(item => item.attrs.start === undefined && item.attrs.end === undefined)) {
     const attrs = item.attrs, css = styleFor(attrs, fontAliases);
     const escaped = escapeHtml(attrs.value);
