@@ -3,10 +3,17 @@
   "version": "0.5.0",
   "description": "AXT CORE unified language kernel with integrated COXTEX and XOXE professional text systems.",
   "type": "module",
-  "engines": { "node": ">=20" },
-  "repository": { "type": "git", "url": "https://github.com/ebidarya630-bit/core.git" },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ebidarya630-bit/core.git"
+  },
   "homepage": "https://github.com/ebidarya630-bit/core#readme",
-  "bugs": { "url": "https://github.com/ebidarya630-bit/core/issues" },
+  "bugs": {
+    "url": "https://github.com/ebidarya630-bit/core/issues"
+  },
   "exports": {
     ".": "./src/index.js",
     "./core": "./src/core.js",
@@ -14,6 +21,11 @@
     "./xoxe": "./src/xoxe.js",
     "./xoxe-3d": "./src/xoxe-3d.js"
   },
-  "scripts": { "test": "node --test" },
-  "license": "MIT"
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "three": "^0.180.0"
+  }
 }
