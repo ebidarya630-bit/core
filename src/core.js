@@ -1,6 +1,3 @@
-import { resolveCXP } from "./cxp.js";
-import { loadXOXEFonts, compileXOXE, runXOXE } from "./xoxe.js";
-
 export class CoreSyntaxError extends Error {
   constructor(message) {
     super(message);
@@ -19,52 +16,15 @@ export function parseCore(source) {
     if (!line.startsWith("import ")) throw new CoreSyntaxError("Unsupported CORE statement on line " + (index + 2) + ": " + line);
     const name = line.slice(7).trim();
     if (!name) throw new CoreSyntaxError("Missing import name on line " + (index + 2) + ".");
+    if (name === "xoxe cxp") throw new CoreSyntaxError("XOXE CXP belongs to the independent CXP-core package, not CORE.");
+    if (imports.includes(name)) throw new CoreSyntaxError("Duplicate CORE import: " + name);
     imports.push(name);
   }
   return { imports };
 }
 
-export async function loadCore(source, options = {}) {
-  const parsed = parseCore(source);
-  const roots = options.roots ?? [];
-  if (!Array.isArray(roots)) throw new TypeError("CORE option 'roots' must be an array.");
-  const imports = Object.create(null);
-  const extensions = { xoxeCxp: false };
-  for (const name of parsed.imports) {
-    if (name === "xoxe cxp") {
-      if (extensions.xoxeCxp) throw new CoreSyntaxError("Duplicate extension: xoxe cxp");
-      extensions.xoxeCxp = true;
-      continue;
-    }
-    if (Object.hasOwn(imports, name)) throw new CoreSyntaxError("Duplicate CXP import: " + name);
-    imports[name] = await resolveCXP(name, roots);
-  }
-
-  const combinedSource = Object.values(imports).join("\n");
-  const xoxe = extensions.xoxeCxp
-    ? await loadXOXEFonts(combinedSource, { assetRoots: options.assetRoots ?? [] })
-    : { fonts: [], css: "" };
-  const rendered = Object.create(null);
-  const compiled = Object.create(null);
-  const functions = Object.create(null);
-  if (extensions.xoxeCxp) {
-    const fontAliases = xoxe.fonts.map(font => font.alias);
-    for (const [name, content] of Object.entries(imports)) {
-      const result = compileXOXE(content, { fontAliases, section: "cxp" });
-      compiled[name] = result;
-      rendered[name] = result.html;
-      functions[name] = result.functions;
-    }
-  }
-  return {
-    imports,
-    extensions,
-    xoxe: { ...xoxe, compiled, functions },
-    rendered,
-    runXOXE: (contentName, functionName, args = {}) => {
-      if (!extensions.xoxeCxp) throw new CoreSyntaxError("XOXE CXP is not enabled.");
-      if (!Object.hasOwn(imports, contentName)) throw new CoreSyntaxError("Unknown CXP content: " + contentName);
-      return runXOXE(imports[contentName], { section: "cxp", fontAliases: xoxe.fonts.map(font => font.alias) }).call(functionName, args);
-    }
-  };
+// CORE parses its own source only. CXP/COXTEX resolution and XOXE compilation
+// are deliberately owned by the independent @axt/cxp-core package.
+export function loadCore(source) {
+  return parseCore(source);
 }
