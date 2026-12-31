@@ -94,8 +94,8 @@ test("renders individual XOXE words with their own styles", () => {
     </text>
   </xoxe>`);
   assert.match(html, /Hello /);
-  assert.match(html, /<span style="color:#08FFC8;font-weight:700">AXT<\\/span>/);
-  assert.match(html, /<span style="font-style:italic;text-decoration:underline">world<\\/span>/);
+  assert.match(html, /<span style="color:#08FFC8;font-weight:700">AXT<\/span>/);
+  assert.match(html, /<span style="font-style:italic;text-decoration:underline">world<\/span>/);
   assert.match(html, /font-family/);
 });
 
@@ -114,7 +114,7 @@ test("rejects unsafe XOXE style values", () => {
 
 
 test("compiles XOXE typography, spacing, gradients, materials and 3D transforms", () => {
-  const result = renderXOXEText(\`<xoxe>
+  const result = renderXOXEText(`<xoxe>
     section = cxp
     <text>
       value = "AXT CORE"
@@ -130,7 +130,7 @@ test("compiles XOXE typography, spacing, gradients, materials and 3D transforms"
       <word value="AXT" material="metallic" material-color="#08FFC8" />
       <word value="CORE" skewx="8deg" scaleY="1.2" />
     </text>
-  </xoxe>\`);
+  </xoxe>`);
   assert.match(result, /letter-spacing:2px/);
   assert.match(result, /perspective\(700px\)/);
   assert.match(result, /rotateX\(18deg\)/);
@@ -140,7 +140,7 @@ test("compiles XOXE typography, spacing, gradients, materials and 3D transforms"
 
 test("supports XOXE input declarations and safe functions with state updates", async () => {
   const { runXOXE } = await import("../src/xoxe.js");
-  const runtime = runXOXE(\`<xoxe>
+  const runtime = runXOXE(`<xoxe>
     section = cxp
     <input name="headline" type="text" value="AXT" />
     <function name="revise" params="next">
@@ -150,20 +150,20 @@ test("supports XOXE input declarations and safe functions with state updates", a
     <text>
       value = "CXP"
     </text>
-  </xoxe>\`);
+  </xoxe>`);
   assert.deepEqual(runtime.state, { headline: "AXT" });
   assert.deepEqual(runtime.call("revise", { next: "CORE" }), { headline: "CORE", status: "ready" });
 });
 
 test("ignores XOXE blocks owned by another section", () => {
-  const html = renderXOXEText(\`<xoxe>
+  const html = renderXOXEText(`<xoxe>
     section = cxp
     <text>value = "CXP text"</text>
   </xoxe>
   <xoxe>
     section = other
     <text>value = "not for CXP"</text>
-  </xoxe>\`);
+  </xoxe>`);
   assert.match(html, /CXP text/);
   assert.doesNotMatch(html, /not for CXP/);
 });
