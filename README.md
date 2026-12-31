@@ -81,7 +81,10 @@ CORE requires Node.js 20 or newer. Browser hosts are responsible for inserting c
 ## Development
 
 \`\`\`sh
+npm install
+npx playwright install chromium
 npm test
+npm pack --dry-run
 \`\`\`
 
 All COXTEX and XOXE source modules, tests, specifications, examples, and the complete learning guide are maintained inside this repository.
