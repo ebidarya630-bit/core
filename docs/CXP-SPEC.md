@@ -7,7 +7,7 @@ CXP is AXT's advanced text-file system. Its purpose is to create, organize, reso
 - CXP: the overall advanced text-file system.
 - COXTEX: the named text-entry storage format and resolver.
 - XOXE CXP: the advanced text programming and rendering engine.
-- CORE: a separate language kernel. It parses CORE source and import declarations only.
+- CORE: the unified language kernel that includes COXTEX resolution and XOXE compilation.
 
 CXP and XOXE CXP are not enabled by adding import xoxe cxp to the CORE entry file. The host/runtime connects CORE import declarations to the integrated CORE text subsystem.
 
@@ -69,7 +69,7 @@ XOXE CXP compiles text into HTML/SVG and returns metadata, CSS animation definit
 
 ## 8. Rendering boundaries
 
-CSS transforms, perspective, and depth shadows provide visual 3D effects. They are not real 3D mesh geometry. Material presets are CSS visual treatments, not physical simulations. These limitations must be stated accurately.
+CSS transforms, perspective, and depth shadows are 2D HTML/SVG presentation effects. The separate XOXE 3D adapter creates actual extruded mesh geometry with Three.js. PBR controls surface appearance, not physical simulation.
 
 ## 9. Versioning
 

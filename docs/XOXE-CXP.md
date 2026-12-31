@@ -1,15 +1,15 @@
 # XOXE CXP
 
-XOXE CXP is the advanced text programming and rendering engine owned by the CORE repository. It is not part of the CORE parser or the axtcore.xtcr entry file.
+XOXE is CORE's built-in advanced text programming and rendering engine. XOXE blocks are written directly inside the single <core> root.
 
 ## Architecture
 
 - CXP is AXT's advanced text-file system.
 - COXTEX stores named text entries in files physically named txt.xtcr.
 - XOXE CXP compiles and renders advanced text content.
-- CORE parses its own source and import declarations. It does not contain XOXE CXP code and does not use import xoxe cxp.
+- CORE parses its source, resolves COXTEX imports, and compiles its built-in XOXE blocks.
 
-The host/runtime resolves CORE import declarations through CXP-core and can pass the resulting text content to XOXE CXP for compilation.
+The CORE runtime resolves COXTEX imports and compiles XOXE blocks as part of loading the same CORE source.
 
 ## Official name and pronunciation
 
@@ -51,7 +51,7 @@ Font family and aliases, size, weight, italic, stretch, color, background, opaci
 
 Rotation, skew, independent X/Y scaling, perspective, depth shadow, SVG text curves, and validated custom SVG paths.
 
-These effects are CSS/SVG based. They do not create a real 3D mesh.
+These text transforms are CSS/SVG based. Separate <mesh /> declarations create real 3D geometry through the optional Three.js adapter.
 
 ### Gradients and materials
 
@@ -89,7 +89,7 @@ Named animation timelines support validated duration, timing, iteration count an
 
 ## JavaScript API
 
-    import { resolveCXP, compileXOXE, runXOXE } from "@axt/core";
+    import { loadCore, resolveCXP, compileXOXE, runXOXE } from "@axt/core";
 
     const content = await resolveCXP("hero heading", ["./content"]);
     const compiled = compileXOXE(content);
@@ -100,7 +100,7 @@ The host inserts returned HTML/SVG and CSS into its output document. Browser inp
 ## Explicit exclusions and limitations
 
 - No general-purpose conditionals, loops or arbitrary JavaScript.
-- No real 3D mesh renderer. Current 3D effects use CSS transforms and shadows.
+- CSS transforms and shadows are visual effects; <mesh /> declarations use the separate real 3D geometry adapter.
 - No physical material simulation. Material names select visual CSS treatments.
 - Generated markup tests do not replace visual browser testing across browsers and devices.
 
