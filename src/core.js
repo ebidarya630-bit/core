@@ -41,12 +41,19 @@ export async function loadCore(source, options = {}) {
   }
 
   const imports = Object.create(null);
+  const extensions = { xoxeCxp: false };
+
   for (const name of parsed.imports) {
+    if (name === "xoxe cxp") {
+      if (extensions.xoxeCxp) throw new Error("Duplicate extension: xoxe cxp");
+      extensions.xoxeCxp = true;
+      continue;
+    }
     if (Object.hasOwn(imports, name)) {
       throw new Error(`Duplicate CXP import: ${name}`);
     }
     imports[name] = await resolveCXP(name, roots);
   }
 
-  return { imports };
+  return { imports, extensions };
 }
