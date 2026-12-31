@@ -264,7 +264,7 @@ export async function loadXOXEFonts(source, options = {}) {
 
 function safeSvgPath(value) {
   if (typeof value !== "string" || value.length > 2000 ||
-      !/^[MmLlHhVvCcSsQqTtAaZz0-9eE+.,\\s-]+$/.test(value) ||
+      !/^[MmLlHhVvCcSsQqTtAaZz0-9+.,\s-]+$/.test(value) ||
       !/[Mm]/.test(value)) {
     throw new XOXEError("Invalid SVG path data.", "XOXE_INVALID_PATH");
   }
@@ -298,6 +298,7 @@ function renderInline(baseText, inner, fontAliases, pathPrefix = "xoxe-inline") 
       if (attrs.value === undefined || attrs.value === "") throw new XOXEError("<word> requires a non-empty value.", "XOXE_VALUE_REQUIRED");
       const css = styleFor(attrs, fontAliases);
       const escaped = escapeHtml(attrs.value);
+      if (attrs.curve !== undefined && !/^-?\d+(?:\.\d+)?(?:px|%)$/.test(attrs.curve)) throw new XOXEError("Invalid curve amount.", "XOXE_INVALID_STYLE");
       const content = attrs.curve !== undefined
         ? curvedSvg(escaped, css, attrs.path || "M 10 105 Q 210 " + (100 - Math.max(-180, Math.min(180, Number.parseFloat(attrs.curve)))) + " 410 105", pathPrefix + "-word-" + item.index)
         : '<span' + (css ? ' style="' + escapeHtml(css) + '"' : "") + '>' + escaped + '</span>';
@@ -444,6 +445,7 @@ export function compileXOXE(source, options = {}) {
       }
       const allCss = [css, animationCss].filter(Boolean).join(";");
       let outputHtml;
+      if (nodeValues.curve !== undefined && !/^-?\d+(?:\.\d+)?(?:px|%)$/.test(nodeValues.curve)) throw new XOXEError("Invalid curve amount.", "XOXE_INVALID_STYLE");
       if (nodeValues.curve !== undefined || nodeValues.path !== undefined) {
         const d = nodeValues.path || ("M 10 105 Q 210 " + (100 - Math.max(-180, Math.min(180, Number.parseFloat(nodeValues.curve))) ) + " 410 105");
         outputHtml = curvedSvg(html, [allCss, "font-size:" + (nodeValues.size || "24px"), "fill:" + (nodeValues.color || "#111111")].filter(Boolean).join(";"), d, "xoxe-curve-" + outputs.length);
