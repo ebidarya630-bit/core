@@ -285,56 +285,58 @@ function curvedSvg(content, css, pathData, id) {
 }
 
 function renderInline(baseText, inner, fontAliases, pathPrefix = "xoxe-inline") {
-  let text = String(baseText);
+  const source = String(baseText);
   const declarations = [...String(inner || "").matchAll(/<(word|char)\\b([^>]*)\\/\\s*>/gi)]
     .map((match, index) => ({ tag: match[1].toLowerCase(), attrs: attributes(match[2]), index }));
   const words = declarations.filter(item => item.tag === "word");
   const chars = declarations.filter(item => item.tag === "char");
-  for (const item of words) {
-    const attrs = item.attrs;
-    if (attrs.value === undefined || attrs.value === "") throw new XOXEError("<word> requires a non-empty value.", "XOXE_VALUE_REQUIRED");
-    const css = styleFor(attrs, fontAliases);
-    const escaped = escapeHtml(attrs.value);
-    const content = attrs.curve !== undefined
-      ? curvedSvg(escaped, css, attrs.path || "M 10 105 Q 210 " + (100 - Math.max(-180, Math.min(180, Number.parseFloat(attrs.curve)))) + " 410 105", pathPrefix + "-word-" + item.index)
-      : '<span' + (css ? ' style="' + escapeHtml(css) + '"' : "") + '>' + escaped + '</span>';
-    const escapedValue = attrs.value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
-    const pattern = new RegExp("(^|[^\\p{L}\\p{N}_])(" + escapedValue + ")(?=$|[^\\p{L}\\p{N}_])", "gu");
-    text = text.replace(pattern, (_all, prefix) => prefix + content);
-  }
+  const wordRender = raw => {
+    let result = raw;
+    for (const item of words) {
+      const attrs = item.attrs;
+      if (attrs.value === undefined || attrs.value === "") throw new XOXEError("<word> requires a non-empty value.", "XOXE_VALUE_REQUIRED");
+      const css = styleFor(attrs, fontAliases);
+      const escaped = escapeHtml(attrs.value);
+      const content = attrs.curve !== undefined
+        ? curvedSvg(escaped, css, attrs.path || "M 10 105 Q 210 " + (100 - Math.max(-180, Math.min(180, Number.parseFloat(attrs.curve)))) + " 410 105", pathPrefix + "-word-" + item.index)
+        : '<span' + (css ? ' style="' + escapeHtml(css) + '"' : "") + '>' + escaped + '</span>';
+      const escapedValue = attrs.value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
+      const pattern = new RegExp("(^|[^\\p{L}\\p{N}_])(" + escapedValue + ")(?=$|[^\\p{L}\\p{N}_])", "gu");
+      result = result.replace(pattern, (_all, prefix) => prefix + content);
+    }
+    return escapeHtml(result);
+  };
   const ranges = [];
   for (const item of chars) {
     const attrs = item.attrs;
-    const css = styleFor(attrs, fontAliases);
     if (attrs.start !== undefined || attrs.end !== undefined) {
       if (!/^(?:0|[1-9]\\d*)$/.test(attrs.start || "") || !/^(?:0|[1-9]\\d*)$/.test(attrs.end || "")) {
         throw new XOXEError("Character ranges need non-negative integer start and end.", "XOXE_INVALID_RANGE");
       }
       const start = Number(attrs.start), end = Number(attrs.end);
-      if (start >= end || end > text.length) throw new XOXEError("Character range is outside the text.", "XOXE_INVALID_RANGE");
+      if (start >= end || end > source.length) throw new XOXEError("Character range is outside the text.", "XOXE_INVALID_RANGE");
       if (ranges.some(range => start < range.end && end > range.start)) throw new XOXEError("Character ranges cannot overlap.", "XOXE_INVALID_RANGE");
-      ranges.push({ start, end, css });
-    } else if (attrs.value !== undefined) {
-      const escaped = escapeHtml(attrs.value);
-      const replacement = css ? '<span style="' + escapeHtml(css) + '">' + escaped + '</span>' : escaped;
-      text += replacement;
-    } else {
+      ranges.push({ start, end, css: styleFor(attrs, fontAliases) });
+    } else if (attrs.value === undefined) {
       throw new XOXEError("<char> requires value or start/end.", "XOXE_VALUE_REQUIRED");
     }
   }
-  if (ranges.length) {
-    let output = "", cursor = 0;
-    for (const range of ranges.sort((a,b) => a.start-b.start)) {
-      output += escapeHtml(text.slice(cursor, range.start));
-      const selected = escapeHtml(text.slice(range.start, range.end));
-      output += range.css ? '<span style="' + escapeHtml(range.css) + '">' + selected + '</span>' : selected;
-      cursor = range.end;
-    }
-    text = output + escapeHtml(text.slice(cursor));
-    return text;
+  let output = "", cursor = 0;
+  for (const range of ranges.sort((x,y) => x.start-y.start)) {
+    output += wordRender(source.slice(cursor, range.start));
+    const selected = wordRender(source.slice(range.start, range.end));
+    output += range.css ? '<span style="' + escapeHtml(range.css) + '">' + selected + '</span>' : selected;
+    cursor = range.end;
   }
-  return escapeHtml(text);
+  output += wordRender(source.slice(cursor));
+  for (const item of chars.filter(item => item.attrs.start === undefined && item.attrs.end === undefined)) {
+    const attrs = item.attrs, css = styleFor(attrs, fontAliases);
+    const escaped = escapeHtml(attrs.value);
+    output += css ? '<span style="' + escapeHtml(css) + '">' + escaped + '</span>' : escaped;
+  }
+  return output;
 }
+
 function parseTextNodes(block) {
   const nodes = [];
   const pattern = /<text\b([^>]*)>([\s\S]*?)<\/text\s*>/gi;
@@ -498,10 +500,10 @@ export function runXOXE(source, options = {}) {
   };
   const runtime = {
     ...compiled,
-    state: { ...state },
     call,
     render: () => render()
   };
+  Object.defineProperty(runtime, "state", { enumerable: true, get: () => ({ ...state }) });
   Object.defineProperty(runtime, "html", { enumerable: true, get: () => render().html });
   Object.defineProperty(runtime, "inputs", { enumerable: true, get: () => render().inputs });
   return runtime;
