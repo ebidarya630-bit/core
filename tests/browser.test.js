@@ -36,3 +36,95 @@ test("XOXE output and generated input bindings execute in a real Chromium browse
     await browser.close();
   }
 });
+
+
+test("the real Three.js adapter renders extruded XOXE text through Chromium WebGL", async () => {
+  const { createServer } = await import("node:http");
+  const { createReadStream, stat } = await import("node:fs");
+  const path = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const root = path.resolve(fileURLToPath(new URL("../", import.meta.url)));
+  const mime = file => file.endsWith(".js") ? "text/javascript" : file.endsWith(".json") ? "application/json" : "application/octet-stream";
+  const html = `<!doctype html>
+    <html><head>
+      <script type="importmap">
+        {"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}
+      </script>
+    </head><body>
+      <div id="scene" style="width:480px;height:240px"></div>
+      <script type="module">
+        import * as THREE from "three";
+        import { FontLoader } from "three/addons/loaders/FontLoader.js";
+        import { parseXOXE3D, mountXOXE3D } from "/src/xoxe-3d.js";
+        try {
+          const fontData = await fetch("/node_modules/three/examples/fonts/helvetiker_regular.typeface.json").then(response => {
+            if (!response.ok) throw new Error("Font request failed: " + response.status);
+            return response.json();
+          });
+          const font = new FontLoader().parse(fontData);
+          const source = '<xoxe>section = cxp<mesh id="browser-axt" text="AXT CORE" font="helvetiker" material="metal" color="#08FFC8" /></xoxe>';
+          const descriptor = parseXOXE3D(source)[0];
+          const mounted = mountXOXE3D(document.querySelector("#scene"), THREE, font, descriptor);
+          window.meshCheck = {
+            canvas: mounted.renderer.domElement.tagName.toLowerCase(),
+            geometry: mounted.object.children[0].geometry.isBufferGeometry,
+            vertices: mounted.object.children[0].geometry.attributes.position.count,
+            pbr: mounted.object.children[0].material.isMeshPhysicalMaterial,
+            renderCanvasWidth: mounted.renderer.domElement.width
+          };
+          window.disposeMesh = () => mounted.dispose();
+        } catch (error) {
+          window.meshError = String(error && error.stack || error);
+        }
+      </script>
+    </body></html>`;
+  const server = createServer(async (request, response) => {
+    const pathname = new URL(request.url, "http://127.0.0.1").pathname;
+    if (pathname === "/") {
+      response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      response.end(html);
+      return;
+    }
+    const file = path.resolve(root, decodeURIComponent(pathname.slice(1)));
+    if (!file.startsWith(root + path.sep)) {
+      response.writeHead(403);
+      response.end();
+      return;
+    }
+    try {
+      await stat(file);
+      response.writeHead(200, { "content-type": mime(file) });
+      createReadStream(file).pipe(response);
+    } catch (error) {
+      response.writeHead(404);
+      response.end(String(error.message));
+    }
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  const browser = await chromium.launch({
+    headless: true,
+    args: ["--no-sandbox", "--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+  });
+  try {
+    const page = await browser.newPage();
+    const browserErrors = [];
+    page.on("pageerror", error => browserErrors.push(String(error)));
+    page.on("console", message => { if (message.type() === "error") browserErrors.push(message.text()); });
+    await page.goto(`http://127.0.0.1:${address.port}/`);
+    await page.waitForFunction(() => window.meshCheck || window.meshError, { timeout: 20000 });
+    const result = await page.evaluate(() => ({ check: window.meshCheck, error: window.meshError }));
+    assert.ok(result.check || result.error, browserErrors.join("\\n") || "3D browser module did not initialize.");
+    assert.equal(result.error, undefined, [result.error, ...browserErrors].filter(Boolean).join("\\n"));
+    assert.equal(result.check.canvas, "canvas");
+    assert.equal(result.check.geometry, true);
+    assert.ok(result.check.vertices > 0);
+    assert.equal(result.check.pbr, true);
+    assert.ok(result.check.renderCanvasWidth > 0);
+    await page.evaluate(() => window.disposeMesh());
+    assert.equal(await page.locator("#scene canvas").count(), 0);
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
