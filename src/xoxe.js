@@ -27,9 +27,17 @@ function extractBlocks(source) {
 }
 function assignments(source) {
   const result = Object.create(null);
+  let depth = 0;
   for (const raw of source.split(/\r?\n/)) {
     const line = raw.trim();
-    if (!line || line.startsWith("#") || line.startsWith("<") || line.startsWith("</")) continue;
+    if (!line || line.startsWith("#")) continue;
+    const closing = (line.match(/<\/[a-z][a-z0-9_-]*\s*>/gi) || []).length;
+    const opening = (line.match(/<[a-z][a-z0-9_-]*\b[^>]*>/gi) || [])
+      .filter(tag => !/\/\s*>$/.test(tag)).length;
+    if (line.startsWith("<") || depth > 0) {
+      depth = Math.max(0, depth + opening - closing);
+      continue;
+    }
     const m = line.match(/^([a-z][a-z0-9_-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|(.+?))\s*$/i);
     if (m) result[m[1].toLowerCase()] = (m[2] ?? m[3] ?? m[4]).trim();
   }
