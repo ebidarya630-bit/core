@@ -382,6 +382,21 @@ function renderInline(baseText, inner, fontAliases, pathPrefix = "xoxe-inline") 
   return output;
 }
 
+function stripTopLevelTextAssignments(source) {
+  let depth = 0;
+  const kept = [];
+  for (const raw of String(source).split(/\r?\n/)) {
+    const line = raw.trim();
+    if (depth === 0 && /^[a-z][a-z0-9_-]*\s*=/i.test(line)) continue;
+    kept.push(raw);
+    const closing = (line.match(/<\/[a-z][a-z0-9_-]*\s*>/gi) || []).length;
+    const opening = (line.match(/<[a-z][a-z0-9_-]*\b[^>]*>/gi) || [])
+      .filter(tag => !/\/\s*>$/.test(tag)).length;
+    depth = Math.max(0, depth + opening - closing);
+  }
+  return kept.join("\n");
+}
+
 function parseTextNodes(block) {
   const nodes = [];
   const pattern = /<text\b([^>]*)>([\s\S]*?)<\/text\s*>/gi;
@@ -391,7 +406,7 @@ function parseTextNodes(block) {
     const valueMatch = body.match(/^\s*value\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\r\n]+))\s*(?:\r?\n|$)/i);
     if (!valueMatch) throw new XOXEError("<text> requires a value declaration.", "XOXE_VALUE_REQUIRED");
     const value = (valueMatch[1] ?? valueMatch[2] ?? valueMatch[3]).trim();
-    const inner = body.replace(valueMatch[0], "");
+    const inner = stripTopLevelTextAssignments(body.replace(valueMatch[0], ""));
     nodes.push({ values: { ...attributes(m[1]), ...values }, value, inner });
   }
   return nodes;
