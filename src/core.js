@@ -1,5 +1,5 @@
 import { resolveCXP } from "./cxp.js";
-import { loadXOXEFonts } from "./xoxe.js";
+import { loadXOXEFonts, renderXOXEText } from "./xoxe.js";
 
 export class CoreSyntaxError extends Error {
   constructor(message) {
@@ -57,8 +57,15 @@ export async function loadCore(source, options = {}) {
   }
 
   const xoxe = extensions.xoxeCxp
-    ? await loadXOXEFonts(Object.values(imports).join("\n"), { assetRoots: options.assetRoots ?? [] })
+    ? await loadXOXEFonts(Object.values(imports).join("\\n"), { assetRoots: options.assetRoots ?? [] })
     : { fonts: [], css: "" };
+  const rendered = Object.create(null);
+  if (extensions.xoxeCxp) {
+    const fontAliases = xoxe.fonts.map(font => font.alias);
+    for (const [name, text] of Object.entries(imports)) {
+      rendered[name] = renderXOXEText(text, { fontAliases });
+    }
+  }
 
-  return { imports, extensions, xoxe };
+  return { imports, extensions, xoxe, rendered };
 }
