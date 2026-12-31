@@ -50,11 +50,11 @@ test("loads a local XOXE font and emits browser-ready font-face CSS", async () =
     await mkdir(path.join(root, "content", "heading"), { recursive: true });
     await writeFile(
       path.join(root, "content", "heading", "txt.xtcr"),
-      'name = heading txt\\n\\n<xoxe>\\n  import font "assets/fonts/AXT-Sans.woff2" as axt-sans\\n  <text>\\n    value = "AXT CORE"\\n    font = axt-sans\\n  </text>\\n</xoxe>'
+      'name = heading txt\n\n<xoxe>\n  import font "assets/fonts/AXT-Sans.woff2" as axt-sans\n  <text>\n    value = "AXT CORE"\n    font = axt-sans\n  </text>\n</xoxe>'
     );
 
     const result = await loadCore(
-      "<core>\\nimport xoxe cxp\\nimport heading txt\\n</core>",
+      "<core>\nimport xoxe cxp\nimport heading txt\n</core>",
       { roots: [path.join(root, "content")], assetRoots: [root] }
     );
 
@@ -73,7 +73,7 @@ test("rejects XOXE font paths that escape the allowed asset root", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "axt-fonts-"));
   try {
     await assert.rejects(
-      loadXOXEFonts('<xoxe>\\nimport font "../outside.woff2" as outside\\n</xoxe>', { assetRoots: [root] }),
+      loadXOXEFonts('<xoxe>\nimport font "../outside.woff2" as outside\n</xoxe>', { assetRoots: [root] }),
       { code: "XOXE_UNSAFE_FONT_PATH" }
     );
   } finally {
