@@ -292,6 +292,19 @@ function renderInline(baseText, inner, fontAliases, pathPrefix = "xoxe-inline") 
   const chars = declarations.filter(item => item.tag === "char");
   const wordRender = raw => {
     let result = raw;
+    const replacements = [];
+    for (const item of words) {
+      const attrs = item.attrs;
+      if (attrs.value === undefined || attrs.value === "") throw new XOXEError("<word> requires a non-empty value.", "XOXE_VALUE_REQUIRED");
+      const css = styleFor(attrs, fontAliases);
+      const escaped = escapeHtml(attrs.value);
+      const content = attrs.curve !== undefined
+        ? curvedSvg(escaped, css, attrs.path || "M 10 105 Q 210 " + (100 - Math.max(-180, Math.min(180, Number.parseFloat(attrs.curve)))) + " 410 105", pathPrefix + "-word-" + item.index)
+        : '<span' + (css ? ' style="' + escapeHtml(css) + '"' : "") + '>' + escaped + '</span>';
+      const marker = "\\u0001XOXE" + replacements.length + "\\u0002";
+      replacements.push({ marker, content });
+      const escapedValue = attrs.value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\  const wordRender = raw => {
+    let result = raw;
     for (const item of words) {
       const attrs = item.attrs;
       if (attrs.value === undefined || attrs.value === "") throw new XOXEError("<word> requires a non-empty value.", "XOXE_VALUE_REQUIRED");
@@ -305,6 +318,13 @@ function renderInline(baseText, inner, fontAliases, pathPrefix = "xoxe-inline") 
       result = result.replace(pattern, (_all, prefix) => prefix + content);
     }
     return escapeHtml(result);
+  };");
+      const pattern = new RegExp("(^|[^\\p{L}\\p{N}_])(" + escapedValue + ")(?=$|[^\\p{L}\\p{N}_])", "gu");
+      result = result.replace(pattern, (_all, prefix) => prefix + marker);
+    }
+    let html = escapeHtml(result);
+    for (const replacement of replacements) html = html.replaceAll(replacement.marker, replacement.content);
+    return html;
   };
   const ranges = [];
   for (const item of chars) {
