@@ -262,29 +262,78 @@ export async function loadXOXEFonts(source, options = {}) {
   return { fonts, css: fonts.map(f => f.css).join("\n") };
 }
 
-function renderInline(text, fontAliases) {
-  let html = "";
-  let cursor = 0;
-  const token = /<(word|char)\b([^>]*)\/\s*>/gi;
-  for (const m of text.matchAll(token)) {
-    html += escapeHtml(text.slice(cursor, m.index));
-    const attrs = attributes(m[2]);
-    const tag = m[1].toLowerCase();
-    const key = tag === "word" ? "value" : "value";
-    if (attrs[key] === undefined) throw new XOXEError("<" + tag + "> requires value.", "XOXE_VALUE_REQUIRED");
-    const css = styleFor(attrs, fontAliases);
-    const content = escapeHtml(attrs.value);
-    if (attrs.curve !== undefined) {
-      if (!/^-?\d+(?:\.\d+)?(?:px|%)$/.test(attrs.curve)) throw new XOXEError("Invalid curve amount.", "XOXE_INVALID_STYLE");
-      const amount = Math.max(-180, Math.min(180, Number.parseFloat(attrs.curve)));
-      const pathId = "xoxe-inline-curve-" + cursor;
-      html += '<svg viewBox="0 0 420 140" role="img" aria-label="' + content + '" style="width:100%;height:auto;overflow:visible"><defs><path id="' + pathId + '" d="M 10 105 Q 210 ' + (100 - amount) + ' 410 105"/></defs><text style="' + escapeHtml(css) + '"><textPath href="#' + pathId + '" startOffset="50%" text-anchor="middle">' + content + '</textPath></text></svg>';
-    } else {
-      html += css ? '<span style="' + escapeHtml(css) + '">' + content + "</span>" : content;
-    }
-    cursor = m.index + m[0].length;
+function safeSvgPath(value) {
+  if (typeof value !== "string" || value.length > 2000 ||
+      !/^[MmLlHhVvCcSsQqTtAaZz0-9eE+.,\\s-]+$/.test(value) ||
+      !/[Mm]/.test(value)) {
+    throw new XOXEError("Invalid SVG path data.", "XOXE_INVALID_PATH");
   }
-  return html + escapeHtml(text.slice(cursor));
+  const commands = value.match(/[A-Za-z]/g) || [];
+  if (commands.some(command => !/[MmLlHhVvCcSsQqTtAaZz]/.test(command))) {
+    throw new XOXEError("Unsupported SVG path command.", "XOXE_INVALID_PATH");
+  }
+  return value.trim();
+}
+
+function curvedSvg(content, css, pathData, id) {
+  const d = safeSvgPath(pathData);
+  return '<svg viewBox="0 0 420 140" role="img" aria-label="' + escapeHtml(content) +
+    '" style="width:100%;height:auto;overflow:visible"><defs><path id="' + id +
+    '" d="' + escapeHtml(d) + '"/></defs><text style="' + escapeHtml(css) +
+    '"><textPath href="#' + id + '" startOffset="50%" text-anchor="middle">' +
+    content + '</textPath></text></svg>';
+}
+
+function renderInline(baseText, inner, fontAliases, pathPrefix = "xoxe-inline") {
+  let text = String(baseText);
+  const declarations = [...String(inner || "").matchAll(/<(word|char)\\b([^>]*)\\/\\s*>/gi)]
+    .map((match, index) => ({ tag: match[1].toLowerCase(), attrs: attributes(match[2]), index }));
+  const words = declarations.filter(item => item.tag === "word");
+  const chars = declarations.filter(item => item.tag === "char");
+  for (const item of words) {
+    const attrs = item.attrs;
+    if (attrs.value === undefined || attrs.value === "") throw new XOXEError("<word> requires a non-empty value.", "XOXE_VALUE_REQUIRED");
+    const css = styleFor(attrs, fontAliases);
+    const escaped = escapeHtml(attrs.value);
+    const content = attrs.curve !== undefined
+      ? curvedSvg(escaped, css, attrs.path || "M 10 105 Q 210 " + (100 - Math.max(-180, Math.min(180, Number.parseFloat(attrs.curve)))) + " 410 105", pathPrefix + "-word-" + item.index)
+      : '<span' + (css ? ' style="' + escapeHtml(css) + '"' : "") + '>' + escaped + '</span>';
+    const escapedValue = attrs.value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
+    const pattern = new RegExp("(^|[^\\p{L}\\p{N}_])(" + escapedValue + ")(?=$|[^\\p{L}\\p{N}_])", "gu");
+    text = text.replace(pattern, (_all, prefix) => prefix + content);
+  }
+  const ranges = [];
+  for (const item of chars) {
+    const attrs = item.attrs;
+    const css = styleFor(attrs, fontAliases);
+    if (attrs.start !== undefined || attrs.end !== undefined) {
+      if (!/^(?:0|[1-9]\\d*)$/.test(attrs.start || "") || !/^(?:0|[1-9]\\d*)$/.test(attrs.end || "")) {
+        throw new XOXEError("Character ranges need non-negative integer start and end.", "XOXE_INVALID_RANGE");
+      }
+      const start = Number(attrs.start), end = Number(attrs.end);
+      if (start >= end || end > text.length) throw new XOXEError("Character range is outside the text.", "XOXE_INVALID_RANGE");
+      if (ranges.some(range => start < range.end && end > range.start)) throw new XOXEError("Character ranges cannot overlap.", "XOXE_INVALID_RANGE");
+      ranges.push({ start, end, css });
+    } else if (attrs.value !== undefined) {
+      const escaped = escapeHtml(attrs.value);
+      const replacement = css ? '<span style="' + escapeHtml(css) + '">' + escaped + '</span>' : escaped;
+      text += replacement;
+    } else {
+      throw new XOXEError("<char> requires value or start/end.", "XOXE_VALUE_REQUIRED");
+    }
+  }
+  if (ranges.length) {
+    let output = "", cursor = 0;
+    for (const range of ranges.sort((a,b) => a.start-b.start)) {
+      output += escapeHtml(text.slice(cursor, range.start));
+      const selected = escapeHtml(text.slice(range.start, range.end));
+      output += range.css ? '<span style="' + escapeHtml(range.css) + '">' + selected + '</span>' : selected;
+      cursor = range.end;
+    }
+    text = output + escapeHtml(text.slice(cursor));
+    return text;
+  }
+  return escapeHtml(text);
 }
 function parseTextNodes(block) {
   const nodes = [];
@@ -305,14 +354,38 @@ export function compileXOXE(source, options = {}) {
   const section = options.section ?? "cxp";
   const blocks = blocksForSection(source, section);
   const fontAliases = new Set(options.fontAliases ?? []);
-  const outputs = [];
-  const inputs = [];
-  const functions = [];
-  const inputNames = new Set();
-  const functionNames = new Set();
+  const values = options.values ?? Object.create(null);
+  const outputs = [], inputs = [], functions = [], timelines = [];
+  const inputNames = new Set(), functionNames = new Set(), timelineNames = new Set();
   for (const block of blocks) {
     const blockValues = assignments(block);
-    for (const f of block.matchAll(/<function\b([^>]*)>([\s\S]*?)<\/function\s*>/gi)) {
+    for (const timeline of block.matchAll(/<timeline\\b([^>]*)>([\\s\\S]*?)<\\/timeline\\s*>/gi)) {
+      const attrs = attributes(timeline[1]);
+      if (!attrs.name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(attrs.name)) throw new XOXEError("Timeline needs a valid name.", "XOXE_INVALID_TIMELINE");
+      if (timelineNames.has(attrs.name)) throw new XOXEError("Duplicate timeline: " + attrs.name, "XOXE_DUPLICATE_TIMELINE");
+      timelineNames.add(attrs.name);
+      const duration = attrs.duration || "1s";
+      if (!/^(?:\\d+(?:\\.\\d+)?)(?:ms|s)$/.test(duration) || Number.parseFloat(duration) <= 0) throw new XOXEError("Invalid timeline duration.", "XOXE_INVALID_TIMELINE");
+      const iterations = attrs.iterations || "1";
+      if (!(iterations === "infinite" || /^(?:[1-9]\\d*)$/.test(iterations))) throw new XOXEError("Invalid timeline iterations.", "XOXE_INVALID_TIMELINE");
+      const timing = attrs.timing || "linear";
+      if (!/^(linear|ease|ease-in|ease-out|ease-in-out)$/.test(timing)) throw new XOXEError("Invalid timeline timing.", "XOXE_INVALID_TIMELINE");
+      const frames = [];
+      for (const frame of timeline[2].matchAll(/<keyframe\\b([^>]*)\\/\\s*>/gi)) {
+        const frameAttrs = attributes(frame[1]);
+        if (!/^(?:0|100|(?:\\d{1,2})(?:\\.\\d+)?)%$/.test(frameAttrs.at || "")) throw new XOXEError("Keyframe at must be a percentage from 0% to 100%.", "XOXE_INVALID_KEYFRAME");
+        const percent = Number.parseFloat(frameAttrs.at);
+        if (percent < 0 || percent > 100 || frames.some(item => item.percent === percent)) throw new XOXEError("Duplicate or invalid keyframe position.", "XOXE_INVALID_KEYFRAME");
+        const declarations = Object.fromEntries(Object.entries(frameAttrs).filter(([key]) => key !== "at"));
+        const css = styleFor(declarations, fontAliases);
+        if (!css) throw new XOXEError("Keyframe needs at least one style.", "XOXE_INVALID_KEYFRAME");
+        frames.push({ percent, css });
+      }
+      if (frames.length < 2) throw new XOXEError("Timeline needs at least two keyframes.", "XOXE_INVALID_TIMELINE");
+      frames.sort((a,b) => a.percent-b.percent);
+      timelines.push({ name: attrs.name, duration, iterations, timing, frames });
+    }
+    for (const f of block.matchAll(/<function\\b([^>]*)>([\\s\\S]*?)<\\/function\\s*>/gi)) {
       const attrs = attributes(f[1]);
       if (!attrs.name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(attrs.name)) throw new XOXEError("Function needs a valid name.", "XOXE_INVALID_FUNCTION");
       if (functionNames.has(attrs.name)) throw new XOXEError("Duplicate function: " + attrs.name, "XOXE_DUPLICATE_FUNCTION");
@@ -323,42 +396,69 @@ export function compileXOXE(source, options = {}) {
       }
       functions.push({ name: attrs.name, parameters, body: f[2].trim() });
     }
-    for (const input of block.matchAll(/<input\b([^>]*)\/\s*>/gi)) {
+    for (const input of block.matchAll(/<input\\b([^>]*)\\/\\s*>/gi)) {
       const attrs = attributes(input[1]);
       if (!attrs.name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(attrs.name)) throw new XOXEError("Input needs a valid name.", "XOXE_INVALID_INPUT");
       if (inputNames.has(attrs.name)) throw new XOXEError("Duplicate input: " + attrs.name, "XOXE_DUPLICATE_INPUT");
       inputNames.add(attrs.name);
       const type = attrs.type || "text";
       if (!["text", "number", "boolean"].includes(type)) throw new XOXEError("Unsupported input type: " + type, "XOXE_INVALID_INPUT");
-      let value = attrs.value ?? (type === "boolean" ? false : type === "number" ? 0 : "");
-      if (type === "number" && (!Number.isFinite(Number(value)))) throw new XOXEError("Number input needs a finite numeric value.", "XOXE_INVALID_INPUT");
-      if (type === "number") value = Number(value);
+      let initial = attrs.value ?? (type === "boolean" ? false : type === "number" ? 0 : "");
+      if (type === "number" && !Number.isFinite(Number(initial))) throw new XOXEError("Number input needs a finite numeric value.", "XOXE_INVALID_INPUT");
+      if (type === "number") initial = Number(initial);
       if (type === "boolean") {
-        if (typeof value === "string" && /^(true|false)$/i.test(value)) value = value.toLowerCase() === "true";
-        else if (typeof value !== "boolean") throw new XOXEError("Boolean input must be true or false.", "XOXE_INVALID_INPUT");
+        if (typeof initial === "string" && /^(true|false)$/i.test(initial)) initial = initial.toLowerCase() === "true";
+        else if (typeof initial !== "boolean") throw new XOXEError("Boolean input must be true or false.", "XOXE_INVALID_INPUT");
       }
+      const value = Object.hasOwn(values, attrs.name) ? values[attrs.name] : initial;
+      if (type === "number" && !Number.isFinite(Number(value))) throw new XOXEError("Invalid runtime number value.", "XOXE_INVALID_INPUT");
+      if (type === "boolean" && typeof value !== "boolean") throw new XOXEError("Invalid runtime boolean value.", "XOXE_INVALID_INPUT");
       inputs.push({ name: attrs.name, type, value });
     }
+    const inputMap = new Map(inputs.map(input => [input.name, input]));
     for (const node of parseTextNodes(block)) {
-      const values = { ...blockValues, ...node.values };
-      const css = styleFor(values, fontAliases);
-      const html = renderInline(node.inner ? node.value + node.inner : node.value, fontAliases);
-      const allCss = [css, values.align ? "text-align:" + values.align : "", values.direction ? "direction:" + values.direction : ""].filter(Boolean).join(";");
-      let outputHtml;
-      if (values.curve !== undefined) {
-        if (!/^-?\d+(?:\.\d+)?(?:px|%)$/.test(values.curve)) throw new XOXEError("Invalid curve amount.", "XOXE_INVALID_STYLE");
-        const amount = Math.max(-180, Math.min(180, Number.parseFloat(values.curve)));
-        const controlY = 100 - amount;
-        const id = "xoxe-curve-" + outputs.length;
-        const fontSize = values.size && safeLength(values.size) ? values.size : "24px";
-        outputHtml = '<svg class="xoxe-curved-text" viewBox="0 0 420 140" role="img" aria-label="' + escapeHtml(node.value) + '" style="width:100%;height:auto;overflow:visible"><defs><path id="' + id + '" d="M 10 105 Q 210 ' + controlY + ' 410 105"/></defs><text style="' + escapeHtml([allCss, "font-size:" + fontSize, "fill:" + (values.color || "#111111")].filter(Boolean).join(";")) + '"><textPath href="#' + id + '" startOffset="50%" text-anchor="middle">' + html + '</textPath></text></svg>';
-      } else {
-        outputHtml = '<span class="xoxe-text"' + (allCss ? ' style="' + escapeHtml(allCss) + '"' : "") + ">" + html + "</span>";
+      const nodeValues = { ...blockValues, ...node.values };
+      let value = node.value;
+      if (value.startsWith("$")) {
+        const key = value.slice(1);
+        if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || !inputMap.has(key)) throw new XOXEError("Text binding must reference a declared input.", "XOXE_UNKNOWN_VARIABLE");
+        value = String(Object.hasOwn(values, key) ? values[key] : inputMap.get(key).value);
       }
-      outputs.push({ html: outputHtml, value: node.value, style: allCss });
+      const css = styleFor(nodeValues, fontAliases);
+      const html = renderInline(value, node.inner, fontAliases, "xoxe-" + outputs.length);
+      const animation = nodeValues.animation;
+      let animationCss = "";
+      if (animation !== undefined) {
+        const timeline = timelines.find(item => item.name === animation);
+        if (!timeline) throw new XOXEError("Unknown timeline: " + animation, "XOXE_TIMELINE_NOT_FOUND");
+        animationCss = "animation:xoxe-" + animation + " " + timeline.duration + " " + timeline.timing + " " + timeline.iterations;
+      }
+      const allCss = [css, animationCss].filter(Boolean).join(";");
+      let outputHtml;
+      if (nodeValues.curve !== undefined || nodeValues.path !== undefined) {
+        const d = nodeValues.path || ("M 10 105 Q 210 " + (100 - Math.max(-180, Math.min(180, Number.parseFloat(nodeValues.curve))) ) + " 410 105");
+        outputHtml = curvedSvg(html, [allCss, "font-size:" + (nodeValues.size || "24px"), "fill:" + (nodeValues.color || "#111111")].filter(Boolean).join(";"), d, "xoxe-curve-" + outputs.length);
+      } else {
+        const binding = nodeValues.bind;
+        const bindingAttr = binding ? ' data-xoxe-bind="' + escapeHtml(binding) + '"' : "";
+        if (binding && !inputMap.has(binding)) throw new XOXEError("Unknown text binding: " + binding, "XOXE_UNKNOWN_VARIABLE");
+        outputHtml = '<span class="xoxe-text"' + bindingAttr + (allCss ? ' style="' + escapeHtml(allCss) + '"' : "") + ">" + html + "</span>";
+      }
+      outputs.push({ html: outputHtml, value, style: allCss });
     }
   }
-  return { section, html: outputs.map(o => o.html).join("\n"), outputs, inputs, functions };
+  const inputHtml = inputs.map(input => {
+    const label = input.name;
+    const type = input.type === "boolean" ? "checkbox" : input.type;
+    const common = ' data-xoxe-input="' + escapeHtml(input.name) + '" aria-label="' + escapeHtml(label) + '"';
+    if (input.type === "boolean") return '<label class="xoxe-control"><input type="checkbox"' + common + (input.value ? " checked" : "") + '>' + escapeHtml(label) + '</label>';
+    return '<label class="xoxe-control"><span>' + escapeHtml(label) + '</span><input type="' + type + '"' + common + ' value="' + escapeHtml(input.value) + '"></label>';
+  }).join("\\n");
+  const animationCss = timelines.map(timeline => "@keyframes xoxe-" + timeline.name + "{" +
+    timeline.frames.map(frame => frame.percent + "%{" + frame.css + "}").join("") + "}").join("\\n");
+  const html = [animationCss ? "<style>" + animationCss + "</style>" : "", inputHtml, outputs.map(o => o.html).join("\\n")].filter(Boolean).join("\\n");
+  const browserScript = `(()=>{const root=document;root.addEventListener("input",e=>{const el=e.target;if(!el||!el.hasAttribute("data-xoxe-input"))return;const name=el.getAttribute("data-xoxe-input");const value=el.type==="checkbox"?el.checked:el.type==="number"?Number(el.value):el.value;root.querySelectorAll("[data-xoxe-bind]").forEach(node=>{if(node.getAttribute("data-xoxe-bind")===name)node.textContent=String(value)});root.dispatchEvent(new CustomEvent("xoxe:change",{detail:{name,value}}))})})();`;
+  return { section, html, outputs, inputs, functions, timelines, animations: timelines, animationCss, browserScript };
 }
 
 export function renderXOXEText(source, options = {}) {
@@ -366,37 +466,43 @@ export function renderXOXEText(source, options = {}) {
 }
 
 export function runXOXE(source, options = {}) {
-  const compiled = compileXOXE(source, options);
+  let compiled = compileXOXE(source, options);
   const state = Object.create(null);
   for (const input of compiled.inputs) state[input.name] = input.value;
   const functionMap = new Map(compiled.functions.map(fn => [fn.name, fn]));
+  const render = () => {
+    compiled = compileXOXE(source, { ...options, values: state });
+    return compiled;
+  };
   const call = (name, args = {}) => {
     const fn = functionMap.get(name);
     if (!fn) throw new XOXEError("Unknown XOXE function: " + name, "XOXE_FUNCTION_NOT_FOUND");
     if (!args || typeof args !== "object" || Array.isArray(args)) throw new XOXEError("Function arguments must be an object.", "XOXE_INVALID_ARGUMENTS");
-    for (const key of Object.keys(args)) {
-      if (!fn.parameters.includes(key)) throw new XOXEError("Unexpected function argument: " + key, "XOXE_INVALID_ARGUMENTS");
-    }
+    for (const key of Object.keys(args)) if (!fn.parameters.includes(key)) throw new XOXEError("Unexpected function argument: " + key, "XOXE_INVALID_ARGUMENTS");
     const scope = Object.assign(Object.create(null), state, args);
-    for (const raw of fn.body.split(/\r?\n/)) {
+    for (const raw of fn.body.split(/\\r?\\n/)) {
       const line = raw.trim();
       if (!line || line.startsWith("#")) continue;
-      const set = line.match(/^set\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/);
-      const update = line.match(/^update\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/);
+      const set = line.match(/^set\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.+)$/);
+      const update = line.match(/^update\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.+)$/);
       if (set || update) {
         const match = set || update;
         const key = match[1], rawValue = match[2].trim();
-        if (rawValue.startsWith("$") && !Object.hasOwn(scope, rawValue.slice(1))) {
-          throw new XOXEError("Unknown variable: " + rawValue.slice(1), "XOXE_UNKNOWN_VARIABLE");
-        }
+        if (rawValue.startsWith("$") && !Object.hasOwn(scope, rawValue.slice(1))) throw new XOXEError("Unknown variable: " + rawValue.slice(1), "XOXE_UNKNOWN_VARIABLE");
         const value = rawValue.startsWith("$") ? scope[rawValue.slice(1)] : rawValue.replace(/^["']|["']$/g, "");
-        state[key] = value;
-        scope[key] = value;
-      } else {
-        throw new XOXEError("Unsupported function statement: " + line, "XOXE_UNSUPPORTED_STATEMENT");
-      }
+        state[key] = value; scope[key] = value;
+      } else throw new XOXEError("Unsupported function statement: " + line, "XOXE_UNSUPPORTED_STATEMENT");
     }
+    render();
     return { ...state };
   };
-  return { ...compiled, state: { ...state }, call };
+  const runtime = {
+    ...compiled,
+    state: { ...state },
+    call,
+    render: () => render()
+  };
+  Object.defineProperty(runtime, "html", { enumerable: true, get: () => render().html });
+  Object.defineProperty(runtime, "inputs", { enumerable: true, get: () => render().inputs });
+  return runtime;
 }
