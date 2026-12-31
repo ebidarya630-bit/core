@@ -29,7 +29,7 @@ export async function main(args = process.argv.slice(2)) {
     return 0;
   }
   if (command === "--version") {
-    process.stdout.write("1.0.0\n");
+    process.stdout.write("0.1.0\n");
     return 0;
   }
   try {
