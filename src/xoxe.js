@@ -286,11 +286,11 @@ function curvedSvg(content, css, pathData, id) {
 
 function renderInline(baseText, inner, fontAliases, pathPrefix = "xoxe-inline") {
   const source = String(baseText);
-  const declarations = [...String(inner || "").matchAll(/<(word|char)\\b([^>]*)\\/\\s*>/gi)]
+  const declarations = [...String(inner || "").matchAll(/<(word|char)\b([^>]*)\/\s*>/gi)]
     .map((match, index) => ({ tag: match[1].toLowerCase(), attrs: attributes(match[2]), index }));
   const words = declarations.filter(item => item.tag === "word");
   const chars = declarations.filter(item => item.tag === "char");
-  const isWordChar = char => Boolean(char && /[\\p{L}\\p{N}_]/u.test(char));
+  const isWordChar = char => Boolean(char && /[\p{L}\p{N}_]/u.test(char));
   const renderWords = raw => {
     let output = "", cursor = 0;
     for (const item of words) {
@@ -317,7 +317,7 @@ function renderInline(baseText, inner, fontAliases, pathPrefix = "xoxe-inline") 
   for (const item of chars) {
     const attrs = item.attrs;
     if (attrs.start !== undefined || attrs.end !== undefined) {
-      if (!/^(?:0|[1-9]\\d*)$/.test(attrs.start || "") || !/^(?:0|[1-9]\\d*)$/.test(attrs.end || "")) {
+      if (!/^(?:0|[1-9]\d*)$/.test(attrs.start || "") || !/^(?:0|[1-9]\d*)$/.test(attrs.end || "")) {
         throw new XOXEError("Character ranges need non-negative integer start and end.", "XOXE_INVALID_RANGE");
       }
       const start = Number(attrs.start), end = Number(attrs.end);
@@ -368,21 +368,21 @@ export function compileXOXE(source, options = {}) {
   const inputNames = new Set(), functionNames = new Set(), timelineNames = new Set();
   for (const block of blocks) {
     const blockValues = assignments(block);
-    for (const timeline of block.matchAll(/<timeline\\b([^>]*)>([\\s\\S]*?)<\\/timeline\\s*>/gi)) {
+    for (const timeline of block.matchAll(/<timeline\b([^>]*)>([\s\S]*?)<\/timeline\s*>/gi)) {
       const attrs = attributes(timeline[1]);
       if (!attrs.name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(attrs.name)) throw new XOXEError("Timeline needs a valid name.", "XOXE_INVALID_TIMELINE");
       if (timelineNames.has(attrs.name)) throw new XOXEError("Duplicate timeline: " + attrs.name, "XOXE_DUPLICATE_TIMELINE");
       timelineNames.add(attrs.name);
       const duration = attrs.duration || "1s";
-      if (!/^(?:\\d+(?:\\.\\d+)?)(?:ms|s)$/.test(duration) || Number.parseFloat(duration) <= 0) throw new XOXEError("Invalid timeline duration.", "XOXE_INVALID_TIMELINE");
+      if (!/^(?:\d+(?:\.\d+)?)(?:ms|s)$/.test(duration) || Number.parseFloat(duration) <= 0) throw new XOXEError("Invalid timeline duration.", "XOXE_INVALID_TIMELINE");
       const iterations = attrs.iterations || "1";
-      if (!(iterations === "infinite" || /^(?:[1-9]\\d*)$/.test(iterations))) throw new XOXEError("Invalid timeline iterations.", "XOXE_INVALID_TIMELINE");
+      if (!(iterations === "infinite" || /^(?:[1-9]\d*)$/.test(iterations))) throw new XOXEError("Invalid timeline iterations.", "XOXE_INVALID_TIMELINE");
       const timing = attrs.timing || "linear";
       if (!/^(linear|ease|ease-in|ease-out|ease-in-out)$/.test(timing)) throw new XOXEError("Invalid timeline timing.", "XOXE_INVALID_TIMELINE");
       const frames = [];
-      for (const frame of timeline[2].matchAll(/<keyframe\\b([^>]*)\\/\\s*>/gi)) {
+      for (const frame of timeline[2].matchAll(/<keyframe\b([^>]*)\/\s*>/gi)) {
         const frameAttrs = attributes(frame[1]);
-        if (!/^(?:0|100|(?:\\d{1,2})(?:\\.\\d+)?)%$/.test(frameAttrs.at || "")) throw new XOXEError("Keyframe at must be a percentage from 0% to 100%.", "XOXE_INVALID_KEYFRAME");
+        if (!/^(?:0|100|(?:\d{1,2})(?:\.\d+)?)%$/.test(frameAttrs.at || "")) throw new XOXEError("Keyframe at must be a percentage from 0% to 100%.", "XOXE_INVALID_KEYFRAME");
         const percent = Number.parseFloat(frameAttrs.at);
         if (percent < 0 || percent > 100 || frames.some(item => item.percent === percent)) throw new XOXEError("Duplicate or invalid keyframe position.", "XOXE_INVALID_KEYFRAME");
         const declarations = Object.fromEntries(Object.entries(frameAttrs).filter(([key]) => key !== "at"));
@@ -394,7 +394,7 @@ export function compileXOXE(source, options = {}) {
       frames.sort((a,b) => a.percent-b.percent);
       timelines.push({ name: attrs.name, duration, iterations, timing, frames });
     }
-    for (const f of block.matchAll(/<function\\b([^>]*)>([\\s\\S]*?)<\\/function\\s*>/gi)) {
+    for (const f of block.matchAll(/<function\b([^>]*)>([\s\S]*?)<\/function\s*>/gi)) {
       const attrs = attributes(f[1]);
       if (!attrs.name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(attrs.name)) throw new XOXEError("Function needs a valid name.", "XOXE_INVALID_FUNCTION");
       if (functionNames.has(attrs.name)) throw new XOXEError("Duplicate function: " + attrs.name, "XOXE_DUPLICATE_FUNCTION");
@@ -405,7 +405,7 @@ export function compileXOXE(source, options = {}) {
       }
       functions.push({ name: attrs.name, parameters, body: f[2].trim() });
     }
-    for (const input of block.matchAll(/<input\\b([^>]*)\\/\\s*>/gi)) {
+    for (const input of block.matchAll(/<input\b([^>]*)\/\s*>/gi)) {
       const attrs = attributes(input[1]);
       if (!attrs.name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(attrs.name)) throw new XOXEError("Input needs a valid name.", "XOXE_INVALID_INPUT");
       if (inputNames.has(attrs.name)) throw new XOXEError("Duplicate input: " + attrs.name, "XOXE_DUPLICATE_INPUT");
@@ -462,10 +462,10 @@ export function compileXOXE(source, options = {}) {
     const common = ' data-xoxe-input="' + escapeHtml(input.name) + '" aria-label="' + escapeHtml(label) + '"';
     if (input.type === "boolean") return '<label class="xoxe-control"><input type="checkbox"' + common + (input.value ? " checked" : "") + '>' + escapeHtml(label) + '</label>';
     return '<label class="xoxe-control"><span>' + escapeHtml(label) + '</span><input type="' + type + '"' + common + ' value="' + escapeHtml(input.value) + '"></label>';
-  }).join("\\n");
+  }).join("\n");
   const animationCss = timelines.map(timeline => "@keyframes xoxe-" + timeline.name + "{" +
-    timeline.frames.map(frame => frame.percent + "%{" + frame.css + "}").join("") + "}").join("\\n");
-  const html = [animationCss ? "<style>" + animationCss + "</style>" : "", inputHtml, outputs.map(o => o.html).join("\\n")].filter(Boolean).join("\\n");
+    timeline.frames.map(frame => frame.percent + "%{" + frame.css + "}").join("") + "}").join("\n");
+  const html = [animationCss ? "<style>" + animationCss + "</style>" : "", inputHtml, outputs.map(o => o.html).join("\n")].filter(Boolean).join("\n");
   const browserScript = `(()=>{const root=document;root.addEventListener("input",e=>{const el=e.target;if(!el||!el.hasAttribute("data-xoxe-input"))return;const name=el.getAttribute("data-xoxe-input");const value=el.type==="checkbox"?el.checked:el.type==="number"?Number(el.value):el.value;root.querySelectorAll("[data-xoxe-bind]").forEach(node=>{if(node.getAttribute("data-xoxe-bind")===name)node.textContent=String(value)});root.dispatchEvent(new CustomEvent("xoxe:change",{detail:{name,value}}))})})();`;
   return { section, html, outputs, inputs, functions, timelines, animations: timelines, animationCss, browserScript };
 }
@@ -489,11 +489,11 @@ export function runXOXE(source, options = {}) {
     if (!args || typeof args !== "object" || Array.isArray(args)) throw new XOXEError("Function arguments must be an object.", "XOXE_INVALID_ARGUMENTS");
     for (const key of Object.keys(args)) if (!fn.parameters.includes(key)) throw new XOXEError("Unexpected function argument: " + key, "XOXE_INVALID_ARGUMENTS");
     const scope = Object.assign(Object.create(null), state, args);
-    for (const raw of fn.body.split(/\\r?\\n/)) {
+    for (const raw of fn.body.split(/\r?\n/)) {
       const line = raw.trim();
       if (!line || line.startsWith("#")) continue;
-      const set = line.match(/^set\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.+)$/);
-      const update = line.match(/^update\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.+)$/);
+      const set = line.match(/^set\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/);
+      const update = line.match(/^update\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/);
       if (set || update) {
         const match = set || update;
         const key = match[1], rawValue = match[2].trim();
