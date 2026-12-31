@@ -7,7 +7,7 @@ CXP is AXT's advanced text-file system. It is designed for creating, organizing,
 - CXP is the integrated advanced text subsystem inside AXT CORE.
 - COXTEX defines how CXP text entries are stored and named. Each entry is physically stored as txt.xtcr; its public name is declared inside the file.
 - XOXE CXP is the advanced text programming and rendering engine. It provides typography, text shaping, style trees, animation, local fonts, input bindings, safe functions, and HTML/SVG output.
-- CORE is the unified source-language kernel and advanced text system. Its main file does not import or enable XOXE CXP. The host/runtime connects CORE import declarations to CXP when needed.
+- CORE is the unified source-language kernel and advanced text system. COXTEX and XOXE are built into CORE. XOXE blocks are written directly inside the single `<core>` root, and `section = cxp` identifies the CXP-owned block.
 
 ## Repositories
 
