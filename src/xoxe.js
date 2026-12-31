@@ -46,11 +46,11 @@ function attributes(source) {
   return out;
 }
 function safeLength(value, allowUnitless = false) {
-  return /^(?:0|(?:\d+(?:\.\d+)?)(?:px|pt|em|rem|%|vw|vh|ch|ex))$/i.test(value) ||
+  return /^(?:-?0|(?:-?\d+(?:\.\d+)?)(?:px|pt|em|rem|%|vw|vh|ch|ex))$/i.test(value) ||
     (allowUnitless && /^-?\d+(?:\.\d+)?$/.test(value));
 }
 function safeColor(value) {
-  return /^(?:#[0-9a-f]{3,8}|[a-z]{1,24}|rgba?\(\s*[\d.%\s,]+\)|hsla?\(\s*[\d.%\s,deg]+\))$/i.test(value);
+  return /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]{1,24}|rgba?\(\s*[\d.%\s,]+\)|hsla?\(\s*[\d.%\s,deg]+\))$/i.test(value);
 }
 function safeCssAtom(value) {
   return !/[;{}<>]|url\s*\(|expression\s*\(/i.test(value);
@@ -80,7 +80,7 @@ function styleFor(values, fontAliases = new Set()) {
     if (key === "font") {
       if (!/^[\w ,'-]+$/.test(value)) throw new XOXEError("Invalid font family.", "XOXE_INVALID_STYLE");
       value = fontAliases.has(value) ? '"' + value + '"' : value.split(",").map(v => '"' + v.trim().replace(/["']/g, "") + '"').join(",");
-    } else if (key === "size" || key.endsWith("spacing") || key.startsWith("margin") || key.startsWith("padding") ||
+    } else if (key === "size" || key === "line-height" || key.endsWith("spacing") || key.startsWith("margin") || key.startsWith("padding") ||
                ["border-radius", "border-width", "outline-width"].includes(key)) {
       if (!safeLength(value, key === "line-height" || key === "word-spacing")) throw new XOXEError("Invalid length for " + key, "XOXE_INVALID_STYLE");
     } else if (key === "weight") {
@@ -148,6 +148,12 @@ function styleFor(values, fontAliases = new Set()) {
     }
   }
 
+  if (values["background-image"] !== undefined &&
+      values["background-image"] !== "none" &&
+      !/^(?:linear|radial|conic)(?:-gradient)?\(/i.test(values["background-image"])) {
+    throw new XOXEError("background-image currently accepts only CSS gradients or none.", "XOXE_INVALID_STYLE");
+  }
+
   const transform = [];
   if (values.rotate !== undefined) {
     if (!/^-?\d+(?:\.\d+)?(?:deg|rad|turn)$/.test(values.rotate)) throw new XOXEError("Invalid rotation.", "XOXE_INVALID_STYLE");
@@ -170,8 +176,12 @@ function styleFor(values, fontAliases = new Set()) {
     transform.unshift("perspective(" + values.perspective + ")");
   }
   if (transform.length) {
+    const origin = values.origin || "center";
+    if (!/^(?:center|top|bottom|left|right|top left|top right|bottom left|bottom right|left top|left bottom|right top|right bottom|(?:-?\d+(?:\.\d+)?(?:px|%|em|rem)(?:\s+|$)){1,2})$/i.test(origin)) {
+      throw new XOXEError("Invalid transform origin.", "XOXE_INVALID_STYLE");
+    }
     add("display", "inline-block"); add("transform", transform.join(" "));
-    add("transform-origin", values.origin || "center");
+    add("transform-origin", origin);
   }
   if (values.depth !== undefined) {
     if (!safeLength(values.depth)) throw new XOXEError("Invalid depth.", "XOXE_INVALID_STYLE");
@@ -273,7 +283,8 @@ function parseTextNodes(block) {
     const body = m[2];
     const values = assignments(body);
     const valueMatch = body.match(/^\s*value\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\r\n]+))\s*(?:\r?\n|$)/i);
-    const value = valueMatch ? (valueMatch[1] ?? valueMatch[2] ?? valueMatch[3]).trim() : "";
+    if (!valueMatch) throw new XOXEError("<text> requires a value declaration.", "XOXE_VALUE_REQUIRED");
+    const value = (valueMatch[1] ?? valueMatch[2] ?? valueMatch[3]).trim();
     const inner = body.split(/\r?\n/).filter(line => /^\s*<(?:word|char)\b/i.test(line)).join("\n");
     nodes.push({ values: { ...attributes(m[1]), ...values }, value, inner });
   }
@@ -287,19 +298,36 @@ export function compileXOXE(source, options = {}) {
   const outputs = [];
   const inputs = [];
   const functions = [];
+  const inputNames = new Set();
+  const functionNames = new Set();
   for (const block of blocks) {
     const blockValues = assignments(block);
     for (const f of block.matchAll(/<function\b([^>]*)>([\s\S]*?)<\/function\s*>/gi)) {
       const attrs = attributes(f[1]);
       if (!attrs.name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(attrs.name)) throw new XOXEError("Function needs a valid name.", "XOXE_INVALID_FUNCTION");
-      functions.push({ name: attrs.name, parameters: (attrs.params || "").split(",").map(v => v.trim()).filter(Boolean), body: f[2].trim() });
+      if (functionNames.has(attrs.name)) throw new XOXEError("Duplicate function: " + attrs.name, "XOXE_DUPLICATE_FUNCTION");
+      functionNames.add(attrs.name);
+      const parameters = (attrs.params || "").split(",").map(v => v.trim()).filter(Boolean);
+      if (parameters.some(v => !/^[A-Za-z_][A-Za-z0-9_]*$/.test(v)) || new Set(parameters).size !== parameters.length) {
+        throw new XOXEError("Invalid or duplicate function parameter.", "XOXE_INVALID_FUNCTION");
+      }
+      functions.push({ name: attrs.name, parameters, body: f[2].trim() });
     }
     for (const input of block.matchAll(/<input\b([^>]*)\/\s*>/gi)) {
       const attrs = attributes(input[1]);
       if (!attrs.name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(attrs.name)) throw new XOXEError("Input needs a valid name.", "XOXE_INVALID_INPUT");
+      if (inputNames.has(attrs.name)) throw new XOXEError("Duplicate input: " + attrs.name, "XOXE_DUPLICATE_INPUT");
+      inputNames.add(attrs.name);
       const type = attrs.type || "text";
       if (!["text", "number", "boolean"].includes(type)) throw new XOXEError("Unsupported input type: " + type, "XOXE_INVALID_INPUT");
-      inputs.push({ name: attrs.name, type, value: attrs.value ?? (type === "boolean" ? false : type === "number" ? 0 : "") });
+      let value = attrs.value ?? (type === "boolean" ? false : type === "number" ? 0 : "");
+      if (type === "number" && (!Number.isFinite(Number(value)))) throw new XOXEError("Number input needs a finite numeric value.", "XOXE_INVALID_INPUT");
+      if (type === "number") value = Number(value);
+      if (type === "boolean") {
+        if (typeof value === "string" && /^(true|false)$/i.test(value)) value = value.toLowerCase() === "true";
+        else if (typeof value !== "boolean") throw new XOXEError("Boolean input must be true or false.", "XOXE_INVALID_INPUT");
+      }
+      inputs.push({ name: attrs.name, type, value });
     }
     for (const node of parseTextNodes(block)) {
       const values = { ...blockValues, ...node.values };
@@ -329,13 +357,17 @@ export function renderXOXEText(source, options = {}) {
 
 export function runXOXE(source, options = {}) {
   const compiled = compileXOXE(source, options);
-  const state = {};
+  const state = Object.create(null);
   for (const input of compiled.inputs) state[input.name] = input.value;
   const functionMap = new Map(compiled.functions.map(fn => [fn.name, fn]));
   const call = (name, args = {}) => {
     const fn = functionMap.get(name);
     if (!fn) throw new XOXEError("Unknown XOXE function: " + name, "XOXE_FUNCTION_NOT_FOUND");
-    const scope = { ...state, ...args };
+    if (!args || typeof args !== "object" || Array.isArray(args)) throw new XOXEError("Function arguments must be an object.", "XOXE_INVALID_ARGUMENTS");
+    for (const key of Object.keys(args)) {
+      if (!fn.parameters.includes(key)) throw new XOXEError("Unexpected function argument: " + key, "XOXE_INVALID_ARGUMENTS");
+    }
+    const scope = Object.assign(Object.create(null), state, args);
     for (const raw of fn.body.split(/\r?\n/)) {
       const line = raw.trim();
       if (!line || line.startsWith("#")) continue;
@@ -344,6 +376,9 @@ export function runXOXE(source, options = {}) {
       if (set || update) {
         const match = set || update;
         const key = match[1], rawValue = match[2].trim();
+        if (rawValue.startsWith("$") && !Object.hasOwn(scope, rawValue.slice(1))) {
+          throw new XOXEError("Unknown variable: " + rawValue.slice(1), "XOXE_UNKNOWN_VARIABLE");
+        }
         const value = rawValue.startsWith("$") ? scope[rawValue.slice(1)] : rawValue.replace(/^["']|["']$/g, "");
         state[key] = value;
         scope[key] = value;
