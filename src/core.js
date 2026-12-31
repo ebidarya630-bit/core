@@ -63,7 +63,7 @@ export async function loadCore(source, options = {}) {
   if (extensions.xoxeCxp) {
     const fontAliases = xoxe.fonts.map(font => font.alias);
     for (const [name, text] of Object.entries(imports)) {
-      rendered[name] = renderXOXEText(text, { fontAliases });
+      rendered[name] = renderXOXEText(text, { fontAliases, section: "cxp" });
     }
   }
 
