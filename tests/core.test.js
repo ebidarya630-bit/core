@@ -208,7 +208,7 @@ test("rejects font files larger than the documented 10 MiB limit", async () => {
 
 // Implemented CXP capabilities and explicit exclusions.
 test("compiles named animation timelines and applies them to text", () => {
-  const source = block('<timeline name="fade" duration="1.5s" timing="ease-in-out" iterations="2">\\n<keyframe at="0%" opacity="0" />\\n<keyframe at="100%" opacity="1" />\\n</timeline>\\n<text animation="fade">\\nvalue = "Animated"\\n</text>');
+  const source = block('<timeline name="fade" duration="1.5s" timing="ease-in-out" iterations="2">\n<keyframe at="0%" opacity="0" />\n<keyframe at="100%" opacity="1" />\n</timeline>\n<text animation="fade">\nvalue = "Animated"\n</text>');
   const result = compileXOXE(source);
   assert.equal(result.timelines.length, 1);
   assert.match(result.animationCss, /@keyframes xoxe-fade/);
@@ -217,27 +217,27 @@ test("compiles named animation timelines and applies them to text", () => {
 });
 
 test("supports validated custom multi-segment SVG paths", () => {
-  const source = block('<text>\\nvalue = "Path"\\npath = "M 0 0 L 50 50 C 60 60 80 80 100 0"\\n</text>');
+  const source = block('<text>\nvalue = "Path"\npath = "M 0 0 L 50 50 C 60 60 80 80 100 0"\n</text>');
   const html = compileXOXE(source).html;
   assert.match(html, /<textPath/);
   assert.match(html, /C 60 60 80 80/);
-  assert.throws(() => compileXOXE(block('<text>\\nvalue = "Bad"\\npath = "M 0 0; fill:red"\\n</text>')), { code: "XOXE_INVALID_PATH" });
+  assert.throws(() => compileXOXE(block('<text>\nvalue = "Bad"\npath = "M 0 0; fill:red"\n</text>')), { code: "XOXE_INVALID_PATH" });
 });
 
 test("character start/end ranges style the selected source range", () => {
-  const html = compileXOXE(block('<text>\\nvalue = "ABCDE"\\n<char start="1" end="4" color="red" />\\n</text>')).html;
+  const html = compileXOXE(block('<text>\nvalue = "ABCDE"\n<char start="1" end="4" color="red" />\n</text>')).html;
   assert.ok(html.includes('A<span style="color:red">BCD</span>E'));
-  assert.throws(() => compileXOXE(block('<text>\\nvalue = "ABC"\\n<char start="2" end="9" color="red" />\\n</text>')), { code: "XOXE_INVALID_RANGE" });
+  assert.throws(() => compileXOXE(block('<text>\nvalue = "ABC"\n<char start="2" end="9" color="red" />\n</text>')), { code: "XOXE_INVALID_RANGE" });
 });
 
 test("word declarations style every matching whole-word occurrence", () => {
-  const html = compileXOXE(block('<text>\\nvalue = "AXT makes AXT, not AXThing"\\n<word value="AXT" color="red" />\\n</text>')).html;
+  const html = compileXOXE(block('<text>\nvalue = "AXT makes AXT, not AXThing"\n<word value="AXT" color="red" />\n</text>')).html;
   assert.equal(html.split('style="color:red"').length - 1, 2);
   assert.match(html, /AXThing/);
 });
 
 test("input declarations generate safe browser controls and a binding script", () => {
-  const result = compileXOXE(block('<input name="headline" type="text" value="AXT" />\\n<input name="enabled" type="boolean" value="true" />\\n<text bind="headline">\\nvalue = "AXT"\\n</text>'));
+  const result = compileXOXE(block('<input name="headline" type="text" value="AXT" />\n<input name="enabled" type="boolean" value="true" />\n<text bind="headline">\nvalue = "AXT"\n</text>'));
   assert.match(result.html, /<input type="text"/);
   assert.match(result.html, /type="checkbox"/);
   assert.match(result.html, /data-xoxe-bind="headline"/);
@@ -246,7 +246,7 @@ test("input declarations generate safe browser controls and a binding script", (
 });
 
 test("state updates re-render bound text and expose updated state", () => {
-  const runtime = runXOXE(block('<input name="headline" type="text" value="AXT" />\\n<text bind="headline">\\nvalue = "$headline"\\n</text>\\n<function name="change" params="next">\\nset headline = $next\\n</function>'));
+  const runtime = runXOXE(block('<input name="headline" type="text" value="AXT" />\n<text bind="headline">\nvalue = "$headline"\n</text>\n<function name="change" params="next">\nset headline = $next\n</function>'));
   assert.ok(runtime.html.includes('>AXT</span>'));
   const state = runtime.call("change", { next: "CORE" });
   assert.equal(state.headline, "CORE");
@@ -257,13 +257,13 @@ test("state updates re-render bound text and expose updated state", () => {
 
 test("CXP does not support general conditionals, loops or arbitrary JavaScript", () => {
   for (const statement of ["if true", "for item in items", "while true", "return 1", "console.log(1)"]) {
-    const runtime = runXOXE(block('<function name="probe">\\n' + statement + '\\n</function>'));
+    const runtime = runXOXE(block('<function name="probe">\n' + statement + '\n</function>'));
     assert.throws(() => runtime.call("probe"), { code: "XOXE_UNSUPPORTED_STATEMENT" }, statement);
   }
 });
 
 test("3D styling remains CSS-based and does not create mesh geometry", () => {
-  const html = compileXOXE(block('<text>\\nvalue = "Tilt"\\nrotatex = 25deg\\nrotatey = 15deg\\nperspective = 600px\\ndepth = 8px\\n</text>')).html;
+  const html = compileXOXE(block('<text>\nvalue = "Tilt"\nrotatex = 25deg\nrotatey = 15deg\nperspective = 600px\ndepth = 8px\n</text>')).html;
   assert.ok(html.includes('perspective(600px)'));
   assert.ok(html.includes('rotateX(25deg)'));
   assert.ok(html.includes('rotateY(15deg)'));
