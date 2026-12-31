@@ -209,7 +209,7 @@ test("rejects font files larger than the documented 10 MiB limit", async () => {
 // Experimental boundary probes: these tests document designed features that are
 // intentionally not part of the current XOXE CXP runtime.
 test("animation timeline syntax is not executed by the current compiler", () => {
-  const source = block('<text>\\nvalue = "Still"\\n</text>\\n<timeline>\\n<keyframe at="0s" opacity="0" />\\n<keyframe at="1s" opacity="1" />\\n</timeline>');
+  const source = block('<text>\nvalue = "Still"\n</text>\n<timeline>\n<keyframe at="0s" opacity="0" />\n<keyframe at="1s" opacity="1" />\n</timeline>');
   const result = compileXOXE(source);
   assert.match(result.html, /Still/);
   assert.doesNotMatch(result.html, /@keyframes|animation-duration|animation-name/);
@@ -217,7 +217,7 @@ test("animation timeline syntax is not executed by the current compiler", () => 
 });
 
 test("custom multi-segment SVG paths are not interpreted", () => {
-  const source = block('<text>\\nvalue = "Path"\\ncurve = 30px\\npath = "M 0 0 L 50 50 C 60 60 80 80 100 0"\\n</text>');
+  const source = block('<text>\nvalue = "Path"\ncurve = 30px\npath = "M 0 0 L 50 50 C 60 60 80 80 100 0"\n</text>');
   const html = compileXOXE(source).html;
   assert.match(html, /<textPath/);
   assert.match(html, /Q 210 70 410 105/);
@@ -225,26 +225,26 @@ test("custom multi-segment SVG paths are not interpreted", () => {
 });
 
 test("character range attributes do not select a range in the base text", () => {
-  const html = compileXOXE(block('<text>\\nvalue = "ABCDE"\\n<char value="BCD" start="1" end="3" color="red" />\\n</text>')).html;
+  const html = compileXOXE(block('<text>\nvalue = "ABCDE"\n<char value="BCD" start="1" end="3" color="red" />\n</text>')).html;
   assert.match(html, /ABCDE/);
-  assert.match(html, />BCD<\\/span>/);
+  assert.ok(html.includes('>BCD</span>'));
   assert.doesNotMatch(html, /data-start|data-end/);
 });
 
 test("word declarations do not replace matching words inside the base value", () => {
-  const html = compileXOXE(block('<text>\\nvalue = "AXT makes AXT"\\n<word value="AXT" color="red" />\\n</text>')).html;
+  const html = compileXOXE(block('<text>\nvalue = "AXT makes AXT"\n<word value="AXT" color="red" />\n</text>')).html;
   assert.match(html, /AXT makes AXT/);
-  assert.equal((html.match(/>AXT<\\/span>/g) || []).length, 1);
+  assert.equal(html.split('>AXT</span>').length - 1, 1);
 });
 
 test("input declarations do not create browser form controls", () => {
-  const result = compileXOXE(block('<input name="headline" type="text" value="AXT" />\\n<text>\\nvalue = "Static headline"\\n</text>'));
+  const result = compileXOXE(block('<input name="headline" type="text" value="AXT" />\n<text>\nvalue = "Static headline"\n</text>'));
   assert.equal(result.inputs.length, 1);
   assert.doesNotMatch(result.html, /<input|<form|name="headline"/);
 });
 
 test("state updates do not automatically re-render compiled text", () => {
-  const runtime = runXOXE(block('<input name="headline" type="text" value="AXT" />\\n<text>\\nvalue = "AXT"\\n</text>\\n<function name="change" params="next">\\nset headline = $next\\n</function>'));
+  const runtime = runXOXE(block('<input name="headline" type="text" value="AXT" />\n<text>\nvalue = "AXT"\n</text>\n<function name="change" params="next">\nset headline = $next\n</function>'));
   const originalHtml = runtime.html;
   const state = runtime.call("change", { next: "CORE" });
   assert.equal(state.headline, "CORE");
@@ -255,13 +255,13 @@ test("state updates do not automatically re-render compiled text", () => {
 
 test("general conditionals, loops and arbitrary JavaScript are rejected by the function runtime", () => {
   for (const statement of ["if true", "for item in items", "while true", "return 1", "console.log(1)"]) {
-    const runtime = runXOXE(block('<function name="probe">\\n' + statement + '\\n</function>'));
+    const runtime = runXOXE(block('<function name="probe">\n' + statement + '\n</function>'));
     assert.throws(() => runtime.call("probe"), { code: "XOXE_UNSUPPORTED_STATEMENT" }, statement);
   }
 });
 
 test("3D styling is CSS transform output, not generated 3D geometry", () => {
-  const html = compileXOXE(block('<text>\\nvalue = "Tilt"\\nrotatex = 25deg\\nrotatey = 15deg\\nperspective = 600px\\ndepth = 8px\\n</text>')).html;
+  const html = compileXOXE(block('<text>\nvalue = "Tilt"\nrotatex = 25deg\nrotatey = 15deg\nperspective = 600px\ndepth = 8px\n</text>')).html;
   assert.match(html, /perspective\\(600px\\)/);
   assert.match(html, /rotateX\\(25deg\\)/);
   assert.match(html, /rotateY\\(15deg\\)/);
