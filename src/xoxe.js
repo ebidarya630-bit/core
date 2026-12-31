@@ -258,8 +258,9 @@ export function renderXOXEText(source, options = {}) {
       const style = cssFor(word, fontAliases);
       if (!style) continue;
       const escapedWord = escapeHtml(word.value);
-      const escapedHtmlWord = escapedWord.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
-      const matcher = new RegExp("(^|[\\\\s])(" + escapedHtmlWord + ")(?=$|[\\\\s])", "g");
+      const escapedHtmlWord = escapedWord.replace(/[|\\\\{}()[\\]^$+*?.]/g, "\\\\      const escapedHtmlWord = escapedWord.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
+      const matcher = new RegExp("(^|[\\\\s])(" + escapedHtmlWord + ")(?=$|[\\\\s])", "g");");
+      const matcher = new RegExp("(^|\\\\s)(" + escapedHtmlWord + ")(?=$|\\\\s)", "g");
       html = html.replace(matcher, (_all, prefix, found) => prefix + '<span style="' + escapeHtml(style) + '">' + found + "</span>");
     }
     const align = assignments.align;
