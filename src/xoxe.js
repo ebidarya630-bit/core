@@ -165,10 +165,6 @@ function styleFor(values, fontAliases = new Set()) {
       transform.push("scale" + axis.toUpperCase() + "(" + values[key] + ")");
     }
   }
-  if (values.curve !== undefined) {
-    if (!/^-?\d+(?:\.\d+)?(?:px|%)$/.test(values.curve)) throw new XOXEError("Invalid curve amount.", "XOXE_INVALID_STYLE");
-    transform.push("skewY(" + values.curve + ")");
-  }
   if (transform.length) {
     add("display", "inline-block"); add("transform", transform.join(" "));
     add("transform-origin", values.origin || "center");
@@ -302,11 +298,19 @@ export function compileXOXE(source, options = {}) {
       const values = { ...blockValues, ...node.values };
       const css = styleFor(values, fontAliases);
       const html = renderInline(node.inner ? node.value + node.inner : node.value, fontAliases);
-      const wrapper = ['<span class="xoxe-text"'];
       const allCss = [css, values.align ? "text-align:" + values.align : "", values.direction ? "direction:" + values.direction : ""].filter(Boolean).join(";");
-      if (allCss) wrapper.push(' style="' + escapeHtml(allCss) + '"');
-      wrapper.push(">" + html + "</span>");
-      outputs.push({ html: wrapper.join(""), value: node.value, style: allCss });
+      let outputHtml;
+      if (values.curve !== undefined) {
+        if (!/^-?\d+(?:\.\d+)?(?:px|%)$/.test(values.curve)) throw new XOXEError("Invalid curve amount.", "XOXE_INVALID_STYLE");
+        const amount = Math.max(-180, Math.min(180, Number.parseFloat(values.curve)));
+        const controlY = 100 - amount;
+        const id = "xoxe-curve-" + outputs.length;
+        const fontSize = values.size && safeLength(values.size) ? values.size : "24px";
+        outputHtml = '<svg class="xoxe-curved-text" viewBox="0 0 420 140" role="img" aria-label="' + escapeHtml(node.value) + '" style="width:100%;height:auto;overflow:visible"><defs><path id="' + id + '" d="M 10 105 Q 210 ' + controlY + ' 410 105"/></defs><text style="' + escapeHtml([allCss, "font-size:" + fontSize, "fill:" + (values.color || "#111111")].filter(Boolean).join(";")) + '"><textPath href="#' + id + '" startOffset="50%" text-anchor="middle">' + html + '</textPath></text></svg>';
+      } else {
+        outputHtml = '<span class="xoxe-text"' + (allCss ? ' style="' + escapeHtml(allCss) + '"' : "") + ">" + html + "</span>";
+      }
+      outputs.push({ html: outputHtml, value: node.value, style: allCss });
     }
   }
   return { section, html: outputs.map(o => o.html).join("\n"), outputs, inputs, functions };
