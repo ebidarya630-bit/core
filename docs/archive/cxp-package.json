@@ -1,0 +1,38 @@
+{
+  "name": "@ebidarya630-bit/coxtex-cxp",
+  "version": "1.0.0",
+  "description": "AXT | coxtex CXP. Advanced text-file system with COXTEX resolution and the independent XOXE CXP engine.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ebidarya630-bit/CXP-core.git"
+  },
+  "homepage": "https://github.com/ebidarya630-bit/CXP-core#readme",
+  "bugs": {
+    "url": "https://github.com/ebidarya630-bit/CXP-core/issues"
+  },
+  "keywords": [
+    "axt",
+    "cxp",
+    "coxtex",
+    "xoxe",
+    "text-engine",
+    "text-rendering"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./xoxe": "./src/xoxe.js",
+    "./coxtex": "./src/cxp.js",
+    "./xoxe-3d": "./src/xoxe-3d.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "license": "MIT"
+}
