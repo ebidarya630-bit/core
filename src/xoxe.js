@@ -388,5 +388,5 @@ export function runXOXE(source, options = {}) {
     }
     return { ...state };
   };
-  return { ...compiled, state, call };
+  return { ...compiled, state: { ...state }, call };
 }
