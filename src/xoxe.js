@@ -236,7 +236,7 @@ export async function loadXOXEFonts(source, options = {}) {
     if (resolved.size > MAX_FONT_BYTES) throw new XOXEError("Font exceeds 10 MiB.", "XOXE_FONT_TOO_LARGE");
     const bytes = await readFile(resolved.file);
     const dataUrl = "data:" + type.mime + ";base64," + bytes.toString("base64");
-    const css = '@font-face{font-family:"' + declaration.alias + '";src:url("' + dataUrl + '") format("' + type.format + '");font-display:swap}';
+    const css = '@font-face{font-family:"' + declaration.alias + '";src:url("' + dataUrl + '") format("' + type.format + '");font-display: swap}';
     fonts.push({ ...declaration, format: type.format, mimeType: type.mime, dataUrl, css });
   }
   return { fonts, css: fonts.map(f => f.css).join("\n") };
@@ -274,7 +274,7 @@ function parseTextNodes(block) {
     const values = assignments(body);
     const valueMatch = body.match(/^\s*value\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\r\n]+))\s*(?:\r?\n|$)/i);
     const value = valueMatch ? (valueMatch[1] ?? valueMatch[2] ?? valueMatch[3]).trim() : "";
-    const inner = body.replace(/^\s*value\s*=\s*(?:"[^"]*"|'[^']*'|[^\r\n]+)\s*(?:\r?\n|$)/i, "");
+    const inner = body.split(/\r?\n/).filter(line => /^\s*<(?:word|char)\b/i.test(line)).join("\n");
     nodes.push({ values: { ...attributes(m[1]), ...values }, value, inner });
   }
   return nodes;
@@ -329,7 +329,7 @@ export function renderXOXEText(source, options = {}) {
 
 export function runXOXE(source, options = {}) {
   const compiled = compileXOXE(source, options);
-  const state = Object.create(null);
+  const state = {};
   for (const input of compiled.inputs) state[input.name] = input.value;
   const functionMap = new Map(compiled.functions.map(fn => [fn.name, fn]));
   const call = (name, args = {}) => {
