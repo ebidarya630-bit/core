@@ -1,60 +1,99 @@
 # AXT CORE
 
-CORE is the minimal language kernel maintained by AXT.
+CORE is AXT's minimal source-language kernel. Its CXP integration is split into two clear layers:
 
-## XOXE pronunciation
+- **CXP / COXTEX:** the simple content layer. A content author declares a public name and writes plain text. No styling code is required.
+- **XOXE CXP:** the programming and rendering engine. XOXE owns the advanced text system, input declarations, functions, state updates, validation, font loading, transforms, and output generation.
 
-The official one-word pronunciation of **XOXE** is **کوکس**. Its Latin phonetic spelling is **COXE**. This is the project's defined pronunciation, not a letter-by-letter reading of the characters X-O-X-E.
+The official one-word pronunciation of **XOXE** is **کوکس** (Latin phonetic spelling: **COXE**).
 
-- Source extension: `.xtcr`
-- Conventional entry file: `axtcore.xtcr`
-- Source identity: one `<core>` document
-- External text integration: CXP / COXTEX
-- Optional text styling layer: XOXE, enabled with `import xoxe cxp`
+## File conventions
 
-## Current kernel scope
+- CORE source extension: \`.xtcr\`
+- Conventional CORE entry: \`axtcore.xtcr\`
+- Every COXTEX content entry: \`txt.xtcr\`
+- Every XOXE block uses the same \`<xoxe>...</xoxe>\` tags and declares its owner with \`section = cxp\`.
 
-The kernel currently has one responsibility: resolve named COXTEX text entries requested by a CORE source file.
+A simple COXTEX entry:
 
-A COXTEX entry is always stored in a file named `txt.xtcr`. Its first declaration identifies the content:
-
-```text
+\`\`\`text
 name = html txt
 
 Welcome to my website!
-# This is a COXTEX comment.
-```
+# COXTEX comments are removed from imported content.
+\`\`\`
 
-A CORE file can opt into XOXE styling and request content by name:
+A CORE file opts into XOXE separately:
 
-```xml
+\`\`\`xml
 <core>
   import xoxe cxp
   import html txt
 </core>
-```
+\`\`\`
 
-The directory containing the entry is not part of its public name. Multiple entries may therefore use the same physical filename in separate directories.
+Without \`import xoxe cxp\`, the imported content remains plain text. With it, XOXE compiles the XOXE blocks embedded in the imported content.
 
-## JavaScript API
+## XOXE CXP language
 
-```js
-import { loadCore } from "@axt/core";
+A complete basic XOXE text block:
 
-const result = await loadCore(source, {
-  roots: ["./content"]
-});
+\`\`\`text
+<xoxe>
+  section = cxp
 
-console.log(result.imports["html txt"]);
-```
+  <text>
+    value = "Build the future with AXT CORE"
+    font = axt-sans
+    size = 30px
+    weight = 800
+    color = "#08FFC8"
+    align = center
+    letter-spacing = 1px
+    line-height = 1.3
+    <word value="AXT" material="metallic" material-color="#08FFC8" />
+  </text>
+</xoxe>
+\`\`\`
 
-The host supplies the COXTEX search roots. CORE does not search arbitrary locations or access the network. The `import xoxe cxp` statement enables the XOXE CXP extension; it is not itself a COXTEX content name. Every XOXE block keeps the same `<xoxe>...</xoxe>` tags and declares its owner inside the block with `section = cxp`. This lets files share the same XOXE syntax while the loader routes each block to the correct section-specific XOXE kernel.
+### Typography and spacing
 
-### Local font loading
+XOXE supports font family and local font aliases, size, weight, italic, stretch, color, background, opacity, text transform, decoration, letter spacing, word spacing, line height, alignment, direction, margin, padding, individual side spacing, border radius, border, outline, text shadow, and box shadow.
 
-When XOXE is enabled, CORE reads font imports from each imported COXTEX text block. The host provides `assetRoots` separately from COXTEX `roots`:
+### Shape, depth, and transforms
 
-```text
+The text engine supports horizontal/vertical scaling (\`scaleX\`, \`scaleY\`), rotation (\`rotate\`, \`rotateX\`, \`rotateY\`, \`rotateZ\`), skew (\`skewX\`, \`skewY\`), perspective, depth shadow, and curved text on an SVG path. These can be applied to a text block or an individual \`<word>\` / \`<char>\`.
+
+\`\`\`text
+<xoxe>
+  section = cxp
+  <text>
+    value = "AXT DIMENSION"
+    size = 34px
+    perspective = 700px
+    rotatex = 18deg
+    rotatey = -12deg
+    depth = 5px
+    scaleX = 1.15
+    <word value="DIMENSION" curve="42px" />
+  </text>
+</xoxe>
+\`\`\`
+
+\`curve\` creates actual path-based curved text. It is not a simple skew or rotation. \`scaleX\` and \`scaleY\` independently stretch or compress each axis.
+
+### Gradients and materials
+
+\`gradient\` accepts a CSS linear, radial, or conic gradient. The material system includes \`flat\`, \`metallic\`, \`glow\`, \`glass\`, \`liquid\`, \`wood\`, \`stone\`, \`paper\`, and \`fabric\`. These are visual rendering treatments, not physical simulations.
+
+\`\`\`text
+<word value="AXT" gradient="linear-gradient(90deg,#08FFC8,#ffffff,#087f70)" />
+<word value="CORE" material="glass" />
+\`\`\`
+
+### Fonts
+
+\`\`\`text
 <xoxe>
   section = cxp
   import font "assets/fonts/AXT-Sans.woff2" as axt-sans
@@ -63,54 +102,69 @@ When XOXE is enabled, CORE reads font imports from each imported COXTEX text blo
     font = axt-sans
   </text>
 </xoxe>
-```
+\`\`\`
 
-```js
+The host passes approved \`assetRoots\`. XOXE supports \`.woff2\`, \`.woff\`, \`.ttf\`, and \`.otf\`; it returns \`@font-face\` CSS. It rejects unsafe paths, missing or ambiguous files, duplicate aliases, unsupported formats, and fonts larger than 10 MiB.
+
+### Word and character styling
+
+\`\`\`text
+<text>
+  value = "Build with AXT CORE"
+  <word value="AXT" color="#08FFC8" weight="900" />
+  <char value="C" rotate="-8deg" color="#ffffff" />
+</text>
+\`\`\`
+
+\`<word>\` and \`<char>\` apply local styles to the supplied token or character. The engine escapes text and validates style values before emitting HTML/SVG.
+
+### Inputs, functions, and updates
+
+XOXE can declare typed input state and safe functions. Function bodies currently support explicit \`set\` and \`update\` statements. Values can be referenced with \`$name\`; arbitrary JavaScript is never evaluated.
+
+\`\`\`text
+<xoxe>
+  section = cxp
+  <input name="headline" type="text" value="AXT" />
+  <input name="edition" type="number" value="1" />
+  <function name="revise" params="next">
+    set headline = $next
+    update status = ready
+  </function>
+</xoxe>
+\`\`\`
+
+## JavaScript API
+
+\`\`\`js
+import { loadCore, compileXOXE, runXOXE } from "@axt/core";
+
 const result = await loadCore(source, {
   roots: ["./content"],
   assetRoots: ["./project"]
 });
 
-console.log(result.xoxe.css);
-```
+console.log(result.imports["html txt"]); // original plain text
+console.log(result.rendered["html txt"]); // compiled HTML/SVG
+console.log(result.xoxe.css); // local font-face CSS
 
-The loader reads local `.woff2`, `.woff`, `.ttf`, and `.otf` files, converts them to data URLs, and returns browser-ready `@font-face` CSS in `result.xoxe.css`. It rejects missing/ambiguous files, duplicate aliases, unsupported formats, oversized fonts, and paths outside approved asset roots. Each font is limited to 10 MiB.
+const runtime = runXOXE(result.imports["html txt"]);
+console.log(runtime.state);
+console.log(runtime.call("revise", { next: "AXT CORE" }));
+\`\`\`
 
-### Per-word styling
+\`compileXOXE()\` returns the compiled HTML, text outputs, declared inputs, and function definitions. \`runXOXE()\` creates input state and executes the supported safe function statements. \`loadCore()\` connects the engine to named COXTEX imports and exposes \`result.runXOXE(contentName, functionName, args)\`.
 
-Each word can override the text's default styling with a `<word>` declaration:
+## Safety and execution model
 
-```text
-<xoxe>
-  section = cxp
-  <text>
-    value = "Welcome to AXT CORE"
-    font = Arial
-    size = 20px
-    color = "#eeeeee"
-
-    <word value="AXT" font="axt-sans" color="#08FFC8" weight="700" />
-    <word value="CORE" color="#ffffff" material="metallic" />
-  </text>
-</xoxe>
-```
-
-Supported per-word properties currently include font, size, weight, italic, color, background, letter-spacing, line-height, decoration, opacity, stretch, and the metallic/glow material treatments. The renderer escapes text and validates style values before returning HTML.
-
-After `loadCore`, rendered XOXE HTML is available by COXTEX name in `result.rendered`. The host can insert that HTML into its page, and can add `result.xoxe.css` to the page stylesheet. The renderer currently supports one exact word token at a time; it does not yet support character-level ranges or nested word styling.
-
-## Not included
-
-This repository intentionally does not include the previous runtime tags, variables, expressions, conditions, exports, generic module loader, or web compiler. The language will grow from this kernel only after its foundations are agreed and implemented.
+XOXE is a language engine, not an unrestricted JavaScript evaluator. It validates style values, escapes text, limits font imports to host-approved roots, and executes only its defined function statements. The host remains responsible for inserting returned HTML/SVG and CSS into a browser document and for providing asset roots.
 
 ## Development
 
 Requires Node.js 20 or newer.
 
-```bash
+\`\`\`bash
 npm test
-```
+\`\`\`
 
-## Identity
-
-CORE is developed by AXT. The official extension remains `.xtcr`, and the conventional entry file remains `axtcore.xtcr`.
+CORE is developed by AXT. The extension remains \`.xtcr\`.
