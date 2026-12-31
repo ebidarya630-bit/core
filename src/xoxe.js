@@ -165,13 +165,13 @@ function styleFor(values, fontAliases = new Set()) {
       transform.push("scale" + axis.toUpperCase() + "(" + values[key] + ")");
     }
   }
+  if (values.perspective !== undefined) {
+    if (!safeLength(values.perspective)) throw new XOXEError("Invalid perspective.", "XOXE_INVALID_STYLE");
+    transform.unshift("perspective(" + values.perspective + ")");
+  }
   if (transform.length) {
     add("display", "inline-block"); add("transform", transform.join(" "));
     add("transform-origin", values.origin || "center");
-  }
-  if (values.perspective !== undefined) {
-    if (!safeLength(values.perspective)) throw new XOXEError("Invalid perspective.", "XOXE_INVALID_STYLE");
-    add("perspective", values.perspective);
   }
   if (values.depth !== undefined) {
     if (!safeLength(values.depth)) throw new XOXEError("Invalid depth.", "XOXE_INVALID_STYLE");
@@ -254,7 +254,14 @@ function renderInline(text, fontAliases) {
     if (attrs[key] === undefined) throw new XOXEError("<" + tag + "> requires value.", "XOXE_VALUE_REQUIRED");
     const css = styleFor(attrs, fontAliases);
     const content = escapeHtml(attrs.value);
-    html += css ? '<span style="' + escapeHtml(css) + '">' + content + "</span>" : content;
+    if (attrs.curve !== undefined) {
+      if (!/^-?\d+(?:\.\d+)?(?:px|%)$/.test(attrs.curve)) throw new XOXEError("Invalid curve amount.", "XOXE_INVALID_STYLE");
+      const amount = Math.max(-180, Math.min(180, Number.parseFloat(attrs.curve)));
+      const pathId = "xoxe-inline-curve-" + cursor;
+      html += '<svg viewBox="0 0 420 140" role="img" aria-label="' + content + '" style="width:100%;height:auto;overflow:visible"><defs><path id="' + pathId + '" d="M 10 105 Q 210 ' + (100 - amount) + ' 410 105"/></defs><text style="' + escapeHtml(css) + '"><textPath href="#' + pathId + '" startOffset="50%" text-anchor="middle">' + content + '</textPath></text></svg>';
+    } else {
+      html += css ? '<span style="' + escapeHtml(css) + '">' + content + "</span>" : content;
+    }
     cursor = m.index + m[0].length;
   }
   return html + escapeHtml(text.slice(cursor));
