@@ -1,36 +1,35 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parse, run, runModules, compileWeb } from "../src/index.js";
+import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { loadCore, parseCore } from "../src/index.js";
 
-test("parses a CORE root", () => {
-  const ast = parse("<core><emit value=\"'ok'\"/></core>");
-  assert.equal(ast.name, "core");
+test("parses named CXP imports inside the CORE root", () => {
+  assert.deepEqual(parseCore("<core>\n import html txt\n</core>"), { imports: ["html txt"] });
 });
 
-test("runs variables and emits output", () => {
-  const result = run("<core><let name=\"n\" value=\"4\"/><set name=\"n\" value=\"{{ n + 3 }}\"/><emit value=\"{{ n }}\"/></core>");
-  assert.deepEqual(result.output, [7]);
+test("loads a COXTEX txt.xtcr entry by its declared name", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "axt-core-"));
+  try {
+    await mkdir(path.join(root, "html"), { recursive: true });
+    await writeFile(path.join(root, "html", "txt.xtcr"), "name = html txt\n\nWelcome!\n# hidden comment\n");
+    const result = await loadCore("<core>\nimport html txt\n</core>", { roots: [root] });
+    assert.equal(result.imports["html txt"], "Welcome!");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
-test("runs conditional content", () => {
-  const result = run("<core><if test=\"{{ 2 > 1 }}\"><emit value=\"'yes'\"/></if></core>");
-  assert.deepEqual(result.output, ["yes"]);
-});
-
-test("loads a module through the host resolver", async () => {
-  const files = {
-    "main.xtcr": "<core><import src=\"./greeting.xtcr\" as=\"g\"/><emit value=\"{{ g.message }}\"/></core>",
-    "greeting.xtcr": "<core><let name=\"message\" value=\"'hello'\"/><export name=\"message\"/></core>"
-  };
-  const result = await runModules(files["main.xtcr"], {
-    entryId: "main.xtcr",
-    resolveModule: async specifier => ({ id: specifier.slice(2), source: files[specifier.slice(2)] })
-  });
-  assert.deepEqual(result.output, ["hello"]);
-});
-
-test("compiles HTML and CSS blocks", () => {
-  const html = compileWeb("<core><html><h1>Hello</h1></html><css>h1 { color: red; }</css></core>");
-  assert.match(html, /<h1>Hello<\/h1>/);
-  assert.match(html, /h1 \{ color: red; \}/);
+test("rejects ambiguous COXTEX names", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "axt-core-"));
+  try {
+    for (const folder of ["one", "two"]) {
+      await mkdir(path.join(root, folder), { recursive: true });
+      await writeFile(path.join(root, folder, "txt.xtcr"), "name = shared\ntext");
+    }
+    await assert.rejects(loadCore("<core>\nimport shared\n</core>", { roots: [root] }), { code: "CXP_AMBIGUOUS" });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
