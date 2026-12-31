@@ -82,7 +82,7 @@ test("the real Three.js adapter mounts and renders extruded text in Chromium Web
       response.end(html);
       return;
     }
-    const relativePath = decodeURIComponent(pathname).replace(/^\\/+/, "");
+    const relativePath = decodeURIComponent(pathname.slice(1));
     const file = path.resolve(root, relativePath);
     if (!file.startsWith(root + path.sep)) {
       response.writeHead(403);
