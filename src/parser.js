@@ -1,110 +1,66 @@
-import { tokenize, CoreSyntaxError } from "./lexer.js";
-import { parseTemplate } from "./template.js";
+export class CoreSyntaxError extends Error {
+  constructor(message, offset) {
+    super(message);
+    this.name = "CoreSyntaxError";
+    this.offset = offset;
+  }
+}
 
-export { CoreSyntaxError };
+function parseAttributes(source, offset) {
+  const attrs = {};
+  const pattern = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+  let match;
+  let consumed = "";
+  while ((match = pattern.exec(source))) {
+    const key = match[1];
+    if (Object.hasOwn(attrs, key)) throw new CoreSyntaxError("Duplicate attribute: " + key, offset + match.index);
+    attrs[key] = match[2] ?? match[3] ?? "";
+    consumed += match[0];
+  }
+  const residue = source.replace(pattern, "").trim();
+  if (residue) throw new CoreSyntaxError("Invalid tag attribute syntax: " + residue, offset);
+  return attrs;
+}
 
-/**
- * AST node shapes:
- * { type: "Element", name, attributes: object, children, selfClosing, loc }
- * { type: "Text", value, loc }
- * { type: "Comment", value, loc }
- */
 export function parse(source) {
-  const tokens = tokenize(source);
+  if (typeof source !== "string") throw new TypeError("CORE source must be a string.");
+  const root = { type: "root", children: [], offset: 0 };
+  const stack = [root];
+  const tokenPattern = /<!--[\s\S]*?-->|<\/?[A-Za-z][A-Za-z0-9:_-]*(?:\s+[^<>]*?)?\s*\/?>|[^<]+|</g;
+  let match;
   let cursor = 0;
-  const stack = [];
-  const roots = [];
-
-  const currentChildren = () => stack.length
-    ? stack[stack.length - 1].children
-    : roots;
-
-  while (cursor < tokens.length) {
-    const token = tokens[cursor++];
-
-    if (token.type === "eof") break;
-
-    if (token.type === "text") {
-      if (token.value.length) {
-        currentChildren().push({
-          type: "Text",
-          value: token.value,
-          ...(token.value.includes("{{") || token.value.includes("\\\\{{")
-            ? { template: parseTemplate(token.value) }
-            : {}),
-          loc: { offset: token.start }
-        });
-      }
+  while ((match = tokenPattern.exec(source))) {
+    const token = match[0];
+    const offset = match.index;
+    if (offset > cursor) throw new CoreSyntaxError("Unexpected source content.", cursor);
+    cursor = tokenPattern.lastIndex;
+    if (token.startsWith("<!--")) continue;
+    if (token === "<") throw new CoreSyntaxError("Unexpected '<'.", offset);
+    if (!token.startsWith("<")) {
+      stack[stack.length - 1].children.push({ type: "text", value: token, offset });
       continue;
     }
-
-    if (token.type === "foreignBlock") {
-      currentChildren().push({
-        type: "ForeignBlock",
-        language: token.value.toLowerCase(),
-        attributes: Object.fromEntries(token.attributes.map(({ name, value }) => [name, value])),
-        code: token.content,
-        loc: { offset: token.start }
-      });
+    const closing = /^<\//.test(token);
+    const selfClosing = /\/\s*>$/.test(token);
+    const nameMatch = token.match(/^<\/?\s*([A-Za-z][A-Za-z0-9:_-]*)/);
+    if (!nameMatch) throw new CoreSyntaxError("Invalid tag.", offset);
+    const name = nameMatch[1];
+    if (closing) {
+      if (token.slice(nameMatch[0].length).replace(/\s*>$/, "").trim()) throw new CoreSyntaxError("Invalid closing tag.", offset);
+      const current = stack.pop();
+      if (stack.length === 0 || current.name !== name) throw new CoreSyntaxError("Unexpected closing tag: " + name, offset);
       continue;
     }
-
-    if (token.type === "comment") {
-      currentChildren().push({
-        type: "Comment",
-        value: token.value,
-        loc: { offset: token.start }
-      });
-      continue;
-    }
-
-    if (token.type === "openTag") {
-      const attributes = Object.fromEntries(
-        token.attributes.map(({ name, value }) => [name, value])
-      );
-      const attributeTemplates = {};
-      for (const [name, value] of Object.entries(attributes)) {
-        if (value.includes("{{") || value.includes("\\\\{{")) {
-          attributeTemplates[name] = parseTemplate(value);
-        }
-      }
-      const node = {
-        type: "Element",
-        name: token.value,
-        attributes,
-        ...(Object.keys(attributeTemplates).length ? { attributeTemplates } : {}),
-        children: [],
-        selfClosing: token.selfClosing,
-        loc: { offset: token.start }
-      };
-      currentChildren().push(node);
-      if (!token.selfClosing) stack.push(node);
-      continue;
-    }
-
-    if (token.type === "closeTag") {
-      const open = stack.pop();
-      if (!open) {
-        throw new CoreSyntaxError(`Unexpected closing tag </${token.value}>.`, source, token.start);
-      }
-      if (open.name !== token.value) {
-        throw new CoreSyntaxError(
-          `Closing tag </${token.value}> does not match <${open.name}>.`,
-          source,
-          token.start
-        );
-      }
-    }
+    const attrSource = token.slice(nameMatch[0].length).replace(/\/?>$/, "");
+    const node = { type: "element", name, attributes: parseAttributes(attrSource, offset), children: [], offset };
+    stack[stack.length - 1].children.push(node);
+    if (!selfClosing) stack.push(node);
   }
-
-  if (stack.length) {
-    const unclosed = stack[stack.length - 1];
-    throw new CoreSyntaxError(`Unclosed tag <${unclosed.name}>.`, source, unclosed.loc.offset);
+  if (cursor < source.length) throw new CoreSyntaxError("Unable to tokenize source.", cursor);
+  if (stack.length !== 1) throw new CoreSyntaxError("Unclosed tag: " + stack[stack.length - 1].name, stack[stack.length - 1].offset);
+  const cores = root.children.filter(node => node.type === "element" && node.name === "core");
+  if (cores.length !== 1 || root.children.some(node => node.type === "element" && node.name !== "core")) {
+    throw new CoreSyntaxError("A CORE file must contain exactly one <core> root element.", 0);
   }
-
-  return {
-    type: "Program",
-    children: roots,
-    loc: { offset: 0 }
-  };
+  return cores[0];
 }

@@ -1,48 +1,36 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tokenize, parse, validate, analyze } from "../src/index.js";
+import { parse, run, runModules, compileWeb } from "../src/index.js";
 
-test("tokenizes tags, attributes and text", () => {
-  const tokens = tokenize('<core><text color="blue">Hello</text></core>');
-  assert.equal(tokens[0].type, "openTag");
-  assert.equal(tokens[1].type, "openTag");
-  assert.equal(tokens[1].attributes[0].value, "blue");
-  assert.equal(tokens[2].value, "Hello");
+test("parses a CORE root", () => {
+  const ast = parse("<core><emit value=\"'ok'\"/></core>");
+  assert.equal(ast.name, "core");
 });
 
-test("parses a valid CORE document", () => {
-  const ast = parse("<core><text>Hello</text></core>");
-  assert.equal(ast.children[0].name, "core");
-  assert.equal(ast.children[0].children[0].name, "text");
+test("runs variables and emits output", () => {
+  const result = run("<core><let name=\"n\" value=\"4\"/><set name=\"n\" value=\"{{ n + 3 }}\"/><emit value=\"{{ n }}\"/></core>");
+  assert.deepEqual(result.output, [7]);
 });
 
-test("supports self-closing tags", () => {
-  const ast = parse('<core><background color="blue"/></core>');
-  assert.equal(ast.children[0].children[0].selfClosing, true);
+test("runs conditional content", () => {
+  const result = run("<core><if test=\"{{ 2 > 1 }}\"><emit value=\"'yes'\"/></if></core>");
+  assert.deepEqual(result.output, ["yes"]);
 });
 
-test("rejects mismatched closing tags", () => {
-  assert.throws(() => parse("<core><text></core>"), /does not match/);
+test("loads a module through the host resolver", async () => {
+  const files = {
+    "main.xtcr": "<core><import src=\"./greeting.xtcr\" as=\"g\"/><emit value=\"{{ g.message }}\"/></core>",
+    "greeting.xtcr": "<core><let name=\"message\" value=\"'hello'\"/><export name=\"message\"/></core>"
+  };
+  const result = await runModules(files["main.xtcr"], {
+    entryId: "main.xtcr",
+    resolveModule: async specifier => ({ id: specifier.slice(2), source: files[specifier.slice(2)] })
+  });
+  assert.deepEqual(result.output, ["hello"]);
 });
 
-test("rejects duplicate attributes", () => {
-  assert.throws(() => tokenize('<core><text color="red" color="blue"/></core>'), /Duplicate attribute/);
-});
-
-test("validates the required root element", () => {
-  assert.equal(validate(parse("<core></core>")).valid, true);
-  assert.equal(validate(parse("<page></page>")).valid, false);
-});
-
-test("analyze returns an AST and validation status", () => {
-  const result = analyze("<core><text>Hello</text></core>");
-  assert.equal(result.ast.type, "Program");
-  assert.equal(result.valid, true);
-  assert.deepEqual(result.diagnostics, []);
-});
-
-test("analyze reports invalid document roots", () => {
-  const result = analyze("<page></page>");
-  assert.equal(result.valid, false);
-  assert.equal(result.diagnostics[0].code, "CORE001");
+test("compiles HTML and CSS blocks", () => {
+  const html = compileWeb("<core><html><h1>Hello</h1></html><css>h1 { color: red; }</css></core>");
+  assert.match(html, /<h1>Hello<\/h1>/);
+  assert.match(html, /h1 \{ color: red; \}/);
 });

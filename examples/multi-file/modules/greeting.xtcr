@@ -1,0 +1,4 @@
+<core>
+  <let name="message" value="'Hello from the greeting module!'"/>
+  <export name="message"/>
+</core>

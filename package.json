@@ -1,75 +1,21 @@
 {
   "name": "@axt/core",
-  "version": "0.61.0",
-  "description": "The AXT CORE tag-based programming language, runtime, formatter, and native web platform.",
+  "version": "1.0.0",
+  "description": "AXT CORE tag-based programming language and runtime",
   "type": "module",
-  "main": "./src/index.js",
+  "engines": { "node": ">=20" },
+  "bin": { "core": "./bin/core.js" },
   "exports": {
     ".": "./src/index.js",
-    "./lexer": "./src/lexer.js",
     "./parser": "./src/parser.js",
-    "./validator": "./src/validator.js",
-    "./expression": "./src/expression.js",
-    "./template": "./src/template.js",
     "./runtime": "./src/runtime.js",
-    "./formatter": "./src/formatter.js",
-    "./mci": "./src/mci.js",
-    "./modules": "./src/runtime.js",
-    "./strings": "./src/strings.js",
-    "./builtins": "./src/builtins.js",
-    "./python-stdlib": "./src/python-stdlib.js",
-    "./standard-library": "./src/standard-library.js",
-    "./types": "./src/types.js",
-    "./namespaces": "./src/runtime.js",
-    "./stdlib": "./src/builtins.js",
-    "./capabilities": "./src/runtime.js",
-    "./packages": "./src/packages.js",
-    "./async-runtime": "./src/async-runtime.js",
-    "./web-runtime": "./src/web-runtime.js",
-    "./web-platform": "./src/web-platform.js",
-    "./web-authoring": "./src/web-authoring.js"
+    "./modules": "./src/modules.js",
+    "./web": "./src/web.js"
   },
   "scripts": {
-    "test": "node --test tests/*.test.js",
-    "check": "node --check src/index.js && node --check src/web-runtime.js && node --check src/web-platform.js && node --check src/web-authoring.js && node --check src/lexer.js && node --check src/parser.js && node --check src/validator.js && node --check src/expression.js && node --check src/template.js && node --check src/strings.js && node --check src/builtins.js && node --check src/python-stdlib.js && node --check src/standard-library.js && node --check src/types.js && node --check src/runtime.js && node --check src/async-runtime.js && node --check src/formatter.js && node --check src/mci.js && node --check src/mci-prettier.js && node --check src/mci-wasm.js && node --check bin/core.js && node linguist-grammar/test/validate.mjs",
-    "build:pages": "node scripts/build-pages.js"
+    "test": "node --test",
+    "check": "node ./bin/core.js check axtcore.xtcr",
+    "web": "node ./bin/core.js web axtcore.xtcr --output dist/index.html"
   },
-  "engines": {
-    "node": ">=20"
-  },
-  "license": "MIT",
-  "dependencies": {
-    "@prettier/plugin-php": "^0.26.0",
-    "@prettier/plugin-xml": "^3.4.2",
-    "prettier": "^3.5.3",
-    "@wasm-fmt/ruff_fmt": "^0.15.20",
-    "@scalar/rust-fmt": "^0.3.0",
-    "@scalar/ruby-fmt": "^0.7.0",
-    "@scalar/kotlin-fmt": "^0.5.0",
-    "@scalar/swift-fmt": "^0.3.1",
-    "@wasm-fmt/gofmt": "^0.7.3",
-    "@wasm-fmt/clang-format": "^23.1.1",
-    "@wasm-fmt/lua_fmt": "^0.3.3",
-    "@wasm-fmt/web_fmt": "^0.2.9",
-    "@wasm-fmt/zig_fmt": "^0.16.0",
-    "prettier-plugin-java": "^2.12.0",
-    "prettier-plugin-sh": "^0.20.2",
-    "prettier-plugin-sql": "^0.20.0",
-    "prettier-plugin-svelte": "^4.1.1",
-    "prettier-plugin-toml": "^4.1.0"
-  },
-  "bin": {
-    "core": "./bin/core.js"
-  },
-  "files": [
-    "bin/",
-    "src/",
-    "docs/",
-    "brand/",
-    "examples/",
-    "axtcore.xtcr",
-    "README.md",
-    "CHANGELOG.md",
-    "LICENSE"
-  ]
+  "license": "MIT"
 }

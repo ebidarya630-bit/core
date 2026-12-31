@@ -1,0 +1,14 @@
+<core>
+  <import src="./modules/greeting.xtcr" as="greeting"/>
+  <emit value="{{ greeting.message }}"/>
+  <html>
+    <main>
+      <h1>Multi-file CORE project</h1>
+      <p>The message above comes from another CORE file.</p>
+    </main>
+  </html>
+  <css>
+    body { font-family: system-ui, sans-serif; padding: 3rem; }
+    h1 { color: #08ffc8; }
+  </css>
+</core>
