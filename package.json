@@ -1,7 +1,7 @@
 {
   "name": "@axt/core",
-  "version": "0.2.0",
-  "description": "Minimal AXT CORE kernel with CXP/COXTEX text integration",
+  "version": "0.3.0",
+  "description": "AXT CORE kernel with CXP/COXTEX and XOXE compiler runtime",
   "type": "module",
   "engines": {
     "node": ">=20"
