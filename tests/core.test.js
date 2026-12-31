@@ -100,7 +100,7 @@ test("renders individual XOXE words with their own styles", () => {
 
 test("rejects unsafe XOXE style values", () => {
   assert.throws(
-    () => renderXOXEText('<xoxe><text>\\nvalue = "hello"\\n<word value="hello" color="red;position:fixed" />\\n</text></xoxe>'),
+    () => renderXOXEText('<xoxe>\\nsection = cxp\\n<text>\\nvalue = "hello"\\n<word value="hello" color="red;position:fixed" />\\n</text>\\n</xoxe>'),
     { code: "XOXE_INVALID_STYLE" }
   );
 });
