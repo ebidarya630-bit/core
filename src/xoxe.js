@@ -240,6 +240,8 @@ export async function loadXOXEFonts(source, options = {}) {
   for (const declaration of declarations) {
     if (aliases.has(declaration.alias)) throw new XOXEError("Duplicate font alias: " + declaration.alias, "XOXE_DUPLICATE_FONT_ALIAS");
     aliases.add(declaration.alias);
+  }
+  for (const declaration of declarations) {
     const type = FONT_TYPES[path.extname(declaration.relativePath).toLowerCase()];
     if (!type) throw new XOXEError("Unsupported font format.", "XOXE_UNSUPPORTED_FONT_FORMAT");
     const resolved = await findFont(declaration.relativePath, options.assetRoots ?? []);
