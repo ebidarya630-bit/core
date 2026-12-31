@@ -1,21 +1,15 @@
 {
   "name": "@axt/core",
-  "version": "0.1.0",
-  "description": "AXT CORE tag-based programming language and runtime",
+  "version": "0.2.0",
+  "description": "Minimal AXT CORE kernel with CXP/COXTEX text integration",
   "type": "module",
   "engines": { "node": ">=20" },
-  "bin": { "core": "./bin/core.js" },
   "exports": {
     ".": "./src/index.js",
-    "./parser": "./src/parser.js",
-    "./runtime": "./src/runtime.js",
-    "./modules": "./src/modules.js",
-    "./web": "./src/web.js"
+    "./coxt​​ex": "./src/coxt​​ex.js"
   },
   "scripts": {
-    "test": "node --test",
-    "check": "node ./bin/core.js check axtcore.xtcr",
-    "web": "node ./bin/core.js web axtcore.xtcr --output dist/index.html"
+    "test": "node --test"
   },
   "license": "MIT"
 }
