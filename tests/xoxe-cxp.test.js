@@ -257,8 +257,8 @@ test("compileXOXE accepts host-provided font aliases for parent and inline style
     </text>
   </xoxe>`;
   const compiled = compileXOXE(source, { fontAliases: ["axt-sans", "axt-display"] });
-  assert.match(compiled.html, /font-family:"axt-sans"/);
-  assert.match(compiled.html, /font-family:"axt-display"/);
+  assert.match(compiled.html, /font-family:&quot;axt-sans&quot;/);
+  assert.match(compiled.html, /font-family:&quot;axt-display&quot;/);
 });
 
 test("XOXE block-level styles are inherited by text outputs and local values override them", () => {
