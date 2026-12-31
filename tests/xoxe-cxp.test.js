@@ -331,3 +331,17 @@ test("curve amounts accept pixels and percentages but reject malformed units", (
   assert.match(renderXOXEText(block("curve = -12%")), /<textPath/);
   assert.throws(() => renderXOXEText(block("curve = 12em")), { code: "XOXE_INVALID_STYLE" });
 });
+
+
+test("text element attributes provide styles and inner declarations override them", () => {
+  const html = renderXOXEText(\`<xoxe>
+    section = cxp
+    <text size="24px" color="#08FFC8" weight="700">
+      value = "Attribute styles"
+      size = 32px
+    </text>
+  </xoxe>\`);
+  assert.match(html, /font-size:32px/);
+  assert.match(html, /color:#08FFC8/);
+  assert.match(html, /font-weight:700/);
+});
