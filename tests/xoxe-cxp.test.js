@@ -217,3 +217,114 @@ test("invalid function names are rejected", () => {
     <function name="not valid">set x = y</function>
   </xoxe>`), { code: "XOXE_INVALID_FUNCTION" });
 });
+
+
+test("curve3d adds the documented CSS perspective tilt", () => {
+  const html = renderXOXEText(block("curve3d = true"));
+  assert.match(html, /perspective\(500px\) rotateX\(12deg\)/);
+  assert.match(html, /display:inline-block/);
+});
+
+test("compileXOXE can select a non-default XOXE section", () => {
+  const source = \`<xoxe>
+    section = cxp
+    <text>value = "CXP BLOCK"</text>
+  </xoxe>
+  <xoxe>
+    section = studio
+    <text>value = "STUDIO BLOCK"</text>
+  </xoxe>\`;
+  const cxp = compileXOXE(source);
+  const studio = compileXOXE(source, { section: "studio" });
+  assert.equal(cxp.section, "cxp");
+  assert.match(cxp.html, /CXP BLOCK/);
+  assert.doesNotMatch(cxp.html, /STUDIO BLOCK/);
+  assert.equal(studio.section, "studio");
+  assert.match(studio.html, /STUDIO BLOCK/);
+  assert.doesNotMatch(studio.html, /CXP BLOCK/);
+});
+
+test("compileXOXE accepts host-provided font aliases for parent and inline styles", () => {
+  const source = \`<xoxe>
+    section = cxp
+    <text>
+      value = "AXT"
+      font = axt-sans
+      <word value="CORE" font="axt-display" />
+    </text>
+  </xoxe>\`;
+  const compiled = compileXOXE(source, { fontAliases: ["axt-sans", "axt-display"] });
+  assert.match(compiled.html, /font-family:"axt-sans"/);
+  assert.match(compiled.html, /font-family:"axt-display"/);
+});
+
+test("XOXE block-level styles are inherited by text outputs and local values override them", () => {
+  const source = \`<xoxe>
+    section = cxp
+    size = 20px
+    color = #08FFC8
+    weight = 700
+    <text>
+      value = "Parent style"
+    </text>
+    <text>
+      value = "Local override"
+      size = 32px
+      color = #ffffff
+    </text>
+  </xoxe>\`;
+  const result = compileXOXE(source);
+  assert.equal(result.outputs.length, 2);
+  assert.match(result.outputs[0].style, /font-size:20px/);
+  assert.match(result.outputs[0].style, /color:#08FFC8/);
+  assert.match(result.outputs[1].style, /font-size:32px/);
+  assert.match(result.outputs[1].style, /color:#ffffff/);
+  assert.match(result.outputs[1].style, /font-weight:700/);
+});
+
+test("font loading reports missing asset roots explicitly", async () => {
+  const { loadXOXEFonts } = await import("../src/index.js");
+  await assert.rejects(
+    loadXOXEFonts(\`<xoxe>
+      section = cxp
+      import font "fonts/a.woff2" as a
+    </xoxe>\`),
+    { code: "XOXE_NO_ASSET_ROOTS" }
+  );
+});
+
+test("font loading rejects the same relative font found in multiple asset roots", async () => {
+  const { loadXOXEFonts } = await import("../src/index.js");
+  const roots = await Promise.all([
+    mkdtemp(path.join(os.tmpdir(), "axt-font-root-a-")),
+    mkdtemp(path.join(os.tmpdir(), "axt-font-root-b-"))
+  ]);
+  try {
+    for (const root of roots) {
+      await mkdir(path.join(root, "fonts"));
+      await writeFile(path.join(root, "fonts", "same.woff2"), Buffer.from([1, 2, 3]));
+    }
+    await assert.rejects(
+      loadXOXEFonts(\`<xoxe>
+        section = cxp
+        import font "fonts/same.woff2" as same
+      </xoxe>\`, { assetRoots: roots }),
+      { code: "XOXE_FONT_AMBIGUOUS" }
+    );
+  } finally {
+    await Promise.all(roots.map(root => rm(root, { recursive: true, force: true })));
+  }
+});
+
+test("unknown sections compile to an empty, correctly identified result", () => {
+  const result = compileXOXE(block("size = 20px"), { section: "not-cxp" });
+  assert.equal(result.section, "not-cxp");
+  assert.deepEqual(result.outputs, []);
+  assert.equal(result.html, "");
+});
+
+test("curve amounts accept pixels and percentages but reject malformed units", () => {
+  assert.match(renderXOXEText(block("curve = 35px")), /<textPath/);
+  assert.match(renderXOXEText(block("curve = -12%")), /<textPath/);
+  assert.throws(() => renderXOXEText(block("curve = 12em")), { code: "XOXE_INVALID_STYLE" });
+});
